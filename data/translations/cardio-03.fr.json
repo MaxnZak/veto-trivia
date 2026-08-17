@@ -1,0 +1,146 @@
+{
+ "cardio-0049": {
+  "a": "La dobutamine stimule principalement les récepteurs β1-adrénergiques. Il en résulte une augmentation de la contractilité myocardique et du débit cardiaque, ce qui la rend utile en situation aiguë, comme un choc cardiogénique ou une insuffisance cardiaque sévère.",
+  "q": "Quels récepteurs la dobutamine stimule-t-elle ?",
+  "reviewed": true,
+  "src": "318d8825"
+ },
+ "cardio-0050": {
+  "a": "Faux. Les études indiquent que les bêtabloquants pourraient avoir un impact potentiellement délétère sur le pronostic des chats en insuffisance cardiaque liée à une maladie myocardique. En revanche, l'aténolol semble avoir un effet neutre sur le pronostic des chats atteints de maladie myocardique préclinique. Il réduit néanmoins le mouvement systolique antérieur du feuillet mitral antérieur.",
+  "q": "Vrai ou faux ? L'aténolol apporte un bénéfice majeur pour réduire le reflux de sang dans l'atrium gauche chez les chats atteints de maladie myocardique.",
+  "reviewed": true,
+  "src": "6a5b6b08"
+ },
+ "cardio-0051": {
+  "a": "Vrai. Certaines données suggèrent même que l'administration de bêtabloquants à des chiens présentant des signes cliniques francs d'insuffisance cardiaque pourrait être contre-indiquée.",
+  "q": "Vrai ou faux ? Aucune étude prospective bien conduite ne montre d'amélioration des signes cliniques de la cardiomyopathie dilatée ou de la maladie valvulaire mitrale dégénérative sous traitement par bêtabloquants.",
+  "reviewed": true,
+  "src": "0f62793e"
+ },
+ "cardio-0052": {
+  "a": "Les tachyarythmies réduisent le volume d'éjection systolique parce qu'elles raccourcissent la durée de la diastole, phase pendant laquelle le cœur se remplit de sang. Le temps de remplissage ventriculaire étant réduit, le volume télédiastolique diminue, ce qui abaisse le volume d'éjection systolique et compromet finalement le débit cardiaque.",
+  "q": "Pourquoi les tachyarythmies compromettent-elles le volume d'éjection systolique ?",
+  "reviewed": true,
+  "src": "67432f82"
+ },
+ "cardio-0053": {
+  "a": "Une fréquence respiratoire au repos inférieure à 30 mouvements par minute est fortement associée à un contrôle efficace de l'insuffisance cardiaque congestive (ICC).",
+  "q": "Chez les chiens traités pour une insuffisance cardiaque chronique, quelle fréquence respiratoire au repos permet d'affirmer une réponse adéquate au traitement ?",
+  "reviewed": true,
+  "src": "8b461d69"
+ },
+ "cardio-0054": {
+  "a": "Il se trouve dans la crista terminalis de l'atrium droit.",
+  "q": "Dans quelle cavité cardiaque se situe le nœud sino-atrial ?",
+  "reviewed": true,
+  "src": "b3a9da92"
+ },
+ "cardio-0055": {
+  "a": "1. L'ECG est-il de qualité diagnostique ? 2. Quelle est la fréquence cardiaque ? 3. Le rythme est-il régulier ou irrégulier ? 4. S'il est irrégulier, est-il irrégulièrement irrégulier ou régulièrement irrégulier ? 5. Les complexes QRS ont-ils une morphologie normale ? 6. Y a-t-il un QRS pour chaque P et un P pour chaque QRS ? 7. Quelles sont la morphologie et la chronologie de l'onde P ?",
+  "q": "Citez 4 des 7 questions clés à se poser lors de l'analyse d'un ECG.",
+  "reviewed": true,
+  "src": "b8d1df47"
+ },
+ "cardio-0056": {
+  "a": "- L'absence d'ondes P distinctes. - La présence d'ondes de fibrillation (oscillation de la ligne de base). - Des intervalles R-R irrégulièrement irréguliers, résultant d'une conduction variable des ondes de fibrillation par le nœud atrio-ventriculaire (NAV).",
+  "q": "Citez 2 des 3 caractéristiques clés de la fibrillation atriale sur un ECG.",
+  "reviewed": true,
+  "src": "ad14811e"
+ },
+ "cardio-0057": {
+  "a": "Des manœuvres vagales telles que l'apnée (déclenchant le réflexe d'immersion) ou le massage du sinus carotidien peuvent être utilisées pour stimuler le nerf vague et réduire une tachycardie sinusale. Ces techniques augmentent le tonus parasympathique, ce qui peut ralentir la fréquence cardiaque en agissant sur le nœud sino-atrial.",
+  "q": "Quelle manœuvre vagale peut-on réaliser pour réduire une tachycardie sinusale ?",
+  "reviewed": true,
+  "src": "d86c3f85"
+ },
+ "cardio-0058": {
+  "a": "Vrai. Chez l'homme, les bêtabloquants sont couramment utilisés et se sont montrés efficaces dans la prise en charge de la tachycardie sinusale. Chez le chien et le chat, en revanche, les études n'ont pas démontré de bénéfice net des bêtabloquants pour moduler la fréquence cardiaque en cas de tachycardie sinusale, et leur usage systématique dans cette indication n'est pas étayé en médecine vétérinaire.",
+  "q": "Vrai ou faux ? Les études chez l'homme ont démontré que les bêtabloquants étaient bénéfiques pour ralentir une tachycardie sinusale, contrairement aux études chez le chien et le chat.",
+  "reviewed": true,
+  "src": "9427c43c"
+ },
+ "cardio-0059": {
+  "a": "Le Lévrier irlandais (Irish Wolfhound).",
+  "q": "Quelle race de chien géant présente une prévalence d'environ 10 % de fibrillation atriale en Amérique du Nord : le Lévrier irlandais ? le Dogue allemand ? le Schnauzer géant ?",
+  "reviewed": true,
+  "src": "132696eb"
+ },
+ "cardio-0060": {
+  "a": "Deux des médicaments les plus utilisés dans la prise en charge de la fibrillation atriale chez le chien sont le diltiazem et la digoxine. Le diltiazem est un inhibiteur calcique qui ralentit la conduction à travers le nœud atrio-ventriculaire, tandis que la digoxine augmente le tonus vagal et aide à contrôler la fréquence ventriculaire. L'aténolol, un bêtabloquant, est également utilisé.",
+  "q": "Citez 2 des 3 médicaments les plus utilisés pour traiter la fibrillation atriale chez le chien.",
+  "reviewed": true,
+  "src": "e9e5b63f"
+ },
+ "cardio-0061": {
+  "a": "La lidocaïne. C'est le médicament intraveineux de première intention couramment utilisé pour traiter la tachycardie ventriculaire en médecine vétérinaire. Elle agit en bloquant les canaux sodiques, stabilisant ainsi la membrane cardiaque et supprimant l'activité électrique ventriculaire anormale.",
+  "q": "Quel est le traitement intraveineux de première intention chez un animal présentant une tachycardie ventriculaire ?",
+  "reviewed": true,
+  "src": "7c1a15e2"
+ },
+ "cardio-0062": {
+  "a": "Un bloc atrio-ventriculaire du premier degré chez le chien se caractérise par un intervalle P-Q (ou PR) supérieur à 120 millisecondes. Cela traduit un ralentissement de la conduction à travers le nœud atrio-ventriculaire, mais toutes les impulsions atriales atteignent encore les ventricules. Il s'agit souvent d'une découverte fortuite, qui peut cependant être associée à un tonus vagal élevé ou à une cardiopathie sous-jacente.",
+  "q": "Quelle est la distance P-Q chez le chien lorsqu'un bloc du premier degré survient ?",
+  "reviewed": true,
+  "src": "df42df72"
+ },
+ "cardio-0063": {
+  "a": "Il doit exister un rapport de conduction atrio-ventriculaire d'au moins 3:1 (trois ondes P pour un complexe QRS) et une fréquence atriale raisonnablement inférieure à 200 bpm.",
+  "q": "Quelle définition propose-t-on d'un bloc atrio-ventriculaire du deuxième degré de haut grade chez le chien ?",
+  "reviewed": true,
+  "src": "8a90639a"
+ },
+ "cardio-0064": {
+  "a": "Les chats atteints d'un bloc atrio-ventriculaire du troisième degré restent souvent asymptomatiques car leurs fréquences d'échappement ventriculaire sont généralement plus élevées, comprises entre 80 et 140 battements par minute. Cette fréquence cardiaque suffit habituellement à maintenir une perfusion adéquate et correspond au mode de vie naturellement sédentaire du chat, ce qui lui permet de bien compenser malgré la dissociation complète entre les activités atriale et ventriculaire.",
+  "q": "Pourquoi les chats atteints d'un bloc atrio-ventriculaire du troisième degré ne présentent-ils souvent aucun signe clinique ?",
+  "reviewed": true,
+  "src": "99848d77"
+ },
+ "cardio-0065": {
+  "a": "Le traitement de choix est l'implantation d'un stimulateur cardiaque permanent (pacemaker).",
+  "q": "Quel est le traitement de choix d'un bloc atrio-ventriculaire du deuxième ou du troisième degré symptomatique chez un patient ne répondant pas à l'atropine ?",
+  "reviewed": true,
+  "src": "7fbd17be"
+ },
+ "cardio-0066": {
+  "a": "La paralysie atriale persistante est une bradyarythmie résultant de la perte progressive de l'activité électrique et mécanique des atriums, correspondant à l'absence d'ondes P sur l'ECG.",
+  "q": "Qu'est-ce qu'une paralysie atriale persistante ?",
+  "reviewed": true,
+  "src": "35bcd741"
+ },
+ "cardio-0067": {
+  "a": "L'English Springer Spaniel est prédisposé à la paralysie atriale persistante. Le Labrador Retriever est également reconnu comme une race prédisposée.",
+  "q": "Citez 1 des 2 races de chien prédisposées à la paralysie atriale persistante.",
+  "reviewed": true,
+  "src": "ccb73d59"
+ },
+ "cardio-0068": {
+  "a": "La maladie ou dysfonction du nœud sinusal est une bradyarythmie causée par un défaut de genèse de l'impulsion au niveau du nœud sino-atrial.",
+  "q": "Qu'est-ce que la maladie du nœud sinusal (sick sinus syndrome, SSS) ?",
+  "reviewed": true,
+  "src": "a377bd63"
+ },
+ "cardio-0069": {
+  "a": "Un shunt intracardiaque droite-gauche survient typiquement lorsqu'une communication septale — interventriculaire ou interatriale — coexiste avec une augmentation des résistances vasculaires pulmonaires. Cette résistance, souvent liée à une hypertension pulmonaire, inverse le gradient de pression normal et permet au sang désoxygéné de court-circuiter les poumons pour rejoindre la circulation systémique. Ce mécanisme s'observe classiquement dans des affections comme la tétralogie de Fallot.",
+  "q": "Quelles anomalies structurelles conduisent à un shunt intracardiaque droite-gauche ?",
+  "reviewed": true,
+  "src": "4fd76acc"
+ },
+ "cardio-0070": {
+  "a": "Lorsque l'hématocrite dépasse environ 68 %, l'animal présente un risque accru de développer un syndrome d'hyperviscosité. Cette viscosité sanguine élevée peut altérer le flux microcirculatoire et l'apport en oxygène, et augmente nettement le risque d'événements thrombotiques.",
+  "q": "Au-dessus de quel pourcentage d'hématocrite (PCV) un animal présente-t-il un risque accru de développer un syndrome d'hyperviscosité ?",
+  "reviewed": true,
+  "src": "07709403"
+ },
+ "cardio-0071": {
+  "a": "1. Communication interventriculaire (CIV) 2. Sténose pulmonaire (obstruction de la chambre de chasse du ventricule droit) 3. Aorte à cheval (aorte située au-dessus de la CIV, recevant le sang des deux ventricules) 4. Hypertrophie ventriculaire droite (liée à l'augmentation de pression due à l'obstruction de la chambre de chasse)",
+  "q": "Quels sont les 4 éléments de la tétralogie de Fallot ?",
+  "reviewed": true,
+  "src": "db0bc462"
+ },
+ "cardio-0072": {
+  "a": "Un PDA, ou persistance du canal artériel (PCA), est une cardiopathie congénitale dans laquelle le canal artériel — vaisseau fœtal reliant l'artère pulmonaire à l'aorte descendante — ne se ferme pas après la naissance. Il en résulte un flux sanguin anormal de l'aorte vers la circulation pulmonaire, entraînant une surcharge volumique du cœur gauche et pouvant évoluer vers une insuffisance cardiaque congestive en l'absence de traitement.",
+  "q": "Qu'est-ce qu'un PDA (patent ductus arteriosus) ?",
+  "reviewed": true,
+  "src": "30c900e2"
+ }
+}

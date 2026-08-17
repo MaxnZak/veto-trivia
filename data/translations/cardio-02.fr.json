@@ -1,0 +1,146 @@
+{
+ "cardio-0025": {
+  "a": "Un moyen simple et efficace d'évaluer la réponse au furosémide est de surveiller la fréquence respiratoire de l'animal au repos ou pendant le sommeil. Si le traitement est efficace, cette fréquence respiratoire doit diminuer. Une fréquence respiratoire durablement élevée ou en augmentation peut évoquer une diurèse insuffisante ou une aggravation de l'insuffisance cardiaque.",
+  "q": "Comment déterminer facilement si le furosémide administré réduit efficacement l'insuffisance cardiaque ?",
+  "reviewed": true,
+  "src": "c9ba5217"
+ },
+ "cardio-0026": {
+  "a": "En cas d'insuffisance cardiaque, l'épanchement retrouvé dans la cavité pleurale ou abdominale est typiquement un transsudat modifié. Ce liquide se caractérise par une cellularité faible à modérée et une teneur en protéines augmentée, ce qui le fait souvent qualifier de transsudat riche en protéines.",
+  "q": "Quel type d'épanchement pleural ou abdominal retrouve-t-on typiquement au cours d'une insuffisance cardiaque ?",
+  "reviewed": true,
+  "src": "de86d62a"
+ },
+ "cardio-0027": {
+  "a": "La précharge peut être envisagée comme la contrainte pariétale cardiaque télédiastolique.",
+  "q": "Qu'est-ce que la précharge ?",
+  "reviewed": true,
+  "src": "b71ae260"
+ },
+ "cardio-0028": {
+  "a": "La postcharge peut être envisagée comme la force s'opposant à la contraction du myocarde.",
+  "q": "Qu'est-ce que la postcharge ?",
+  "reviewed": true,
+  "src": "b9c7da27"
+ },
+ "cardio-0029": {
+  "a": "Les médicaments lusitropes sont des molécules qui améliorent ou modulent la relaxation myocardique pendant la diastole. En améliorant la capacité du cœur à se relâcher et à se remplir efficacement, ils contribuent à réduire la dysfonction diastolique, ce qui est particulièrement pertinent dans des affections telles que la cardiomyopathie hypertrophique.",
+  "q": "Que sont les médicaments lusitropes ?",
+  "reviewed": true,
+  "src": "b9ba4357"
+ },
+ "cardio-0030": {
+  "a": "Les diurétiques comptent parmi les classes les plus efficaces pour réduire la précharge. En favorisant l'excrétion du sodium et de l'eau, ils diminuent le volume sanguin et le retour veineux au cœur, abaissant ainsi la précharge. Les veinodilatateurs, comme la nitroglycérine, peuvent également réduire la précharge en dilatant le système veineux et en diminuant la quantité de sang revenant au cœur.",
+  "q": "Citez l'une des classes de médicaments les plus efficaces pour réduire la précharge.",
+  "reviewed": true,
+  "src": "f2d31bce"
+ },
+ "cardio-0031": {
+  "a": "Vrai. Dans certains cas d'insuffisance cardiaque congestive associée à une CMH, un traitement diurétique par furosémide peut entraîner une réduction significative du diamètre de l'atrium gauche — jusqu'à 4-5 mm — en 24 heures. Cela traduit une diminution de la pression et du volume de l'atrium gauche liée à la réduction de la congestion veineuse pulmonaire.",
+  "q": "Vrai ou faux ? Chez les chats atteints de CMH, on peut observer une réduction du diamètre de l'atrium gauche allant jusqu'à 4-5 mm après 24 h de traitement par furosémide.",
+  "reviewed": true,
+  "src": "cb7a5f68"
+ },
+ "cardio-0032": {
+  "a": "Le furosémide agit sur la branche ascendante de l'anse de Henle dans le néphron. Il inhibe les cotransporteurs Na⁺/K⁺/2Cl⁻ situés dans ce segment, ce qui réduit la réabsorption du sodium, du chlore et de l'eau. Il en résulte une diurèse puissante et une diminution du volume sanguin, qui contribuent à réduire la précharge et à soulager les signes d'insuffisance cardiaque congestive.",
+  "q": "Quel est le site d'action du furosémide ?",
+  "reviewed": true,
+  "src": "98b25aff"
+ },
+ "cardio-0033": {
+  "a": "La spironolactone est un diurétique épargneur de potassium qui agit en bloquant de façon compétitive les récepteurs à l'aldostérone dans le néphron distal, en particulier dans les canaux collecteurs. En inhibant l'aldostérone, elle réduit la réabsorption du sodium et de l'eau tout en épargnant le potassium.",
+  "q": "Quel est le mécanisme d'action physiologique de la spironolactone ?",
+  "reviewed": true,
+  "src": "ef454d1f"
+ },
+ "cardio-0034": {
+  "a": "Une publication a rapporté une résistance d'environ 50 %.",
+  "q": "Quel pourcentage de chats sont résistants au clopidogrel : ~15 % ? ~35 % ? ~50 % ?",
+  "reviewed": true,
+  "src": "c4166fb2"
+ },
+ "cardio-0035": {
+  "a": "12 mg/kg/jour. Cela se fait habituellement en 3 administrations par jour (matin, après-midi et soir) de furosémide à 4 mg/kg par voie orale.",
+  "q": "Quelle est la dose maximale recommandée de furosémide à administrer à un animal avant d'ajouter d'autres diurétiques à son traitement : 3 mg/kg/jour ? 6 mg/kg/jour ? 12 mg/kg/jour ?",
+  "reviewed": true,
+  "src": "ab4cb4dd"
+ },
+ "cardio-0036": {
+  "a": "Faux. Les données sont limitées pour suggérer qu'augmenter la posologie ou la fréquence d'administration de la spironolactone permettrait un meilleur contrôle des signes cliniques.",
+  "q": "Vrai ou faux ? Augmenter la fréquence d'administration de la spironolactone améliorera les signes cliniques.",
+  "reviewed": true,
+  "src": "6970d83d"
+ },
+ "cardio-0037": {
+  "a": "Les diurétiques thiazidiques agissent sur le tube contourné distal du néphron. Ils inhibent le cotransporteur sodium-chlore (Na⁺/Cl⁻) de ce segment, ce qui réduit la réabsorption du sodium et du chlore. Il en résulte une diurèse légère à modérée ; ils sont souvent utilisés en complément des diurétiques de l'anse lorsqu'une élimination hydrique supplémentaire est nécessaire.",
+  "q": "Où agissent les diurétiques thiazidiques sur le néphron ?",
+  "reviewed": true,
+  "src": "7906c6a9"
+ },
+ "cardio-0038": {
+  "a": "Faux. Administrer des fluides par voie intraveineuse à un patient en insuffisance cardiaque de stade C peut aggraver les signes de congestion en augmentant la pression veineuse et la surcharge volémique.",
+  "q": "Vrai ou faux ? Un patient traité pour une insuffisance cardiaque de stade C et paraissant « légèrement déshydraté » bénéficiera d'une fluidothérapie intraveineuse.",
+  "reviewed": true,
+  "src": "7cc9d379"
+ },
+ "cardio-0039": {
+  "a": "La polyurie et la polydipsie.",
+  "q": "Quel est l'effet secondaire clinique le plus évident des diurétiques ?",
+  "reviewed": true,
+  "src": "2bdfb0ef"
+ },
+ "cardio-0040": {
+  "a": "La nitroglycérine (également appelée trinitrine) est le veinodilatateur pur le plus utilisé en médecine vétérinaire. Elle dilate principalement le système veineux, réduisant ainsi la précharge et contribuant à soulager les signes d'insuffisance cardiaque congestive.",
+  "q": "Quel est le veinodilatateur pur le plus fréquemment administré en médecine vétérinaire ?",
+  "reviewed": true,
+  "src": "a2e0c8ad"
+ },
+ "cardio-0041": {
+  "a": "Le nitroprussiate de sodium agit rapidement et exerce un effet vasodilatateur puissant à la fois sur les artères et sur les veines, ce qui le rend utile lors de crises hypertensives aiguës ou de décompensations cardiaques. Il doit également être protégé de la lumière pendant la perfusion afin d'éviter sa dégradation. Enfin, une tolérance à ses effets peut apparaître rapidement en cas d'utilisation prolongée.",
+  "q": "Citez l'une des caractéristiques spécifiques du vasodilatateur nitroprussiate de sodium.",
+  "reviewed": true,
+  "src": "cacc125c"
+ },
+ "cardio-0042": {
+  "a": "Le bénazépril est l'un des IECA les plus utilisés en pratique vétérinaire. Il contribue à réduire la postcharge et la précharge en bloquant la conversion de l'angiotensine I en angiotensine II, diminuant ainsi la vasoconstriction et la libération d'aldostérone. Parmi les autres IECA figurent l'énalapril, le ramipril et l'imidapril.",
+  "q": "Citez un inhibiteur de l'enzyme de conversion de l'angiotensine (IECA) largement utilisé en médecine vétérinaire.",
+  "reviewed": true,
+  "src": "2489e256"
+ },
+ "cardio-0043": {
+  "a": "Faux. Les données étayant l'utilisation des IECA dans le traitement de l'insuffisance cardiaque féline sont moins solidement établies.",
+  "q": "Vrai ou faux ? Les inhibiteurs de l'enzyme de conversion de l'angiotensine (IECA) sont plus utiles chez le chat que chez le chien pour le traitement de l'insuffisance cardiaque.",
+  "reviewed": true,
+  "src": "cdf66c32"
+ },
+ "cardio-0044": {
+  "a": "Le pimobendane est un exemple de médicament inodilatateur. Il associe un effet inotrope positif, par augmentation de la contractilité cardiaque, à une action vasodilatatrice qui réduit la postcharge. Cela le rend particulièrement efficace dans la prise en charge de l'insuffisance cardiaque congestive chez le chien.",
+  "q": "Donnez un exemple de médicament inodilatateur.",
+  "reviewed": true,
+  "src": "2c20929b"
+ },
+ "cardio-0045": {
+  "a": "Il s'agit de l'inhibiteur calcique le plus utilisé en médecine vétérinaire ; il induit une vasodilatation et une baisse de la pression artérielle.",
+  "q": "Quel est l'effet de l'amlodipine ?",
+  "reviewed": true,
+  "src": "f6d35f8a"
+ },
+ "cardio-0046": {
+  "a": "L'amlodipine dispose d'une AMM comme antihypertenseur de première intention chez le chat. Elle est principalement utilisée pour traiter l'hypertension artérielle systémique en inhibant l'entrée du calcium dans le muscle lisse vasculaire, ce qui entraîne une vasodilatation et une baisse de la pression artérielle.",
+  "q": "Dans quel contexte l'amlodipine doit-elle être administrée au chat ?",
+  "reviewed": true,
+  "src": "42058ac0"
+ },
+ "cardio-0047": {
+  "a": "Le sildénafil. Il peut être administré pour réduire la pression vasculaire pulmonaire en cas d'hypertension pulmonaire secondaire à une dégénérescence myxomateuse avancée de la valve mitrale. Il agit comme inhibiteur de la phosphodiestérase de type 5 (PDE5), favorisant la vasodilatation pulmonaire et diminuant la pression artérielle pulmonaire, ce qui soulage la contrainte exercée sur le cœur droit.",
+  "q": "Quel médicament peut être administré pour traiter spécifiquement l'hypertension pulmonaire aux stades tardifs de la dégénérescence myxomateuse de la valve mitrale ?",
+  "reviewed": true,
+  "src": "22e52f88"
+ },
+ "cardio-0048": {
+  "a": "Le pimobendane est l'agent inotrope positif le plus utilisé dans la prise en charge chronique de l'insuffisance cardiaque en médecine vétérinaire. Il augmente la contractilité myocardique tout en assurant une vasodilatation. Cette double action le rend particulièrement efficace pour améliorer les signes cliniques et la qualité de vie des chiens en insuffisance cardiaque chronique.",
+  "q": "Quel est l'agent inotrope positif le plus couramment administré aux patients insuffisants cardiaques en contexte chronique ?",
+  "reviewed": true,
+  "src": "9eb1e8f3"
+ }
+}

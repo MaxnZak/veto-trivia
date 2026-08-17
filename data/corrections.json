@@ -1,0 +1,232 @@
+{
+ "cardio-0022": {
+  "accept": "Above 15 mmHg.",
+  "ts": 1786957469594,
+  "was": "Above which right atrial pressure threshold level is ascites likely to occur in congestive heart failure: above 5mmHg? 10mmHg? 15mmHg?"
+ },
+ "cardio-0058": {
+  "answer": "True. In humans, beta-blockers are commonly used as a first-line treatment and are shown to be effective in managing sinus tachycardia. However, in dogs and cats, studies have not demonstrated clear benefits of beta-blockers for heart rate modulation in cases of sinus tachycardia, and their routine use for this purpose is not supported in veterinary medicine. In dogs and cats the first-line treatment is diltiazem +/- digoxin. A second-line treatment could be B-blockers (Atenolol, Sotalol, Carvedilol..).",
+  "difficulty": "yellow",
+  "question": "True or false? Humans studies have demonstrated that beta-blockers were the beneficial first line treatment to slow down sinus tachycardia, contrary to dogs and cats studies",
+  "ts": 1786653310979,
+  "was": "True or false? Humans studies have demonstrated that beta-blockers were beneficial to slow down sinus tachycardia, contrary to dogs and cats studies"
+ },
+ "cardio-0089": {
+  "question": "What is the most relevant structural factor to evaluate the severity of the mitral valve disease?",
+  "ts": 1786882746504,
+  "was": "What is the most relevant factor to evaluate the severity of the mitral valve disease?"
+ },
+ "cardio-0147": {
+  "difficulty": "yellow",
+  "ts": 1786817938042,
+  "was": "Why can the urine of dogs infected with heartworm disease be sometimes dark red?"
+ },
+ "cardio-0158": {
+  "question": "What is the mass pointed by the arrow on the following ultrasound image?",
+  "ts": 1786877720012,
+  "was": "What is the mass pointed by the arrow on the following ultrasound image ("
+ },
+ "cardio-0176": {
+  "answer": "The murmur is louder than and drowns out the normal heart sounds i.e. S1 and S2. Another definition of it could be a heart murmur which you can hear on the other side of the heart.",
+  "ts": 1786819714011,
+  "was": "What is a grade 4 murmur?"
+ },
+ "emergency-1242": {
+  "answer": "Include hepato-encephalopathy, severe hypertension or hypotension (shock-like), rapid changes in blood sodium, hypoglycemia, severe azotaemia and intoxications (e.g., ethylene glycol, ibuprofen overdose).",
+  "question": "Give 4 extra-cranial causes of altered neurological status?",
+  "ts": 1786818522367,
+  "was": "Give 4 extra-cranial causes of altered mental status?"
+ },
+ "emergency-1269": {
+  "accept": "Increase contractility of the heart.",
+  "ts": 1786957604940,
+  "was": "What is the priority treatment plan for an animal with cardiogenic shock which would greatly change its state: Increase contractility of the heart? Increase the pre-load to increase cardiac output? or improve the partial pressure of O2 in the arterial blood?"
+ },
+ "emergency-1281": {
+  "answer": "Blood glucose, blood urea nitrogen (BUN) and creatinine. Lactate is also acceptable.",
+  "ts": 1786818628781,
+  "was": "Name 2 of the 3 most important biochemistry testing in an emergency context?"
+ },
+ "emergency-1295": {
+  "question": "What is the blood profile of universal donors in canine?",
+  "ts": 1786701218351,
+  "was": "What is the blood profile of universal donors?"
+ },
+ "emergency-1348": {
+  "answer": "In dorsal recumbency because their broad, flat chest allows effective compressions directly over the sternum. Pushing down on the sternum compresses the heart and thorax between the sternum and the spine, helping generate blood flow to the brain and other vital organs during CPR.\n2024 RECOVER answer is: begin laterally to facilitate intubation → once the airway is secured, move a stable wide-chested dog to dorsal recumbency for sternal compressions.",
+  "question": "How should we place brachycephalic dogs (wide-chested dogs) for cardiopulmonary resuscitation: In dorsal recumbency? In lateral recumbency? In ventral recumbency?",
+  "ts": 1786818837044,
+  "was": "How should we place brachycephalic dogs for cardiopulmonary resuscitation: In dorsal recumbency? In lateral recumbency? In ventral recumbency?"
+ },
+ "emergency-1382": {
+  "accept": "Fomepizole.",
+  "ts": 1786957469594,
+  "was": "What is the preferred antidotal drug to treat ethylene glycol intoxication : Ethanol?Fomepizole?"
+ },
+ "emergency-1405": {
+  "question": "Give 1 of the 2 most common clinical signs of prostatic disease in dogs?",
+  "ts": 1786877720020,
+  "was": "Give 1 of the 2 most common"
+ },
+ "emergency-1412": {
+  "question": "What are the 2 most important first-line interventions to do in emergency in a dog/cat with upper airway dynamic obstruction ?",
+  "ts": 1786818212191,
+  "was": "What are the 2 most important things that dynamic upper airway obstruction therapy include?"
+ },
+ "endo-1028": {
+  "question": "True or false? Radiotherapy is as good as hypophysectomy for treatment of hypersomatotropism in cats.",
+  "ts": 1786819519647,
+  "was": "~~True or false? Radiotherapy is as good as hypophysectomy for treatment of hypersomatotropism in cats.~~"
+ },
+ "endo-1105": {
+  "question": "Which proportion of dogs develop diabetes mellitus after surgical resection of insulinomas: 10%? 30%? 50%?",
+  "ts": 1786949549100,
+  "was": "Which proportion of dogs develop diabetes mellitus after surgical resection of insulinomas: 10%? 30% or 50%?"
+ },
+ "endo-1133": {
+  "accept": "Overdosed.",
+  "question": "A dog with diabetes mellitus comes in for a fructosamine check up to verify its insulin dosage. Its fructosamine level is within the reference interval. Is this dog's insulin: underdosed? Well-dosed? Or overdosed?",
+  "ts": 1786957543951,
+  "was": "A dogs with diabetes mellitus dog comes in for a fructosamine check up to verify its insulin dosage. Its fructosamine level are within the reference interval. Is this dogs insulin underdosed? Well-dosed? Or overdosed?"
+ },
+ "endo-1148": {
+  "question": "What is the physiological mechanism inducing Cushing's syndrome ?",
+  "ts": 1786650646987,
+  "was": "Generally, what happens during cushing’s syndrome?"
+ },
+ "endo-1156": {
+  "difficulty": "orange",
+  "question": "Why is one of the two likely reasons for the correlation between urinary tract infections and hypercortisolism in dogs?",
+  "ts": 1786817802843,
+  "was": "Why is the likely reason for correlation between urinary tract infections and hypercortisolism in dogs?"
+ },
+ "endo-1163": {
+  "question": "With regards to the origin of the hypercortisolism in a dog, which conclusion can you draw from a lack of suppression of cortisol production after a low dose dexamethasone suppression test?",
+  "ts": 1786877720019,
+  "was": "With regards to the origin of the hypercortisolism in a dog, which"
+ },
+ "endo-1204": {
+  "answer": "A gastrinoma in dogs is a type of tumor that forms in the pancreas or duodenum and produces excess gastrin, a hormone that stimulates the stomach to produce too much acid. This can lead to ulcers and digestive problems. Also known as the Zollinger-Ellison syndrome (ZES).",
+  "question": "Describe the pathophysiology of a gastrinoma in dogs ?",
+  "ts": 1786654025142,
+  "was": "What is a gastrinoma in dogs?"
+ },
+ "endo-1212": {
+  "difficulty": "green",
+  "ts": 1786650100318,
+  "was": "True or false? Pheochromocytoma are more common in dogs than in cats."
+ },
+ "git-0618": {
+  "answer": "Prednisolone. Ciclosporin is also commonly used and is often the drug of choice for cats in particular. Amoxicillin-clavulanate also may be attempted as there is commonly an infective gingivo-stomatitis.",
+  "difficulty": "green",
+  "ts": 1786650027369,
+  "was": "What is the drug of choice for treatment of buccal eosinophilic granuloma complex in cats and dogs?"
+ },
+ "git-0652": {
+  "answer": "Radiography. It can also be done with contrast delivered in the oesophagus.",
+  "ts": 1786654104192,
+  "was": "Which imaging method is usually used to detect oesophageal foreign bodies?"
+ },
+ "git-0674": {
+  "question": "What is the first line treatment for eosinophilic gastritis in dogs?",
+  "ts": 1786649873402,
+  "was": "What are the usual treatments for eosinophilic gastritis in dogs?"
+ },
+ "git-0762": {
+  "answer": "Persian, Siamese, Himalayan, and Burmese breeds are overrepresented.",
+  "ts": 1786649777368,
+  "was": "Give 1 breed of cat in which porto systemic shunt is overrepresented."
+ },
+ "infect-0431": {
+  "question": "Why should dogs that test positive for Borrelia burgdorferi be monitored regularly for proteinuria?",
+  "ts": 1786877720013,
+  "was": "Why should dogs that test positive for"
+ },
+ "infect-0469": {
+  "question": "What type of blood disorder can develop in dogs with chronic Ehrlichia canis infection?",
+  "ts": 1786877720014,
+  "was": "What type of blood disorder can develop in dogs with chronic"
+ },
+ "infect-0499": {
+  "question": "What is the recommended treatment for Babesia infection in dogs?",
+  "ts": 1786877720015,
+  "was": "What is the recommended treatment for"
+ },
+ "infect-0500": {
+  "question": "During which months of the year does cytauxzoonosis (C. felis) most commonly occur?",
+  "ts": 1786877720016,
+  "was": "During which months of the year does cytauxzoonosis ("
+ },
+ "infect-0570": {
+  "answer": "Streptococcus equi (subsp. zooepidemicus) and Bordetella bronchiseptica. Mycoplasma cynos could also be found.",
+  "ts": 1786654270408,
+  "was": "What are the 2 most common infectious agents causing pneumonia in CIRD infected dogs?"
+ },
+ "nephro-0836": {
+  "question": "Give 1 cause of haematuria of renal origin?",
+  "ts": 1786877720017,
+  "was": "Give 1"
+ },
+ "nephro-0904": {
+  "question": "Which biochemical measurement is the IRIS kidney disease stage based on?",
+  "ts": 1786820314687,
+  "was": "Which haematological measurement is the IRIS kidney disease stage based on?"
+ },
+ "nephro-0908": {
+  "answer": "In early chronic kidney disease, phosphate begins to accumulate, which stimulates increased FGF23 production from bone. FGF23 then acts on the kidneys to decrease phosphate reabsorption, so more phosphate is excreted in the urine.. It also reduces phosphate absorption in the gastro-intestinal tract",
+  "question": "Which hormone is produced by the bones in response to phosphate retention in early chronic kidney disease?",
+  "ts": 1786820831384,
+  "was": "How does the body physiologically respond to phosphate retention in early chronic kidney disease?"
+ },
+ "nephro-0919": {
+  "answer": "It is a syndrome caused by an accumulation of urea and other waste products in the blood due to impaired kidney function. Therefore an uraemic animal is an azotaemic dog which is symptomatic of its azotaemia. Indeed, some animals are azotaemic but not uraemic (azotaemia with no symptomes).",
+  "ts": 1786653590610,
+  "was": "What is uremia?"
+ },
+ "nephro-0931": {
+  "answer": "In dogs, combination of ACE inhibitors, telmisartan, and a calcium channel blocker (eg: Amlodipine) is usually used. \n\nKeep in mind : In cardiology, ACE inhibitors and telmisartan are usually not given at the same time as they impact the same physiological pathway (RAAS).",
+  "ts": 1786653863726,
+  "was": "Which drug trio is usually used for dogs with hypertension?"
+ },
+ "nephro-0940": {
+  "question": "Give 1 of the 2 contra-indications to a renal biopsy?",
+  "ts": 1786877720018,
+  "was": "Give 1 of the"
+ },
+ "nephro-0969": {
+  "answer": "Progressive enlargement of the ureter or renal pelvis, hyperkalaemia, azotemia, oliguria, UTI and sepsis. All of which can which can lead to permanent renal damage if untreated.",
+  "ts": 1786649638018,
+  "was": "Give 2 potential complications of medical expulsive therapy in dogs with ureteroliths that require monitoring to prevent permanent loss of renal function of the affected kidney?"
+ },
+ "nephro-0972": {
+  "answer": "The recommended treatment include both a suitable antibiotic to treat the underlying urinary tract infection and a struvite acidifying dissolution diet. This treatment regimen should be continued for at least 2-4 weeks after imaging (radiographs and ultrasound) document complete dissolution.",
+  "ts": 1786819238719,
+  "was": "What is the recommended bi-modal treatment for dissolution of struvite ureteroliths?"
+ },
+ "neuro-0244": {
+  "question": "How many cervical vertebrae are there in dogs?",
+  "ts": 1786654348075,
+  "was": "How many cervical vertebrae are there?"
+ },
+ "neuro-0260": {
+  "difficulty": "yellow",
+  "ts": 1786653364910,
+  "was": "What is the predominant cell type found in the cerebro-spinal fluid of dogs with steroid responsive meningitis arteritis?"
+ },
+ "neuro-0301": {
+  "question": "When should phenobarbital serum levels be measured, within the next year, following the beginning of oral treatment ?",
+  "ts": 1786818969625,
+  "was": "When should phenobarbital serum levels be measured following maintenance administration orally?"
+ },
+ "neuro-0322": {
+  "answer": "Assess the postural reactions/proprioception, such as paw placement. In a typical central vestibular lesion, the head tilt and postural reaction deficits are usually on the same side as the lesion. In a paradoxical vestibular lesion, the head tilt is opposite the side of the lesion, while the postural reaction deficits remain on the side of the lesion. Therefore, if the head tilt and proprioceptive deficits are on opposite sides, this suggests a paradoxical vestibular lesion.",
+  "question": "If a patient has a head tilt, how can you distinguish a typical central vestibular lesion from a paradoxical vestibular lesion?",
+  "ts": 1786819968641,
+  "was": "If the patient has a head tilt, how will you differentiate if this comes from a central or paradoxical vestibular lesion?"
+ },
+ "neuro-0351": {
+  "difficulty": "yellow",
+  "ts": 1786819151321,
+  "was": "What is the typical difference of onset of presentation between a dog with disc protrusion or disc extrusion?"
+ }
+}

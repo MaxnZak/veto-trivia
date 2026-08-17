@@ -1,0 +1,1409 @@
+[
+ {
+  "id": "cardio-0001",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "At what approximate diameter of left atrial dilation is a cat considered at risk for thrombus formation: ~5mm? ~10mm? ~15mm?",
+  "answer": "Cats are at increased risk of thrombus formation when the left atrial diameter exceeds approximately 15–16 mm."
+ },
+ {
+  "id": "cardio-0002",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the upper reference limit of the left atrium to aorta (LA/Ao) ratio in dogs during end-systole (tele-systole)?",
+  "answer": "A LA/Ao ratio greater than 1.6 during end-systole is considered abnormal and may indicate left atrial enlargement."
+ },
+ {
+  "id": "cardio-0003",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Name one cat breeds which is predisposed to hypertrophic cardiomyopathy (HCM)?",
+  "answer": "Persian - main coons - ragdoll - sphynx - british shorthair - Norvegian"
+ },
+ {
+  "id": "cardio-0004",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the name of the arrhythmia displayed on this dog’s ECG?",
+  "answer": "This irregularity is called respiratory sinus arrhythmia, this is a physiologic regular irregularity. There is an inspiratory tachycardia and an expiratory bradycardia. This is caused by the compression of the vagus nerve during the inspiration.",
+  "image": "data/images/cardio-0004.png"
+ },
+ {
+  "id": "cardio-0005",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What the name of the arrhythmia present on this cat’s ECG (The sweep speed is 25 mm/sec?",
+  "answer": "There are multiple P waves present without any corresponding QRS complexes. The QRS complexes are wide and occur at an intrinsic rate of 100 beats per minute. This signifies a third-degree atrioventricular block with a ventricular escape rhythm.",
+  "image": "data/images/cardio-0005.png"
+ },
+ {
+  "id": "cardio-0006",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Where to position the usually red, yellow, green and black electrodes to record an ECG?",
+  "answer": "Red right. Then the sun above the grass. Black on the remaining spot. Therefore, the red electrode correspond to the anterior right, yellow to the anterior left, green to the posterior left and black to the posterior right."
+ },
+ {
+  "id": "cardio-0007",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What are the 2 causes of diastolic heart failures in cats?",
+  "answer": "Restrictive heart failure and hypertrophic cardiomyopathy."
+ },
+ {
+  "id": "cardio-0008",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "In which case is a defibrillator useful?",
+  "answer": "If the animal has a ventricular or atrial fibrillation. Defibrillators are used to treat life-threatening arrhythmias like ventricular or atrial fibrillation by delivering a controlled electric shock to restore normal rhythm."
+ },
+ {
+  "id": "cardio-0009",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the mean arterial pressure in the systemic vascular tree of dogs and cats?",
+  "answer": "90 - 100 mmHg."
+ },
+ {
+  "id": "cardio-0010",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What happens to the left myocardium and its diastolic capacities in restrictive heart failure in cats?",
+  "answer": "Restrictive heart failure in cats occurs when the myocardium becomes fibrotic and loses its elasticity, impairing the heart's ability to expand during diastole. As a result, the ventricles cannot fill properly without elevated filling pressures, leading to congestive signs despite preserved systolic function."
+ },
+ {
+  "id": "cardio-0011",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Name one cause of primary and one cause of secondary myocardial disease with impaired systolic function.",
+  "answer": "A primary cause is dilated cardiomyopathy (DCM), characterized by ventricular dilation and reduced contractility. A secondary cause can be myocardial damage due to toxins (e.g., doxorubicin), nutritional deficiencies (e.g., taurine deficiency), infections (e.g., parvovirus), or ischemic injury."
+ },
+ {
+  "id": "cardio-0012",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which system responds the most quickly to a fall in systemic arterial blood pressure: The RAAS? The adrenergic system? The arginine and vasopressin?",
+  "answer": "The adrenergic system, by increasing the heart rate."
+ },
+ {
+  "id": "cardio-0013",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Which potent vasodilator is inactivated by the renin-angiotensin-aldosterone system (RAAS)?",
+  "answer": "Bradykinin. This peptide is a powerful vasodilator that promotes blood vessel relaxation and reduces blood pressure. The RAAS, particularly through the action of angiotensin-converting enzyme (ACE), inactivates bradykinin, contributing to vasoconstriction and increased vascular resistance."
+ },
+ {
+  "id": "cardio-0014",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which changes induce the release of atrial and brain natriuretic peptide?",
+  "answer": "Increase in wall stress. Particularly within the atria (for atrial natriuretic peptide, ANP) and ventricles (for brain natriuretic peptide, BNP)."
+ },
+ {
+  "id": "cardio-0015",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the physiological effect atrial and brain natriuretic peptide (ANP & BNP)?",
+  "answer": "Atrial and brain natriuretic peptides promote natriuresis and diuresis. This effect is achieved by inhibiting sodium transport in the inner medullary collecting duct of the kidney. This same receptor type mediates vasorelaxation of systemic and pulmonary arterioles, thereby decreasing systemic and pulmonary vascular resistance."
+ },
+ {
+  "id": "cardio-0016",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Give the action of either vasopressin receptor V1A or V2.",
+  "answer": "V1A receptors are located in vascular smooth muscle and the heart, where their activation by vasopressin causes vasoconstriction and increases myocardial contractility. In contrast, V2 receptors are found in the renal collecting ducts and promote water reabsorption by increasing aquaporin-2 insertion into the apical membrane, contributing to antidiuretic effects."
+ },
+ {
+  "id": "cardio-0017",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a SAM with regards to mitral valve defect?",
+  "answer": "SAM stands for systolic anterior motion. It refers to the abnormal movement of the anterior mitral valve leaflet into the left ventricular outflow tract (LVOT) during systole. This causes dynamic obstruction of blood flow and prevents the mitral valve from closing properly, which can lead to both outflow tract obstruction and mitral regurgitation."
+ },
+ {
+  "id": "cardio-0018",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Why is pimobendan is contra-indicated for treatment of hypertrophic cardiomyopathy when a SAM is present.",
+  "answer": "Pimobendan is a positive inotrope that increases myocardial contractility. In the presence of systolic anterior motion (SAM) of the mitral valve, it can worsen left ventricular outflow tract obstruction and mitral regurgitation by enhancing the force of contraction, thereby exacerbating the abnormal leaflet motion."
+ },
+ {
+  "id": "cardio-0019",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the law of Laplace?",
+  "answer": "This law states that wall stress is proportional to pressure and radius and inversely proportional to wall thickness hence the equation below. ![](https://prod-files-secure.s3.us-west-2.amazonaws.com/e059569e-b1a4-4859-98b5-666d0ab9f496/5a226db1-277d-4c99-8324-0a3729b162fa/Screenshot_2024-08-27_at_18.57.24.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466USXCWKDN%2F20260813%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260813T180208Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjECAaCXVzLXdlc3QtMiJGMEQCIGh7FS14qrYzwIzD89HePatcqP8joVZdHGv76f4BEKO4AiA0O8vP%2FmLg%2Bp%2FxszHytj67zuGcW3edfLIv0cl6eSBpIyqIBAjp%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAAaDDYzNzQyMzE4MzgwNSIMzpCcG%2F2OVXJcXoMRKtwD6%2BVh7OHu1sDwkRj66hAmGVkiU7y9akbzxwT8pgTBzXMqddXFA2184UNc3PqH12Kl4%2B%2FpLo6SIB%2B2aaCXpPaIsrE6b4sPWvRbFORnuEZDbNo5JTY8dkzBvF%2F1khQtlRHX2LTogrh1VTsvYtglMuEg9zpX6LwmIiLTocUI1PPrdZVVdEsswWl4XFFeR5Zj75u%2BZotATx3UfeLO0IpSO0sVhNM69mGiW%2B2%2FGu8HbpyqJFgjnqroA%2Fx9XscBys%2FYAb5e06sOkqaCKGxBrs2BVOY%2BsbinEjLt90YHXGILPXbrZK0YseAmJceOrBsDTY2YST5ab8P5wpQ%2FMzC74ljEzOPnQDJsh0Ln9TLSYdgwkoWL8X09E3MjNj3VhOuMNmGS2qr8vDv54eP2Me2YEjKUSZ%2B6qg3SPpxqLteMus7UX2KAnFJai5FGfYTV2swMt9Gzo2WoGIfQpucZV6fPImnfTcLHh3VUxMpeVBKbgciWAkjdQWBwJG7mJTdXt6Xxchz2IgktkshNG9jrCidGoeHwZAwx92oEAjLz4zDdn52ozbTlum95MT%2BGvXso2dQE67%2FC98M%2BtcE7HuGZXkwPXCLyU4lhlbQjirWwf%2FefNHCIRbRPzJuSNJQOUpqpubBnUBYwrdv30wY6pgGS6Ad9NwTxYtur4LjBjdzXPejewY8H7Zf5UEsk7n8Cfq0CXHESlzSHMaBQlP%2Bw9NR1tQCz2%2B28rALsBce7Ng%2BKxwFlV6HWRh8GCjH4zjvpcYbAMDjYH0mdvSgipjf1aoYjdHkpYX2mmLqKO2B4TziLfxOAzHivn%2BT5CUVDa1%2B1Air3OhLx3zXbgSmZzLE1wStMG43XHeYbxcTSk%2FGKAlA8yqiTV3zi&X-Amz-Signature=ed9e2c2b45601b689c7cae3bc0404c72ec3b9564a8711f4a1f85ee8c7f5a5805&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)"
+ },
+ {
+  "id": "cardio-0020",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the name of the physical adaptation of the ventricle allowing the heart to compensate for pressure overload?",
+  "answer": "Concentric hypertrophy. There is an increase in ventricular wall thickness which occurs as a compensatory mechanism to normalise wall stress."
+ },
+ {
+  "id": "cardio-0021",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the name of the physical adaptation of the ventricle allowing the heart to compensate for volume overload?",
+  "answer": "Eccentric hypertrophy. It is characterised by an enlargement of the ventricular chamber accompanied by only a slight increase in wall thickness."
+ },
+ {
+  "id": "cardio-0022",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Above which right atrial pressure threshold level is ascites likely to occur in congestive heart failure: above 5mmHg? 10mmHg? 15mmHg?",
+  "answer": "Ascites is likely to occur when the right atrial pressure (or central venous pressure) rises above 15 mmHg. Normally, right atrial pressure is below 5 mmHg. When it exceeds this level significantly—especially beyond 15 mmHg—it leads to increased hydrostatic pressure in the venous system, promoting fluid leakage into the abdominal cavity and resulting in ascites."
+ },
+ {
+  "id": "cardio-0023",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Give two of the most common clinical signs suggestive of heart failure in dogs and cats.",
+  "answer": "Two of the most common signs are tachypnoea (increased respiratory rate) and dyspnoea (laboured or difficult breathing). These signs reflect pulmonary oedema from elevated filling pressures in left-sided heart failure. They are often the first observable indicators in both dogs and cats."
+ },
+ {
+  "id": "cardio-0024",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is characteristic of the ACVIM stage B mitral valve disease compared to ACVIM stage C?",
+  "answer": "ACVIM stage B mitral valve disease is characterised by the absence of clinical signs of heart failure. Dogs in this stage may have structural heart changes detectable via imaging or auscultation, but they do not yet show symptoms like coughing, exercise intolerance, or respiratory distress. In contrast, stage C includes animals that have developed clinical signs of congestive heart failure."
+ },
+ {
+  "id": "cardio-0025",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "How can you easily determine if the furosemide administered is effectively reducing heart failure?",
+  "answer": "A simple and effective way to assess the response to furosemide is by monitoring the animal’s resting or sleeping respiratory rate. If the treatment is working, the resting or sleeping respiratory rate should decrease. A persistently elevated or rising respiratory rate may suggest insufficient diuresis or worsening heart failure."
+ },
+ {
+  "id": "cardio-0026",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which type of pleural or abdominal effusion is typically found during heart failure?",
+  "answer": "In cases of heart failure, the effusion found in the pleural or abdominal cavity is typically a modified transudate. This fluid is characterized by a relatively low-to-moderate cellularity and an increased protein content, often referred to as a high-protein transudate."
+ },
+ {
+  "id": "cardio-0027",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is preload?",
+  "answer": "Preload can be thought of as end-diastolic cardiac wall stress."
+ },
+ {
+  "id": "cardio-0028",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is afterload?",
+  "answer": "Afterload can be thought of as the force resisting contraction of the myocardium."
+ },
+ {
+  "id": "cardio-0029",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What are lusitropic drugs?",
+  "answer": "Lusitropic drugs are medications that enhance or influence myocardial relaxation during diastole. By improving the heart’s ability to relax and fill effectively, these drugs help reduce diastolic dysfunction, which is especially relevant in conditions like hypertrophic cardiomyopathy."
+ },
+ {
+  "id": "cardio-0030",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give one of the most effective class of drugs to reduce preload?",
+  "answer": "Diuretics are among the most effective drug classes for reducing preload. By promoting the excretion of sodium and water, they decrease blood volume and venous return to the heart, thereby lowering preload. Venodilators, such as nitroglycerin, can also reduce preload by dilating the venous system and decreasing the amount of blood returning to the heart."
+ },
+ {
+  "id": "cardio-0031",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? In cats with HCM, we can see a reduction of the left atrium diameter up to 4-5mm after giving a 24h furosemide treatment.",
+  "answer": "True. In some cases of HCM-associated congestive heart failure, diuretic therapy with furosemide can lead to a significant reduction in left atrial diameter—up to 4–5 mm—within 24 hours. This reflects a decrease in left atrial pressure and volume due to reduced pulmonary venous congestion."
+ },
+ {
+  "id": "cardio-0032",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the site of action of furosemide?",
+  "answer": "Furosemide acts on the ascending limb of the loop of Henle in the nephron. It inhibits the Na⁺/K⁺/2Cl⁻ co-transporters located in this segment, leading to reduced reabsorption of sodium, chloride, and water. This results in potent diuresis and a decrease in blood volume, which helps reduce preload and relieve signs of congestive heart failure."
+ },
+ {
+  "id": "cardio-0033",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "How does spironolactone work physiologically?",
+  "answer": "Spironolactone is a potassium-sparing diuretic that works by competitively blocking aldosterone receptors in the distal nephron, particularly in the collecting ducts. By inhibiting aldosterone, it reduces sodium and water reabsorption while conserving potassium."
+ },
+ {
+  "id": "cardio-0034",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which percentage of cats are resistant to clopidogrel? ~15%? ~35%? ~50%? -",
+  "answer": "One paper claimed that the resistance was ~50%."
+ },
+ {
+  "id": "cardio-0035",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the maximum recommended dose of furosemide to give an animal before adding other diuretics to its treatment: 3mg/kg/day? 6mg/kg/day? 12mg/kg/day?",
+  "answer": "12mg/kg/day. This is usually done by doing a course of 3 times per day (morning, afternoon and evening) 4mg/kg furosemide administration orally."
+ },
+ {
+  "id": "cardio-0036",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? increasing the frequency of spironolactone administration will improve clinical signs",
+  "answer": "False. There is limited evidence to suggest that increasing the dosage or frequency of spironolactone administration will lead to better control of clinical signs."
+ },
+ {
+  "id": "cardio-0037",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Where do thiazide diuretics act on the nephrons?",
+  "answer": "Thiazide diuretics act on the distal convoluted tubules of the nephron. They inhibit the sodium-chloride (Na⁺/Cl⁻) co-transporter in this segment, leading to reduced reabsorption of sodium and chloride. This results in mild to moderate diuresis and is often used as an adjunct to loop diuretics when additional fluid removal is needed."
+ },
+ {
+  "id": "cardio-0038",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? A treated stage C heart failure patient “looking slightly dehydrated” will benefit from IV fluids.",
+  "answer": "False. Administering intravenous fluids to a patient with stage C heart failure can worsen signs of congestion by increasing venous pressure and fluid overload."
+ },
+ {
+  "id": "cardio-0039",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the most obvious clinical side effect of diuretics?",
+  "answer": "Polyuria and polydipsia."
+ },
+ {
+  "id": "cardio-0040",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the most frequently administered pure venodilator in veterinary medicine?",
+  "answer": "Nitroglycerin (also known as glyceryl trinitrate) is the most commonly used pure venodilator in veterinary medicine. It primarily dilates the venous system, thereby reducing preload and helping to alleviate signs of congestive heart failure."
+ },
+ {
+  "id": "cardio-0041",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Cite one of the specific characteristics of the vasodilator sodium nitroprusside.",
+  "answer": "Sodium nitroprusside acts rapidly and has a potent vasodilatory effect on both arteries and veins, making it useful in acute hypertensive or heart failure crises. It must also be protected from light during infusion to prevent degradation. Finally, tolerance to its effects can develop quickly with prolonged use."
+ },
+ {
+  "id": "cardio-0042",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Name a widely used angiotensin converting enzyme (ACE) inhibitor in veterinary medicine.",
+  "answer": "Benazepril is one of the most commonly used ACE inhibitors in veterinary practice. It helps reduce afterload and preload by blocking the conversion of angiotensin I to angiotensin II, thereby lowering vasoconstriction and aldosterone release. Other ACE inhibitors include enalapril, ramipril, and imidapril."
+ },
+ {
+  "id": "cardio-0043",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? angiotensin converting enzyme (ACE) inhibitors are more useful to cats than dogs for the treatment of heart failure.",
+  "answer": "False. The evidence supporting the use of ACE inhibitors in treating feline heart failure is less well-established."
+ },
+ {
+  "id": "cardio-0044",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give an example of an inodilating drug.",
+  "answer": "Pimobendan is an example of an inodilating drug. It combines positive inotropic effects, by increasing the heart's contractility, with vasodilatory action, which reduces afterload. This makes it especially effective in managing congestive heart failure in dogs."
+ },
+ {
+  "id": "cardio-0045",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the effect of amlodipine?",
+  "answer": "It is the most widely used calcium channel blocker in veterinary medicine which induces vasodilation and decrease in blood pressure."
+ },
+ {
+  "id": "cardio-0046",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "In which context should amlodipine be given to cats?",
+  "answer": "Amlodipine is licensed as a first-line antihypertensive agent in cats. It is primarily used to treat systemic arterial hypertension by inhibiting calcium influx into vascular smooth muscle, leading to vasodilation and a reduction in blood pressure."
+ },
+ {
+  "id": "cardio-0047",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which drug can be given to specifically treat pulmonary hypertension in the later stages of myxomatous mitral valve degeneration?",
+  "answer": "Sildenafil. It can be administered to reduce pulmonary vascular pressure in cases of pulmonary hypertension secondary to advanced myxomatous mitral valve degeneration. It acts as a phosphodiesterase-5 (PDE5) inhibitor, promoting pulmonary vasodilation and decreasing pulmonary arterial pressure, thereby relieving right-sided heart strain."
+ },
+ {
+  "id": "cardio-0048",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the positive inotropic agent most commonly administered to heart failure patients in the chronic setting?",
+  "answer": "Pimobendan is the most commonly used positive inotropic agent for chronic management of heart failure in veterinary medicine. It enhances myocardial contractility while also providing vasodilation. Its dual action makes it particularly effective in improving clinical signs and quality of life in dogs with chronic heart failure."
+ },
+ {
+  "id": "cardio-0049",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which receptors does dobutamine stimulates?",
+  "answer": "Dobutamine primarily stimulates β1-adrenergic receptors. This results in increased myocardial contractility and cardiac output, making it useful in acute settings such as cardiogenic shock or severe heart failure."
+ },
+ {
+  "id": "cardio-0050",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Atenolol brings major benefits to reduce back flow of blood in the left atrium in cats with myocardial diseases.",
+  "answer": "False. Studies indicate that beta-blockers may have a potentially harmful impact on the outcome in cats with heart failure due to myocardial disease. In contrast, atenolol appears to have a neutral effect on the outcome in cats with preclinical myocardial disease. However, it still reduces systolic anterior motion of the anterior mitral valve leaflet."
+ },
+ {
+  "id": "cardio-0051",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? No well designed / prospective studies show improvement of clinical signs of dilated cardiomyopathy or degenerative mitral valve disease with beta-blockers treatment.",
+  "answer": "True. There is even some evidence suggesting that administering beta-blockers to dogs with clear clinical signs of heart failure may be contraindicated."
+ },
+ {
+  "id": "cardio-0052",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Why do tachyarrhythmias compromise stroke volume?",
+  "answer": "Tachyarrhythmias reduce stroke volume because they shorten the duration of diastole, the phase during which the heart fills with blood. With less time for ventricular filling, end-diastolic volume decreases, leading to a reduced stroke volume and ultimately compromising cardiac output."
+ },
+ {
+  "id": "cardio-0053",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "In dogs receiving treatment for chronic heart failure, what is the preferred resting respiratory rate to claim adequate response to treatment?",
+  "answer": "A resting respiratory rate of less than 30 breaths per minute is strongly linked to effective control of congestive heart failure (CHF)."
+ },
+ {
+  "id": "cardio-0054",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "In which heart chamber is the the sino-atrial node located?",
+  "answer": "It is found in the crista terminalis of the right atrium."
+ },
+ {
+  "id": "cardio-0055",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Give 4 of the 7 key questions to ask yourself when analysing an ECG?",
+  "answer": "1. Is the ECG of a diagnostic quality? 2. What is the HR? 3. Is the rythm regular or irregular? 4. if irregular, is it irregularly irregular or regularly irregular? 5. Do the QRS complex have a normal morphology? 6. Is there a QRS for each P and a P for each QRS? 7. What is the morphology and timing of the P wave?"
+ },
+ {
+  "id": "cardio-0056",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give 2 of the 3 key features of atrial fibrillation on an ECG?",
+  "answer": "- The absence of distinct P waves. - The presence of fibrillary waves (oscillation of the baseline). - Irregularly irregular R-R intervals resulting from varying atrioventricular node (AVN) conduction of fibrillary waves."
+ },
+ {
+  "id": "cardio-0057",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which vagal manoeuvre can you do to reduce a sinus tachycardia?",
+  "answer": "Vagal manoeuvres such as breath-holding (inducing the diving reflex) or carotid sinus massage can be used to stimulate the vagus nerve and reduce sinus tachycardia. These techniques increase parasympathetic tone, which can slow the heart rate by affecting the sinoatrial node."
+ },
+ {
+  "id": "cardio-0058",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? Humans studies have demonstrated that beta-blockers were beneficial to slow down sinus tachycardia, contrary to dogs and cats studies",
+  "answer": "True. In humans, beta-blockers are commonly used and shown to be effective in managing sinus tachycardia. However, in dogs and cats, studies have not demonstrated clear benefits of beta-blockers for heart rate modulation in cases of sinus tachycardia, and their routine use for this purpose is not supported in veterinary medicine."
+ },
+ {
+  "id": "cardio-0059",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which breed of giant dog has a prevalence of ~10% of atrial fibrillation in north America: Irish wolfhound? Great dane? Giant Schnauzer?",
+  "answer": "Irish Wolfhounds."
+ },
+ {
+  "id": "cardio-0060",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give 2 of the 3 of the most commonly used drugs to treat atrial fibrillation in dogs?",
+  "answer": "Two of the most commonly used drugs to manage atrial fibrillation in dogs are dilthiazem and digoxin. Dilthiazem is a calcium channel blocker that slows conduction through the atrioventricular node, while digoxin increases vagal tone and helps control ventricular rate. Atenolol, a beta-blocker, is also used."
+ },
+ {
+  "id": "cardio-0061",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a first line IV drug treatment for an animal presenting with ventricular tachycardia?",
+  "answer": "Lidocaine. It is the first-line IV drug commonly used to treat ventricular tachycardia in veterinary medicine. It works by blocking sodium channels, thereby stabilising the cardiac membrane and suppressing abnormal ventricular electrical activity."
+ },
+ {
+  "id": "cardio-0062",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the P-Q distance for dogs when a first degree block occurs?",
+  "answer": "A first-degree AV block in dogs is characterized by a P–Q (or PR) interval greater than 120 milliseconds. This indicates delayed conduction through the AV node, but all atrial impulses still reach the ventricles. It is often incidental but can be associated with high vagal tone or underlying cardiac disease."
+ },
+ {
+  "id": "cardio-0063",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a proposed definition of a high grade second degree AV block in dogs?",
+  "answer": "There should be an AV conduction ratio of at least 3:1 (three P waves for every one QRS complex) and an atrial rate that is reasonably below 200 bpm."
+ },
+ {
+  "id": "cardio-0064",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Why do cats with 3rd degree AV block often show no clinical signs?",
+  "answer": "Cats with third-degree AV block often remain asymptomatic because their ventricular escape rates are typically higher, ranging from 80 to 140 beats per minute. This heart rate is usually sufficient to maintain adequate perfusion and aligns with a cat’s naturally sedentary lifestyle, allowing them to compensate well despite the complete dissociation between atrial and ventricular activity."
+ },
+ {
+  "id": "cardio-0065",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the treatment of choice to treat a symptomatic 2nd or 3rd degree AV block in an atropine non-responsive patient?",
+  "answer": "The treatment of choice is permanent pacemaker implantation."
+ },
+ {
+  "id": "cardio-0066",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is a persistent atrial standstill?",
+  "answer": "Persistent atrial standstill is a bradyarrhythmias resulting from the gradual loss of both electrical and mechanical activity in the atria, corresponding to the absence of P waves on an ECG."
+ },
+ {
+  "id": "cardio-0067",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Give 1 of the 2 breeds of dog which are predisposed to persistent atrial standstill?",
+  "answer": "English Springer Spaniels are predisposed to persistent atrial standstill. Labrador Retrievers are also recognised as a predisposed breed."
+ },
+ {
+  "id": "cardio-0068",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is a sick sinus syndrome (SSS)?",
+  "answer": "Sinus nodal disease/dysfunction is a bradyarrhythmia caused by the failure of impulse generation from the sinoatrial node."
+ },
+ {
+  "id": "cardio-0069",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which structural abnormalities lead to a right to left intra-cardiac shunt?",
+  "answer": "A right-to-left intra-cardiac shunt typically occurs when a septal defect—such as a ventricular or atrial septal defect—is present alongside increased pulmonary vascular resistance. This resistance, often due to pulmonary hypertension, reverses the normal pressure gradient, allowing deoxygenated blood to bypass the lungs and enter systemic circulation. Such a mechanism is classically seen in conditions like tetralogy of Fallot."
+ },
+ {
+  "id": "cardio-0070",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Above which percentage of packed cell volume (PCV) is an animal at greater risk of developing hyper-viscosity syndrome?",
+  "answer": "When the PCV exceeds approximately 68%, the animal is at increased risk of developing hyperviscosity syndrome. This elevated blood viscosity can impair microcirculatory flow and oxygen delivery, and significantly increases the risk of thrombotic events."
+ },
+ {
+  "id": "cardio-0071",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What are the 4 components of the tetralogy of Fallot?",
+  "answer": "1. Ventricular septal defect (VSD) 2. Pulmonic stenosis (right ventricular outflow tract obstruction) 3. Overriding aorta (aorta positioned above the VSD, receiving blood from both ventricles) 4. Right ventricular hypertrophy (due to increased pressure from outflow obstruction)"
+ },
+ {
+  "id": "cardio-0072",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is a PDA?",
+  "answer": "A PDA, or patent ductus arteriosus, is a congenital heart defect in which the ductus arteriosus, a foetal blood vessel connecting the pulmonary artery to the descending aorta, fails to close after birth. This results in abnormal blood flow from the aorta into the pulmonary circulation, leading to volume overload of the left heart and potentially progressing to congestive heart failure if left untreated."
+ },
+ {
+  "id": "cardio-0073",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Within how many days is the ductus arteriosus supposed to be physiologically closed in dogs?",
+  "answer": "The ductus arteriosus is normally expected to close within 7 to 10 days after birth in dogs. Failure to close during this period results in a patent ductus arteriosus (PDA), which causes abnormal blood flow."
+ },
+ {
+  "id": "cardio-0074",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the type of murmur typically heard in a patent ductus arteriosus?",
+  "answer": "A patent ductus arteriosus typically produces a continuous murmur, often described as a \"machinery\" murmur. It is heard throughout both systole and diastole and is usually loudest at the left heart base. This murmur results from constant blood flow from the high-pressure aorta into the lower-pressure pulmonary artery."
+ },
+ {
+  "id": "cardio-0075",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What structural adaptation does aortic back flow causes on the left ventricle?",
+  "answer": "Aortic backflow, or aortic regurgitation, leads to eccentric hypertrophy of the left ventricle. This occurs as the ventricle compensates for the volume overload caused by blood leaking back from the aorta during diastole. The ventricular wall stretches and the chamber enlarges to accommodate the increased volume, maintaining stroke volume but predisposing to eventual decompensation."
+ },
+ {
+  "id": "cardio-0076",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Give 1 of the 2 structural consequences happen when there is an atrio-ventricular valve back flow?",
+  "answer": "One structural consequence of atrioventricular (AV) valve backflow is dilation of the associated atrium, due to increased volume returning during systole. Another possible consequence is eccentric hypertrophy of the corresponding ventricle, which adapts to handle the increased preload resulting from the regurgitant volume."
+ },
+ {
+  "id": "cardio-0077",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Which type of mitral valve disease is common in bull terrier?",
+  "answer": "Bull Terriers are predisposed to mitral valve stenosis due to congenital dysplasia. This structural abnormality leads to narrowing of the mitral valve orifice, impairing blood flow from the left atrium to the left ventricle and often resulting in increased left atrial pressure and signs of congestive heart failure."
+ },
+ {
+  "id": "cardio-0078",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which interventional procedure works well for treatment of pulmonary valvular stenosis?",
+  "answer": "Balloon valvuloplasty is an effective interventional procedure for treating pulmonary valvular stenosis. It involves the insertion and inflation of a balloon catheter across the narrowed pulmonary valve to widen the opening and reduce the obstruction, thereby improving blood flow from the right ventricle to the pulmonary artery."
+ },
+ {
+  "id": "cardio-0079",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which class of drug has been shown to successfully alleviate the dynamic left ventricular outflow tract obstruction?",
+  "answer": "Beta-blockers, such as atenolol, have been shown to effectively reduce dynamic left ventricular outflow tract (LVOT) obstruction. They work by decreasing heart rate and myocardial contractility, which reduces the force that contributes to systolic anterior motion (SAM) of the mitral valve and the resulting LVOT obstruction, especially in conditions like hypertrophic cardiomyopathy."
+ },
+ {
+  "id": "cardio-0080",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What structural adaptation does pulmonary valve stenosis cause on the right ventricle?",
+  "answer": "Pulmonary valve stenosis leads to concentric hypertrophy of the right ventricle. This occurs as the right ventricular myocardium thickens in response to the increased pressure needed to overcome the narrowed pulmonary valve during systole. The adaptation helps maintain cardiac output but can eventually impair ventricular filling and function if the pressure overload persists."
+ },
+ {
+  "id": "cardio-0081",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the most common valvular congenital cardiac malformation in large breed dogs: PDA? Subvalvular aortic stenosis? Mitral valve dysplasia?",
+  "answer": "Subvalvular aortic stenosis."
+ },
+ {
+  "id": "cardio-0082",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Mild left atrial enlargement is common in dogs with moderate to severe subvalvular aortic stenosis.",
+  "answer": "True. In dogs with moderate to severe subvalvular aortic stenosis, mild left atrial enlargement is a common finding. This occurs due to increased left ventricular pressures leading to elevated left atrial pressures over time, especially in the presence of secondary mitral regurgitation."
+ },
+ {
+  "id": "cardio-0083",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Several treatment options are available for dogs with moderate to severe subvalvular aortic stenosis, although the effectiveness of most remains uncertain.",
+  "answer": "True. While treatment options such as balloon valvuloplasty and medical therapy with beta-blockers like atenolol are available, their effectiveness remains uncertain. Studies have not demonstrated a clear survival benefit for balloon valvuloplasty compared to medical management. Similarly, atenolol has not been shown to provide a survival advantage in dogs with subaortic stenosis."
+ },
+ {
+  "id": "cardio-0084",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which proportion of cardiac disease does mitral valve disease accounts for in dogs?",
+  "answer": "Estimations shows that ~10% of dogs presenting in veterinary practice have a heart disease. Myxomatous mitral valve disease is by far the most prevalent one, representing up to 75% of heart diseases in North America."
+ },
+ {
+  "id": "cardio-0085",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Give 2 dog breeds most predisposed to mitral valve disease?",
+  "answer": "Cavalier King Charles Spaniel, Dachshunds, Miniature Poodles, and Yorkshire Terriers."
+ },
+ {
+  "id": "cardio-0086",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the name of the left ventricular muscles on which the chordae tendinae of the mitral valves attache?",
+  "answer": "The papillary muscles. Several chords attach on each papillary muscle."
+ },
+ {
+  "id": "cardio-0087",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which usual lung condition may eventually occurs with dog suffering mitral regurgitation because of mitral valve degeneration?",
+  "answer": "Pulmonary oedema is a common complication in dogs with mitral regurgitation caused by mitral valve degeneration. As the mitral valve becomes increasingly incompetent, blood flows backward into the left atrium, leading to elevated pulmonary venous pressure. This pressure increase can cause fluid to leak into the lung tissue, resulting in pulmonary oedema and signs of congestive heart failure such as coughing, dyspnoea, and tachypnoea."
+ },
+ {
+  "id": "cardio-0088",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which diagnostic test is most often used to demonstrate the presence of mitral regurgitation?",
+  "answer": "Mitral regurgitation is most often demonstrated by color-flow and spectral Doppler on echocardiography."
+ },
+ {
+  "id": "cardio-0089",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the most relevant factor to evaluate the severity of the mitral valve disease?",
+  "answer": "Left atrial enlargement is the most relevant factor in evaluating the severity of mitral valve disease. According to the ACVIM consensus guidelines, a left atrial-to-aortic ratio greater than 1.6 on echocardiography is indicative of significant disease progression. Additionally, the left ventricular internal diameter in diastole normalized to body weight is also helpful, with values >1.7 suggesting volume overload. These measurements are critical in staging the disease and guiding treatment decisions."
+ },
+ {
+  "id": "cardio-0090",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Give 1 of the echocardiographic measures which separate a dog from B1 to B2 mitral valve disease stage as stated by the ACVIM consensus?",
+  "answer": "- A LA/Ao of more than 1.6 in tele-systole. - A left ventricular internal diastolic diameter normalised superior to 1.7. - A VHS > 10.5 with echo and breed adjusted."
+ },
+ {
+  "id": "cardio-0091",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What tells us the presence of pulmonary oedema during the TFAST echographic examination?",
+  "answer": "The presence of three or more B-lines in a single view during a TFAST examination is considered indicative of pulmonary oedema. B-lines are vertical, hyper-echoic artefacts that arise from the pleural line and extend to the bottom of the ultrasound screen without fading, representing fluid accumulation in the lung interstitium."
+ },
+ {
+  "id": "cardio-0092",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "In a dog suspected with mitral valve disease, which resting respiratory rate threshold might indicate the onset of heart failure?",
+  "answer": "More than 30 breaths per minute."
+ },
+ {
+  "id": "cardio-0093",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Concurrently to furosemide, give another diuretic that is recommended for dogs with stage C myxomatous mitral valve disease for chronic home management: Mannitol? Acetazolamide? Spironolactone?",
+  "answer": "Spironolactone, an aldosterone receptor antagonist. This helps to maintain potassium levels which might be depleted because of the furosemide-related diuresis. It also helps to antagonise part of the RASS activation which is present."
+ },
+ {
+  "id": "cardio-0094",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is infective endocarditis?",
+  "answer": "This involves the microbial colonisation of the endothelial surfaces of the heart, mainly affecting the heart valves and mural endocardium, often leading to proliferative or erosive lesions in the affected cardiac structures."
+ },
+ {
+  "id": "cardio-0095",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "The most common valve affected during infective endocarditis is the: Pulmonic valve? Mitral valve? Tricuspid valve?",
+  "answer": "It is the mitral valve."
+ },
+ {
+  "id": "cardio-0096",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which proportion of dog with infective endocarditis present with lameness? 5 to 10%? 15 to 30%? 30 to 50%?",
+  "answer": "30 to 50%."
+ },
+ {
+  "id": "cardio-0097",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Doing a culture in infective endocarditis is usually a useful step in confirming the diagnosis in dogs.",
+  "answer": "False. It has been reported that up to 60-70% of blood cultures in dogs with infective endocarditis may yield negative results."
+ },
+ {
+  "id": "cardio-0098",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? hypertrophic cardiomyopathy is very common in dogs",
+  "answer": "False, hypertrophic cardipmyopathy is very common in cats but very rare in dogs."
+ },
+ {
+  "id": "cardio-0099",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Give 1 dog breed which is highly predisposed to dilated cardiomyopathy",
+  "answer": "Doberman Pinscher, Great Dane, Irish Wolfhound, Newfoundland, Boxer, Saint Bernard, Labrador and Golden Retriever."
+ },
+ {
+  "id": "cardio-0100",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Sudden death is the first clinical sign of 25-30% of doberman Pinscher with dilated cardiomyopathy.",
+  "answer": "True."
+ },
+ {
+  "id": "cardio-0101",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the main nutritional deficiency which has been associated with the development of dilated cardiomyopathy in dogs?",
+  "answer": "Taurine deficiency. Carnitine has also been suggested to play a role in the development of dilated cardiomyopathy in some dogs."
+ },
+ {
+  "id": "cardio-0102",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which inotropic drug has been shown to increase the survival time of doberman pinscher and irish wolfhounds attained with dilated cardiomyopathy?",
+  "answer": "Pimobendan."
+ },
+ {
+  "id": "cardio-0103",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the most common myocardial disease in boxers?",
+  "answer": "Arrhythmogenic right ventricular cardiomyopathy."
+ },
+ {
+  "id": "cardio-0104",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a very good immediate IV drug treatment for a dog with ventricular tachycardia causing weakness and collapse?",
+  "answer": "IV lidocaine."
+ },
+ {
+  "id": "cardio-0105",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Mutations in the gene encoding which protein are involved in the development of Duchenne’s muscular dystrophy: Dystrophin? Actin? Or myosin?",
+  "answer": "Dystrophin. Duchenne’s muscular dystrophy is caused by mutations in the gene that encodes dystrophin, a structural protein essential for maintaining the integrity of muscle cell membranes. The absence or malfunction of dystrophin leads to progressive muscle degeneration and weakness."
+ },
+ {
+  "id": "cardio-0106",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "List the 3 of the 5 feline cardiomyopathy phenotypes classified by the ACVIM?",
+  "answer": "Hypertrophic cardiomyopathy, restrictive cardiomyopathy, dilated cardiomyopathy, and arrhythmogenic right ventricular cardiomyopathy phenotypes, and the “nonspecific cardiomyopathy (NSCM) phenotype”"
+ },
+ {
+  "id": "cardio-0107",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the ultrasonographic hallmark of hypertrophic cardiomyopathy in cats?",
+  "answer": "Hypertrophied non-dilated left ventricle in the absence of an obvious cause of left ventricular hypertrophy."
+ },
+ {
+  "id": "cardio-0108",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? Interstitial myocardial fibrosis and replacement fibrosis are all possible features of HCM in cats",
+  "answer": "True."
+ },
+ {
+  "id": "cardio-0109",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "The most represented breed of HCM cat is : domestic shorthaired? domestic longhaired? Persians?",
+  "answer": "Domestic shorthaired with 65-70% of all male HCM cats"
+ },
+ {
+  "id": "cardio-0110",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the name of the gene predisposing main coon to HCM : MyBPC3? MYH7? TNNT2?",
+  "answer": "MyBPC3."
+ },
+ {
+  "id": "cardio-0111",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What does the echocardiographic appearance of “smoke” in a dilated left atrial indicate in cats?",
+  "answer": "Blood stasis and a risk of arterial thromboembolism."
+ },
+ {
+  "id": "cardio-0112",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Give 2 of the 4 main pathophysiological consequence of hypertrophic cardiomyopathy?",
+  "answer": "Ventricular arrhythmias, myocardial dysfunction, dynamic left ventricular outflow tract obstruction, sudden death."
+ },
+ {
+  "id": "cardio-0113",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What does the acronym “ATE” means in the context of HCM in cats?",
+  "answer": "ATE stands for arterial thromboembolism. It is a serious and often painful complication of hypertrophic cardiomyopathy in cats, in which a blood clot forms in the heart—usually within a dilated left atrium—and travels into the systemic circulation, most commonly lodging at the aortic trifurcation and causing sudden hindlimb paralysis and severe pain."
+ },
+ {
+  "id": "cardio-0114",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the usual clinical presentation of a cat with an arterial thromboembolism of cardiac origin?",
+  "answer": "Acute bilateral and painful hindlimb paresis, and less commonly forelimb paresis."
+ },
+ {
+  "id": "cardio-0115",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What happens in restrictive cardiomyopathy in cats?",
+  "answer": "Impaired ventricular filling occurs due to increased myocardial stiffness or reduced compliance of one or both ventricles (primarily the left ventricle), while systolic function and wall thicknesses remain normal or near normal."
+ },
+ {
+  "id": "cardio-0116",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What causes endomyocardial restrictive cardiomyopathy?",
+  "answer": "Endomyocardial fibrosis."
+ },
+ {
+  "id": "cardio-0117",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which proportion of cardiomyopathy does dilated cardiomyopathy currently represents in cats: 1-5%? 5-10%? 10-15%?",
+  "answer": "5-10%."
+ },
+ {
+  "id": "cardio-0118",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? In older cats, hyperthyroidism can lead to left ventricular hypertrophy or exacerbate left ventricular hypertrophy.",
+  "answer": "True."
+ },
+ {
+  "id": "cardio-0119",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is one important physiological parameter which needs to be measured when you have a cat with hypertrophic cardiomyopathy phenotype?",
+  "answer": "Blood pressure, as diffuse (or less commonly segmental) left ventricular hypertrophy is observed in up to 85% of hypertensive cats."
+ },
+ {
+  "id": "cardio-0120",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What may be audible when listening to the lungs of an animal with pulmonary oedema?",
+  "answer": "Crackles."
+ },
+ {
+  "id": "cardio-0121",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is considered the gold standard for confirming the presence of a congestive heart failure?",
+  "answer": "Thoracic radiographs. It is useful for assessing vascular enlargement, pulmonary oedema, and/or pleural effusion."
+ },
+ {
+  "id": "cardio-0122",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which fluid biomarker can help to determine if a pleural effusion is of cardiac or non cardiac origin?",
+  "answer": "NT-proBNP (N-terminal pro B-type natriuretic peptide) is a fluid biomarker that can help differentiate cardiac from non-cardiac causes of pleural effusion. Elevated NT-proBNP levels in pleural fluid suggest a cardiac origin, particularly due to congestive heart failure, while lower levels are more consistent with non-cardiac causes such as neoplasia, infection, or inflammation."
+ },
+ {
+  "id": "cardio-0123",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Aspirin is better than clopidogrel for the prevention of recurrent cardiogenic ATE in cats.",
+  "answer": "False. Clopidogrel has been shown to be more effective than aspirin in preventing recurrent cardiogenic ATE in cats. This was demonstrated in the FAT CAT study, which found that clopidogrel significantly reduced the risk of recurrence and prolonged survival compared to aspirin."
+ },
+ {
+  "id": "cardio-0124",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Atenolol has been proven multiple times to be clinically beneficial regarding hypertrophic cardiomyopathy treatment.",
+  "answer": "False. While treatment with atenolol was linked to a significant reduction in heart rate and murmur grade, the results indicate that atenolol may not have a beneficial effect on survival."
+ },
+ {
+  "id": "cardio-0125",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Give 2 of the 5 reasons put forward for giving calcium channel blockers in cats with hypertrophic cardiomyopathy in ACVIM stage B?",
+  "answer": "Negative chronotopic, negative inotropic effects, a direct positive effect on LV relaxation, coronary vasodilation, and anti-arrhythmic properties."
+ },
+ {
+  "id": "cardio-0126",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is 1 of the most common causes of pericardial effusion in dogs?",
+  "answer": "Idiopathic pericarditis or neoplasia (haemangiosarcoma, mesothelioma, and chemodectoma)."
+ },
+ {
+  "id": "cardio-0127",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which is more likely to be caused by a pericardial effusion: Right sided congestive heart failure or left sided congestive heart failure?",
+  "answer": "Right sided congestive heart failure by causing a cardiac tamponade."
+ },
+ {
+  "id": "cardio-0128",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a cardiac tamponade?",
+  "answer": "Cardiac tamponade is characterised by impaired ventricular filling caused by a space-occupying effect within the pericardial space, usually resulting from pericardial effusion."
+ },
+ {
+  "id": "cardio-0129",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the definition of a respiratory sinus arrhythmia?",
+  "answer": "This is a physiologic regular irregularity. There is an inspiratory tachycardia and an expiratory bradycardia. This is caused by the compression of the vagus nerve during the inspiration"
+ },
+ {
+  "id": "cardio-0130",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the most common site of metastasis for dogs with thyroid gland adenocarcinoma: The lungs? The pericardium? The Liver?",
+  "answer": "The pericardium."
+ },
+ {
+  "id": "cardio-0131",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which organ is also frequently involved in canine patients with a right atrial haemangiosarcoma?",
+  "answer": "The spleen."
+ },
+ {
+  "id": "cardio-0132",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which imaging method is the most commonly used to diagnose pericardial effusion?",
+  "answer": "Echocardiography."
+ },
+ {
+  "id": "cardio-0133",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Describe in simple scientific terms how a canine pericardial effusion appears on echocardiography.",
+  "answer": "Pericardial effusion appears as an anechoic space surrounding the heart, within the pericardial space."
+ },
+ {
+  "id": "cardio-0134",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "You have a dog with cardiac tamponade and cardiovascular collapse, which live saving procedure should be done?",
+  "answer": "Pericardiocentesis."
+ },
+ {
+  "id": "cardio-0135",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Analysing pericardial fluid is relevant to differentiate between which 2 differential diagnosis?",
+  "answer": "Fluid analysis is an essential diagnostic step to diagnose infective pericarditis from other causes."
+ },
+ {
+  "id": "cardio-0136",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a non-medical procedure which could be done to treat a dog with idiopathic recurring pericardial effusion?",
+  "answer": "Subtotal pericardectomy."
+ },
+ {
+  "id": "cardio-0137",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a non-medical procedure which has been associated with a significant prolonged survival time in dogs with pericardial mass?",
+  "answer": "Partial pericardectomy."
+ },
+ {
+  "id": "cardio-0138",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the aetiology of constrictive pericarditis in dogs?",
+  "answer": "Constrictive pericarditis occurs when fibrosis develops in the parietal pericardium, visceral pericardium, or both, sometimes leading to the fusion of these layers. This condition reduces compliance and may also decrease intrapericardial volume."
+ },
+ {
+  "id": "cardio-0139",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Cats developing pericardial effusion is very likely to cause clinical signs and eventually signs of cardiac tamponade.",
+  "answer": "False. In contrast to dogs, cats rarely experience pericardial effusion severe enough to result in cardiac tamponade, cause clinical signs, or necessitate pericardiocentesis."
+ },
+ {
+  "id": "cardio-0140",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give 1 type of systemic hypertension?",
+  "answer": "Secondary hypertension, idiopathic hypertension and situational hypertension - secondary being the most common."
+ },
+ {
+  "id": "cardio-0141",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the most common cause of hypertension in dogs?",
+  "answer": "The most common cause of hypertension in dogs is impaired renal function. Chronic kidney disease leads to fluid retention and activation of the renin-angiotensin-aldosterone system (RAAS), resulting in increased vascular resistance and sustained high blood pressure. Monitoring blood pressure is essential in dogs with known or suspected renal disease."
+ },
+ {
+  "id": "cardio-0142",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a condition present in 90% of dogs with primary hyper-aldosteronism: Hypertension? Diabetes? PUPD?",
+  "answer": "Hypertension. Around 90% of dogs with primary hyperaldosteronism exhibit systemic hypertension. This condition results from excessive aldosterone secretion, which promotes sodium and water retention, leading to increased blood volume and elevated blood pressure. Hypokalaemia and muscle weakness are also commonly associated."
+ },
+ {
+  "id": "cardio-0143",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Atrial enlargement is commonly reported in dogs with hypertension.",
+  "answer": "False. Left atrial enlargement is not commonly reported in dogs with systemic hypertension."
+ },
+ {
+  "id": "cardio-0144",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the name of the parasite that most commonly causes heartworm disease?",
+  "answer": "Dirofilaria immitis, a parasitic roundworm of the superfamily Filarioidea."
+ },
+ {
+  "id": "cardio-0145",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "In which body part do we first and most commonly find the worms of heartworm disease?",
+  "answer": "Heartworms are most commonly and initially found in the pulmonary arteries. This is where the adult worms reside and cause inflammation, vascular damage, and increased pulmonary resistance. As the disease progresses, worms can extend into the right heart chambers, particularly in severe cases."
+ },
+ {
+  "id": "cardio-0146",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Name 1 country with high prevalence rates of the mosquito intermediate host of heartworm?",
+  "answer": "The United States, Australia, Italy, and both western and southern regions of Spain."
+ },
+ {
+  "id": "cardio-0147",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Why can the urine of dogs infected with heartworm disease be sometimes dark red?",
+  "answer": "Because there is hemoglobinuria from intracardiac worms causing red blood cell lysis and is highly suggestive of caval syndrome (dirofilarial hemoglobinuria)."
+ },
+ {
+  "id": "cardio-0148",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Which organ system most often manifests the clinical signs in cats infected with heart worms?",
+  "answer": "The respiratory system (e.g., cough, tachypnea, dyspnea, hemoptysis), termed heartworm-associated respiratory disease (HARD)."
+ },
+ {
+  "id": "cardio-0149",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which antibiotic class is used of the heartworm treatment in dogs?",
+  "answer": "Tetracyclins and more specifically doxycyclines. This is used to kill the wholbachia bacteria involved in heartworm disease. This has been shown to have negative effect on the worms and positive effect on the host."
+ },
+ {
+  "id": "cardio-0150",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Treatment of heartworm in dogs involves doxycycline which will kill the worms",
+  "answer": "False. It involves doxycyclines which will inhibit the heartworm growth."
+ },
+ {
+  "id": "cardio-0151",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the principal method for identifying adult heart worms in cats and dogs?",
+  "answer": "The principal method for identifying adult heart worms is with a test that detects circulating antigens that mainly originate from the urogenital tract of the adult female worm."
+ },
+ {
+  "id": "cardio-0152",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Why is a negative test result for heartworm testing not definitive (with regards to the agent tested during the test)?",
+  "answer": "Because false-negative test results are not uncommon, often due to immune-mediated destruction of juvenile worms or a low worm burden consisting entirely of male worms. Indeed, the detected antigen originates from the urogenital tract of female worms, making an only male infection invisible to the test."
+ },
+ {
+  "id": "cardio-0153",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "True or false? Pulmonary hypertension reduces rapidly after successful adulticide therapy.",
+  "answer": "False. It has been found to persist for months following adulticide therapy in dogs."
+ },
+ {
+  "id": "cardio-0154",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is a caval syndrome?",
+  "answer": "Caval syndrome is a critical condition caused by a cluster of heartworms abnormally located in the right atrium, right ventricle, and often the vena cava. This worm mass disrupts tricuspid valve closure and obstructs normal blood flow through the right side of the heart, resulting in cardiovascular collapse."
+ },
+ {
+  "id": "cardio-0155",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "How do the worm induce red blood cell destruction in a dog with heartworm disease?",
+  "answer": "Red blood cell lysis is caused by the traumatic damage that occurs as the cells pass through intracardiac worms."
+ },
+ {
+  "id": "cardio-0156",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Give 1 additional diagnostic tests which is indicated if a patient is found with a positive antigen heartworm test in dogs?",
+  "answer": "Thoracic radiography is an important follow-up diagnostic test in a dog with a positive heartworm antigen test. It helps assess the severity of cardiopulmonary involvement, such as pulmonary artery enlargement, interstitial or alveolar lung patterns, and right heart enlargement. Additional diagnostics may include blood work, particularly cardiac biomarkers like troponin I, NT-proBNP, and C-reactive protein, which can provide information on cardiac stress and inflammation."
+ },
+ {
+  "id": "cardio-0157",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "Which bacteria associated with heartworm promotes its growth and infection in dogs?",
+  "answer": "The wolbachia bacteria."
+ },
+ {
+  "id": "cardio-0158",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the mass pointed by the arrow on the following ultrasound image (",
+  "answer": "A large mass of worms in the right atrium (arrow)",
+  "image": "data/images/cardio-0158.png"
+ },
+ {
+  "id": "cardio-0159",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is a very common risk of adulticide therapy in heartworm disease in dogs?",
+  "answer": "Thromboembolism of worm fragments is an very common consequence of adulticide therapy and worm death."
+ },
+ {
+  "id": "cardio-0160",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the name of the drug used for adulticide therapy in heartworm disease in dogs?",
+  "answer": "Melarsomine."
+ },
+ {
+  "id": "cardio-0161",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "In dogs, the combination of ivermectin and doxycyclines proved to clear which proportion of heart worms after 10 months: ~96%? ~84%? or ~73%?",
+  "answer": "~73% and even higher when followed by administration of melarsomine."
+ },
+ {
+  "id": "cardio-0162",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "What is the preventative drug class used for prevention of heartworm disease?",
+  "answer": "Microcytic lactones - include ivermectin, milbemycin, selamectin, and moxidectin"
+ },
+ {
+  "id": "cardio-0163",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "What is the difference between thromboembolism and thrombosis?",
+  "answer": "Thromboembolism refers to the blockage of a blood vessel at a location distant from where the thrombus originally formed. This differs from thrombosis, in which a thrombus obstructs the vessel at its site of origin."
+ },
+ {
+  "id": "cardio-0164",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Give 3 of the 5 diagnostic Ps of cats with arterial thromboembolism?",
+  "answer": "Pain, pallor, pulselessness, paresis or paralysis (affecting one or more limbs), and poikilothermia (hypothermia)"
+ },
+ {
+  "id": "cardio-0165",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Why is it important to take the rectal temperature of a cat with arterial thromboembolism?",
+  "answer": "Taking the rectal temperature of a cat with arterial thromboembolism is crucial because it serves as a reliable predictor of survival. Cats with temperatures below 37°C (98.6°F) have been shown to have less than a 50% chance of surviving to discharge."
+ },
+ {
+  "id": "cardio-0166",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is the most common underlying heart disease responsible for arterial thromboembolism in cats?",
+  "answer": "Hypertrophic cardiomyopathy."
+ },
+ {
+  "id": "cardio-0167",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? Left atrial dilation and reduced left atrial wall motion have been shown to predispose to arterial thromboembolism in cats.",
+  "answer": "True. This predisposes to blood stasis in the auricle of the left atrium, predisposing to the formation of clot. This can be observed on echocardiography and is called smoke."
+ },
+ {
+  "id": "cardio-0168",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? In cats, an arterial thromboembolism of cardiac origin is unlikely to be painful.",
+  "answer": "False. It is usually very painful. The first analgesic agents which should be given is an opiate, and then potentially increasing the analgesia due to IV constant rate infusion of ketamine or fentanyl."
+ },
+ {
+  "id": "cardio-0169",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "Which drug has been proven to improve survival of cats with arterial thromboembolism and should be given as soon as oral treatment is possible?",
+  "answer": "Clopidogrel, an antiplatelet medication that works by inhibiting platelet activation through binding to the adenosine diphosphate receptor."
+ },
+ {
+  "id": "cardio-0170",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "In cats with recurrence of ATE, which drug, in addition to clopidogrel oral therapy is recommended by consensus?",
+  "answer": "Rivaroxaban is recommended in addition to clopidogrel for cats with recurrent arterial thromboembolism (ATE). Rivaroxaban is an oral factor Xa inhibitor that provides anticoagulant effects by targeting the coagulation cascade."
+ },
+ {
+  "id": "cardio-0171",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? Because arterial thromboembolism feline patient with HCM are inappetent, giving IV fluids is recommended.",
+  "answer": "False. Administering IV fluid therapy carries the risk of pulmonary œdema; therefore, careful management with an appetite stimulant (e.g., mirtazapine) or the placement of a feeding tube may be considered to maintain fluid balance enterally."
+ },
+ {
+  "id": "cardio-0172",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "In cats with arterial thromboembolism, why should limbs be checked daily?",
+  "answer": "In case necrosis develops because of the lack of perfusion."
+ },
+ {
+  "id": "cardio-0173",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Which % of blood is contained into veins: ~40%? ~50%? ~60%?",
+  "answer": "Approximately 60% of the total blood volume is contained within the venous system. Veins serve as the body’s primary blood reservoir due to their high capacitance, allowing them to store and regulate large volumes of blood with minimal changes in pressure."
+ },
+ {
+  "id": "cardio-0174",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "True or false? When doing a lymphangiography, waiting 10 to 15 minutes before doing the X-ray will lead to more precise results.",
+  "answer": "False. This is because water-soluble contrast agents quickly diffuse through the lymphatic walls into nearby tissues, which can obscure radiographic detail if images are not captured promptly after the contrast is administered."
+ },
+ {
+  "id": "cardio-0175",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is the specificity of a grade 5 murmur?",
+  "answer": "When touching the thoracic part of the heart, we can feel the thrill of the murmur in our hands."
+ },
+ {
+  "id": "cardio-0176",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a grade 4 murmur?",
+  "answer": "The murmur is louder than and drowns out the normal heart sounds i.e. S1 and S2. Another definition of it could be a heart murmure which you can hear on the other side of the heart."
+ },
+ {
+  "id": "cardio-0177",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a grade 3 murmur?",
+  "answer": "A grade 3 is when the murmur is of similar audibility to S1 and S2, but the underlying heart sounds can still be clearly heard."
+ },
+ {
+  "id": "cardio-0178",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a grade 2 murmur?",
+  "answer": "Clearly audible at the point of maximal intensity but not as loud as S1 and S2."
+ },
+ {
+  "id": "cardio-0179",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a grade 1 murmur?",
+  "answer": "It is a murmur that you can hear with a lot of concentration and that you don’t necessarily hear on every heart beat."
+ },
+ {
+  "id": "cardio-0180",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which parts of the United States are mostly affected by heart worms?",
+  "answer": "In the south and east regions of the United States including the Mississippi River Delta and Gulf Coast."
+ },
+ {
+  "id": "cardio-0181",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "What is a grade 6 murmur?",
+  "answer": "A murmur that you can hear without touching the dog with your stethoscope. Sometimes, it can even be audible without the naked ear."
+ },
+ {
+  "id": "cardio-0182",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "In the Mediterranean region which well known infectious agents can cause myocarditis?",
+  "answer": "Leishmaniasis is a well-known infectious agent in the Mediterranean region that can cause myocarditis. This protozoal disease, transmitted by sandflies, can affect multiple organs, including the heart, leading to inflammation of the myocardium and contributing to cardiac dysfunction in chronic cases."
+ },
+ {
+  "id": "cardio-0183",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "This is a 50mm/s and 10mm/mV ECG, What type of rhythm abnormality does it show and what is the heart rate?",
+  "answer": "Atrial fibrillation and tachycardia. This heart rate is approximately 210.",
+  "image": "data/images/cardio-0183.png"
+ },
+ {
+  "id": "cardio-0184",
+  "category": "cardio",
+  "difficulty": "red",
+  "question": "This is a 25mm/cm and 10mm/mV ECG, how do you interpret the 7th complex?",
+  "answer": "The P wave is of a different morphology and the PR interval is different compared to the sinus complexes, showing that this is a supra ventricular premature complex.",
+  "image": "data/images/cardio-0184.png"
+ },
+ {
+  "id": "cardio-0185",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "This is a 25mm/s and 10mm/mV ECG, What type of rhythm anomaly does it show?",
+  "answer": "Ventricular premature complexes. We can spot wide isolated QRS complex, characteristic of spontaneous depolarisation of the ventricles.",
+  "image": "data/images/cardio-0185.png"
+ },
+ {
+  "id": "cardio-0186",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "This is a 25mm/s and 10mm/mV ECG, What type of rhythm anomaly does it show?",
+  "answer": "Ventricular tachycardia. We can see a tachycardia with wide, bizarre QRS complexes that are not preceded by P waves.",
+  "image": "data/images/cardio-0186.png"
+ },
+ {
+  "id": "cardio-0187",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "True or false? The intensity of the murmur is always proportional to the severity of the cardiac disease.",
+  "answer": "False, sometime a very small ventricular septal defect can cause a loud murmur. However, for mitral valve disease, the severity of the disease is strongly associated with the intensity of the murmur."
+ },
+ {
+  "id": "cardio-0188",
+  "category": "cardio",
+  "difficulty": "orange",
+  "question": "Which chemotherapeutic agent causes iatrogenic DCM in dogs and cats?",
+  "answer": "Doxorubicin. Therefore before and during the doxorubicin treatment, echocardiography is recommended to make sure the heart can endure the treatment."
+ },
+ {
+  "id": "cardio-0189",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Give the definition of a heart murmure.",
+  "answer": "A typical heart sound which happens as a consequence of vibration of the heart because of turbulent flow."
+ },
+ {
+  "id": "cardio-0190",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "If a pet has an aortic coaptation issue, we will hear the murmure in systole or diastole?",
+  "answer": "In diastole. After the systolic contraction, the pressure gradient along the aortic valve decreases, leading the valve to close. However, because it is not fully impermeable, some blood will still go through and flow back in the left ventricle causing a murmure."
+ },
+ {
+  "id": "cardio-0191",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "If a pet has an mitral coaptation issue, we will hear the murmure in systole or diastole?",
+  "answer": "In systole. During the systolic contraction, the pressure gradient in the left ventricle increases, closing the mitral valve. However, if the coaptation of the valve is not perfect, the blood pushing on the valve will go through the gap between the mitral leaflet."
+ },
+ {
+  "id": "cardio-0192",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "In small animals, A gallop sound may indicate poor diastolic or systolic function of the heart?",
+  "answer": "Poor diastolic relaxation of the heart."
+ },
+ {
+  "id": "cardio-0193",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "If you hear a left-sided systolic murmure on the apex of the heart, what is the likely origin of the murmure?",
+  "answer": "It is a mitral insufficiency."
+ },
+ {
+  "id": "cardio-0194",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "If you hear a right-sided systolic murmure on the sternal border of the heart, what is the likely origin of the murmure?",
+  "answer": "A ventricular septal defect."
+ },
+ {
+  "id": "cardio-0195",
+  "category": "cardio",
+  "difficulty": "yellow",
+  "question": "If you hear a left-sided systolic murmure on the base of the heart, what can be the origin of the murmure?",
+  "answer": "It can be an aortic or a pulmonary stenosis."
+ },
+ {
+  "id": "cardio-0196",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "If you hear a right-sided diastolic murmure on the cranial aspect of the heart, what is the likely origin of the murmure?",
+  "answer": "It is likely an aortic insufficiency."
+ },
+ {
+  "id": "cardio-0197",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "If you hear a left-sided diastolic murmure on the apex aspect of the heart, what is the likely origin of the murmure?",
+  "answer": "A mitral stenosis."
+ },
+ {
+  "id": "cardio-0198",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "In cats, the heart should usually not be larger than : 2? 3? 4? ribs spaces.",
+  "answer": "The heart should usually not be larger than 2 ribs spaces."
+ },
+ {
+  "id": "cardio-0199",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "What is an aortic stenosis?",
+  "answer": "It is a narrowing of the aortic valve annulus. This increases the after-load and leads to concentric hypertrophy (hypertrophy of the myocardium). This eventually lead to left heart failure or arrhythmias or sudden death."
+ },
+ {
+  "id": "cardio-0200",
+  "category": "cardio",
+  "difficulty": "green",
+  "question": "Describe an ACVIM stage B1 mitral valve disease seen with echocardiography.",
+  "answer": "When doing an echocardiography, the heart is of normal size, the left atrium & ventricle as well and there is a small systolic back flow of blood in the left atrium."
+ }
+]

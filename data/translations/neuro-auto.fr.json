@@ -1,0 +1,1022 @@
+{
+ "neuro-0201": {
+  "a": "Le GABA (acide gamma-aminobutyrique) est le principal neurotransmetteur inhibiteur du système nerveux. Il réduit l'excitabilité neuronale en se fixant sur les récepteurs GABA et en favorisant l'entrée d'ions chlorure, ce qui hyperpolarise le neurone et diminue la probabilité de genèse d'un potentiel d'action. Le GABA joue un rôle clé dans le maintien de l'équilibre entre excitation et inhibition au sein du système nerveux central.",
+  "q": "Quel est le principal neurotransmetteur inhibiteur du système nerveux ?",
+  "src": "c5b58715"
+ },
+ "neuro-0202": {
+  "a": "L'un des principaux neurotransmetteurs excitateurs est le glutamate, qui joue un rôle essentiel dans la transmission synaptique, l'apprentissage et la mémoire. L'autre est l'acétylcholine, qui agit comme neurotransmetteur excitateur au niveau des jonctions neuromusculaires ainsi que dans certaines parties des systèmes nerveux central et périphérique.",
+  "q": "Citez l'un des deux principaux neurotransmetteurs excitateurs du système nerveux.",
+  "src": "89cdc84f"
+ },
+ "neuro-0203": {
+  "a": "Ils se lient aux récepteurs du neurotransmetteur inhibiteur GABA, permettant l'entrée des ions Cl⁻ dans les neurones. Il en résulte une hyperpolarisation, qui empêche la propagation des crises épileptiques.",
+  "q": "Sur quels récepteurs agissent les benzodiazépines et les barbituriques ?",
+  "src": "f842daa1"
+ },
+ "neuro-0204": {
+  "a": "Lorsque le tendon patellaire est percuté, le muscle quadriceps est étiré. Cet étirement active des récepteurs sensitifs qui transmettent un signal à la moelle épinière par un nerf sensitif. La moelle épinière traite cette information et renvoie immédiatement une réponse par un nerf moteur, provoquant la contraction du quadriceps et donc l'extension du grasset. Il s'agit d'un exemple d'arc réflexe simple et involontaire, qui ne nécessite aucune participation de l'encéphale.",
+  "q": "Expliquez simplement l'arc réflexe, de la stimulation du tendon à la contraction musculaire, lors du test du réflexe patellaire ?",
+  "src": "e694bf90"
+ },
+ "neuro-0205": {
+  "a": "Le nerf fémoral. Il est formé par les branches ventrales des nerfs spinaux L4, L5 et L6. Ce nerf innerve les fléchisseurs de la hanche et le muscle quadriceps ; il est indispensable à l'extension du grasset et à l'appui du membre pelvien.",
+  "q": "Les racines nerveuses L4, L5 et L6 s'unissent pour former quel nerf ?",
+  "src": "631c9769"
+ },
+ "neuro-0206": {
+  "a": "Le nerf fémoral est responsable du réflexe patellaire. Il conduit l'information sensitive du tendon patellaire vers la moelle épinière et transmet la réponse motrice au muscle quadriceps, qui se contracte et provoque l'extension du grasset. Ce réflexe évalue l'intégrité des segments médullaires L4–L6 et du nerf fémoral.",
+  "q": "Quel nerf est responsable du réflexe patellaire ?",
+  "src": "7ba159fc"
+ },
+ "neuro-0207": {
+  "a": "Les réflexes et le tonus musculaire du membre atteint sont normaux à augmentés à l'examen. Cela s'explique par le fait que les motoneurones centraux exercent habituellement un contrôle inhibiteur sur les motoneurones périphériques.",
+  "q": "Qu'advient-il du tonus musculaire et des réflexes médullaires du membre situé en aval (caudalement) d'une lésion médullaire (lésion du motoneurone central) ?",
+  "src": "1e6b3c95"
+ },
+ "neuro-0209": {
+  "a": "Cela indique le plus probablement un déficit proprioceptif. La proprioception est la capacité de l'organisme à percevoir la position et le mouvement des membres. L'absence de correction de la position de la patte suggère que le chien n'a pas conscience du positionnement de son membre, ce qui peut traduire une lésion de la moelle épinière, de l'encéphale ou des nerfs périphériques impliqués dans les voies proprioceptives.",
+  "q": "Un chien de petite taille est présenté pour un examen neurologique. Le vétérinaire place la patte sur sa face dorsale et le chien ne la repositionne pas normalement. Qu'est-ce que cela indique le plus probablement ?",
+  "src": "06315574"
+ },
+ "neuro-0210": {
+  "a": "1. État mental et comportement – évaluation du niveau de conscience et de vigilance 2. Posture et démarche – observation de la station debout et des modalités de déplacement 3. Réactions posturales – évaluation de la proprioception et de la coordination (par exemple, positionnement de la patte, sautillement) 4. Réflexes médullaires et tonus musculaire – évaluation des arcs réflexes et du tonus neuromusculaire 5. Examen des nerfs crâniens – contrôle de fonctions telles que la vision, la motricité faciale et la déglutition 6. Palpation rachidienne – pour détecter une douleur ou des déformations 7. Test de la nociception – pour évaluer la sensibilité à la douleur profonde.",
+  "q": "Citez cinq parties de l'examen neurologique chez les animaux de compagnie.",
+  "src": "6fd1ea8d"
+ },
+ "neuro-0211": {
+  "a": "Le pronostic est généralement très sombre. La posture de décérébration, caractérisée par une extension rigide des quatre membres et un opisthotonos, résulte habituellement d'une atteinte aiguë du tronc cérébral, souvent due à une hernie cérébrale. Elle traduit un dysfonctionnement sévère du mésencéphale et est typiquement associée à un pronostic désespéré.",
+  "q": "Quel est le pronostic d'un animal présenté avec une posture de décérébration ?",
+  "src": "1eb84c70"
+ },
+ "neuro-0212": {
+  "a": "1- État mental comateux. 2- extension rigide des quatre membres 3- Opisthotonos (spasme entraînant une hyperextension dorsale du cou, de la tête et du rachis) ![](https://prod-files-secure.s3.us-west-2.amazonaws.com/e059569e-b1a4-4859-98b5-666d0ab9f496/1d54719a-50f7-4ff3-b923-35673ef30be7/Screenshot_2024-09-07_at_16.53.44.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466USXCWKDN%2F20260813%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260813T180208Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjECAaCXVzLXdlc3QtMiJGMEQCIGh7FS14qrYzwIzD89HePatcqP8joVZdHGv76f4BEKO4AiA0O8vP%2FmLg%2Bp%2FxszHytj67zuGcW3edfLIv0cl6eSBpIyqIBAjp%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAAaDDYzNzQyMzE4MzgwNSIMzpCcG%2F2OVXJcXoMRKtwD6%2BVh7OHu1sDwkRj66hAmGVkiU7y9akbzxwT8pgTBzXMqddXFA2184UNc3PqH12Kl4%2B%2FpLo6SIB%2B2aaCXpPaIsrE6b4sPWvRbFORnuEZDbNo5JTY8dkzBvF%2F1khQtlRHX2LTogrh1VTsvYtglMuEg9zpX6LwmIiLTocUI1PPrdZVVdEsswWl4XFFeR5Zj75u%2BZotATx3UfeLO0IpSO0sVhNM69mGiW%2B2%2FGu8HbpyqJFgjnqroA%2Fx9XscBys%2FYAb5e06sOkqaCKGxBrs2BVOY%2BsbinEjLt90YHXGILPXbrZK0YseAmJceOrBsDTY2YST5ab8P5wpQ%2FMzC74ljEzOPnQDJsh0Ln9TLSYdgwkoWL8X09E3MjNj3VhOuMNmGS2qr8vDv54eP2Me2YEjKUSZ%2B6qg3SPpxqLteMus7UX2KAnFJai5FGfYTV2swMt9Gzo2WoGIfQpucZV6fPImnfTcLHh3VUxMpeVBKbgciWAkjdQWBwJG7mJTdXt6Xxchz2IgktkshNG9jrCidGoeHwZAwx92oEAjLz4zDdn52ozbTlum95MT%2BGvXso2dQE67%2FC98M%2BtcE7HuGZXkwPXCLyU4lhlbQjirWwf%2FefNHCIRbRPzJuSNJQOUpqpubBnUBYwrdv30wY6pgGS6Ad9NwTxYtur4LjBjdzXPejewY8H7Zf5UEsk7n8Cfq0CXHESlzSHMaBQlP%2Bw9NR1tQCz2%2B28rALsBce7Ng%2BKxwFlV6HWRh8GCjH4zjvpcYbAMDjYH0mdvSgipjf1aoYjdHkpYX2mmLqKO2B4TziLfxOAzHivn%2BT5CUVDa1%2B1Air3OhLx3zXbgSmZzLE1wStMG43XHeYbxcTSk%2FGKAlA8yqiTV3zi&X-Amz-Signature=618f26f6d839eae5b22509e87cc04b788708b88ce0bd5892dd8f34732bc6ff02&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)",
+  "q": "Donnez 2 des 3 caractéristiques d'un chien en posture de décérébration (état mental – état des membres – position du corps) ?",
+  "src": "ea2be33b"
+ },
+ "neuro-0213": {
+  "a": "1- Opisthotonos 2- rigidité en extension des membres avec les hanches fléchies. 3- état mental normal. Cette présentation est habituellement associée à un bon pronostic. ![](https://prod-files-secure.s3.us-west-2.amazonaws.com/e059569e-b1a4-4859-98b5-666d0ab9f496/8888f8b0-46a0-4c78-8449-d113cb7a145e/Screenshot_2024-09-07_at_16.55.18.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466USXCWKDN%2F20260813%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260813T180208Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjECAaCXVzLXdlc3QtMiJGMEQCIGh7FS14qrYzwIzD89HePatcqP8joVZdHGv76f4BEKO4AiA0O8vP%2FmLg%2Bp%2FxszHytj67zuGcW3edfLIv0cl6eSBpIyqIBAjp%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAAaDDYzNzQyMzE4MzgwNSIMzpCcG%2F2OVXJcXoMRKtwD6%2BVh7OHu1sDwkRj66hAmGVkiU7y9akbzxwT8pgTBzXMqddXFA2184UNc3PqH12Kl4%2B%2FpLo6SIB%2B2aaCXpPaIsrE6b4sPWvRbFORnuEZDbNo5JTY8dkzBvF%2F1khQtlRHX2LTogrh1VTsvYtglMuEg9zpX6LwmIiLTocUI1PPrdZVVdEsswWl4XFFeR5Zj75u%2BZotATx3UfeLO0IpSO0sVhNM69mGiW%2B2%2FGu8HbpyqJFgjnqroA%2Fx9XscBys%2FYAb5e06sOkqaCKGxBrs2BVOY%2BsbinEjLt90YHXGILPXbrZK0YseAmJceOrBsDTY2YST5ab8P5wpQ%2FMzC74ljEzOPnQDJsh0Ln9TLSYdgwkoWL8X09E3MjNj3VhOuMNmGS2qr8vDv54eP2Me2YEjKUSZ%2B6qg3SPpxqLteMus7UX2KAnFJai5FGfYTV2swMt9Gzo2WoGIfQpucZV6fPImnfTcLHh3VUxMpeVBKbgciWAkjdQWBwJG7mJTdXt6Xxchz2IgktkshNG9jrCidGoeHwZAwx92oEAjLz4zDdn52ozbTlum95MT%2BGvXso2dQE67%2FC98M%2BtcE7HuGZXkwPXCLyU4lhlbQjirWwf%2FefNHCIRbRPzJuSNJQOUpqpubBnUBYwrdv30wY6pgGS6Ad9NwTxYtur4LjBjdzXPejewY8H7Zf5UEsk7n8Cfq0CXHESlzSHMaBQlP%2Bw9NR1tQCz2%2B28rALsBce7Ng%2BKxwFlV6HWRh8GCjH4zjvpcYbAMDjYH0mdvSgipjf1aoYjdHkpYX2mmLqKO2B4TziLfxOAzHivn%2BT5CUVDa1%2B1Air3OhLx3zXbgSmZzLE1wStMG43XHeYbxcTSk%2FGKAlA8yqiTV3zi&X-Amz-Signature=37cfdd0acafcbdc1c9c9ebba865c9c58d86e33e3c22d02dd7890333c7e9eb098&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)",
+  "q": "Donnez 2 des 3 caractéristiques d'un chien en posture de décérébellation (état mental – état des membres – position du corps) ?",
+  "src": "351382f5"
+ },
+ "neuro-0214": {
+  "a": "Le grade 0 du score de Frankel modifié correspond au degré de dysfonctionnement le plus sévère : paraplégie ou tétraplégie sans nociception profonde. Le chien présente donc une perte complète de la motricité volontaire et ne perçoit pas la douleur profonde dans les membres atteints. Le pronostic est très sombre, en particulier si la sensibilité à la douleur profonde ne réapparaît pas dans les 24 à 48 heures.",
+  "q": "Un chien présentant une lésion médullaire est classé grade 0 selon le score de Frankel modifié : quel est son degré de dysfonctionnement ?",
+  "src": "6288a811"
+ },
+ "neuro-0215": {
+  "a": "Le grade 1 du score de Frankel modifié correspond à une tétraplégie ou une paraplégie avec perte de la nociception superficielle, mais avec nociception profonde encore présente. Le chien ne peut pas mobiliser volontairement les membres atteints et ne répond pas à la douleur superficielle, mais il réagit encore aux stimulus douloureux profonds. Le pronostic est réservé, mais meilleur que pour le grade 0.",
+  "q": "Un chien présentant une lésion médullaire est classé grade 1 selon le score de Frankel modifié : quel est son degré de dysfonctionnement ?",
+  "src": "0c4f6c7b"
+ },
+ "neuro-0216": {
+  "a": "Le grade 2 du score de Frankel modifié correspond à une tétraplégie ou une paraplégie avec nociception conservée. Le chien est incapable de mobiliser volontairement les membres atteints, mais la perception de la douleur superficielle et profonde est intacte. Cela traduit un dysfonctionnement moteur sévère, mais la présence de la nociception confère un pronostic plus favorable que les grades 0 ou 1.",
+  "q": "Un chien présentant une lésion médullaire est classé grade 2 selon le score de Frankel modifié : quel est son degré de dysfonctionnement ?",
+  "src": "64151423"
+ },
+ "neuro-0217": {
+  "a": "Le grade 3 du score de Frankel modifié correspond à une paraparésie ou une tétraparésie non ambulatoire. Le chien conserve une motricité volontaire dans tous les membres, mais il est incapable de se tenir debout ou de marcher sans aide. Ce degré de dysfonctionnement traduit une atteinte médullaire modérée à sévère, mais le pronostic est généralement de moyen à bon avec un traitement approprié.",
+  "q": "Un chien présentant une lésion médullaire est classé grade 3 selon le score de Frankel modifié : quel est son degré de dysfonctionnement ?",
+  "src": "1ef7e94e"
+ },
+ "neuro-0218": {
+  "a": "Le grade 4 du score de Frankel modifié correspond à une paraparésie ou une tétraparésie ambulatoire avec ataxie proprioceptive générale. Le chien peut marcher sans aide, mais présente des signes d'incoordination et de faiblesse. Cela traduit un dysfonctionnement médullaire léger à modéré, et le pronostic est généralement bon avec une prise en charge appropriée.",
+  "q": "Un chien présentant une lésion médullaire est classé grade 4 selon le score de Frankel modifié : quel est son degré de dysfonctionnement ?",
+  "src": "47fa8b82"
+ },
+ "neuro-0219": {
+  "a": "L'ataxie proprioceptive générale (ataxie médullaire), l'ataxie cérébelleuse et l'ataxie vestibulaire.",
+  "q": "Citez 2 des 3 formes d'ataxie les plus fréquentes ?",
+  "src": "2b62a786"
+ },
+ "neuro-0220": {
+  "a": "La moelle épinière est typiquement le siège de la lésion chez les animaux présentant une ataxie proprioceptive. Cette forme d'ataxie résulte de l'interruption des voies proprioceptives ascendantes qui transmettent à l'encéphale les informations relatives à la position des membres.",
+  "q": "Quelle structure est lésée chez les animaux présentant une ataxie proprioceptive ?",
+  "src": "bcb5707c"
+ },
+ "neuro-0221": {
+  "a": "Vrai. Une démarche hypermétrique, caractérisée par des mouvements des membres exagérés et surélevés, est un signe classique de dysfonctionnement cérébelleux. Le cervelet assure la coordination du contrôle moteur fin et de l'équilibre ; lorsqu'il est atteint, il peut en résulter une dysmétrie, c'est-à-dire une amplitude et une force anormales des mouvements des membres, se traduisant par une démarche hypermétrique.",
+  "q": "Vrai ou faux ? Une démarche hypermétrique peut être observée chez les animaux atteints d'affections cérébelleuses.",
+  "src": "ffb59911"
+ },
+ "neuro-0222": {
+  "a": "Faux. Elles provoquent des déficits des réactions posturales ipsilatéraux.",
+  "q": "Vrai ou faux ? Les lésions unilatérales du tronc cérébral (partie caudale) provoquent des déficits des réactions posturales controlatéraux.",
+  "src": "9ebd4103"
+ },
+ "neuro-0223": {
+  "a": "Le praticien aurait dû soulager une partie du poids du chien en le soulevant légèrement, car si l'animal est effectivement atteint de myasthénie grave, il peut ne pas avoir la force de relever sa patte. Il la laissera donc en appui dorsal tout en étant parfaitement conscient de sa position. La conclusion de déficit proprioceptif conscient est donc erronée.",
+  "q": "Un praticien examine en consultation un Labrador de 7 ans, maintenu debout, chez lequel une myasthénie grave est suspectée. Il réalise un test de replacement de la patte sans soulager le poids du corps de l'animal ; le chien ne replace pas sa patte en position normale et le praticien conclut à un déficit proprioceptif conscient. Quelle erreur le praticien a-t-il commise ?",
+  "src": "52da0690"
+ },
+ "neuro-0224": {
+  "a": "Pour ce test, il faut soulever l'animal du sol et placer ses membres thoraciques au bord d'une table, en veillant à ce que la face dorsale des pattes touche la table. En conditions normales, l'animal doit replacer rapidement ses pattes en position anatomique correcte. Le test se réalise d'abord sur les deux membres thoraciques simultanément, puis sur chaque membre séparément. Il peut être utile de couvrir les yeux de l'animal, car la vision peut compenser une atteinte du système proprioceptif général et conduire à des résultats faussés. Ce test n'est adapté qu'aux chiens de petite taille et aux chats.",
+  "q": "Qu'est-ce que la réaction de placement tactile ?",
+  "src": "f3303067"
+ },
+ "neuro-0225": {
+  "a": "Une lésion des segments médullaires C6-T2 est la plus probable, mais il pourrait également s'agir d'une atteinte plus diffuse du motoneurone périphérique ou d'une maladie neuromusculaire.",
+  "q": "Une diminution du réflexe de retrait du membre thoracique évoque le plus probablement une lésion médullaire dans quelle région précise ?",
+  "src": "2bc23a1a"
+ },
+ "neuro-0226": {
+  "a": "Le nerf ischiatique est le principal nerf impliqué dans le réflexe de retrait des membres pelviens. Lorsqu'un stimulus nociceptif est appliqué au membre, le nerf ischiatique transmet l'information sensitive à la moelle épinière et déclenche une réponse motrice de flexion du membre, contribuant à le protéger d'une lésion. Ce réflexe évalue l'intégrité des segments médullaires L6-S1 et du trajet du nerf ischiatique.",
+  "q": "Quel nerf est le plus important dans le réflexe de retrait des membres pelviens ?",
+  "src": "a0bca703"
+ },
+ "neuro-0227": {
+  "a": "Le nerf ischiatique émerge des segments médullaires L6 à S1. C'est le plus gros nerf périphérique du membre pelvien ; il innerve les muscles caudaux de la cuisse et l'ensemble des muscles distaux du membre. Il joue également un rôle essentiel dans des réflexes tels que le réflexe de retrait.",
+  "q": "De quels segments médullaires émerge le nerf ischiatique ?",
+  "src": "66594609"
+ },
+ "neuro-0228": {
+  "a": "Un tarse tombant et une patte en appui sur sa face dorsale indiquent une atteinte du nerf ischiatique. Cependant, la capacité du membre à supporter le poids indique que le nerf fémoral est intact.",
+  "q": "Un chien est présenté à la clinique avec un tarse tombant du membre pelvien gauche et la patte gauche en appui sur sa face dorsale, mais le membre gauche peut supporter le poids. Quel nerf est lésé et pourquoi ?",
+  "src": "40f9859f"
+ },
+ "neuro-0229": {
+  "a": "Le nerf musculocutané, qui provient des segments C6-C7.",
+  "q": "Quel nerf assure le réflexe bicipital du membre thoracique ?",
+  "src": "f7055c78"
+ },
+ "neuro-0230": {
+  "a": "Le nerf radial assure le réflexe tricipital. Ce réflexe évalue l'intégrité des segments médullaires C7-T1 et consiste en une contraction du muscle triceps en réponse à une percussion rapide du tendon du triceps, entraînant une extension du coude.",
+  "q": "Quel nerf assure le réflexe tricipital ?",
+  "src": "2d5f57da"
+ },
+ "neuro-0231": {
+  "a": "Le nerf pudendal assure le réflexe périnéal. Ce réflexe est obtenu en stimulant délicatement la région périnéale, ce qui doit provoquer une contraction du sphincter anal et une flexion de la queue. Il évalue l'intégrité des segments médullaires S1 à S3 et est important pour apprécier la fonction de la moelle épinière sacrée et des nerfs sacrés.",
+  "q": "Quel nerf assure le réflexe périnéal ?",
+  "src": "1d6485f3"
+ },
+ "neuro-0232": {
+  "a": "Vrai. Le réflexe du cutané du tronc est typiquement conservé sur un à deux corps vertébraux en position caudale par rapport à la localisation réelle de la lésion médullaire. Cela s'explique par l'organisation des voies sensitives ascendantes, qui peuvent rester fonctionnelles légèrement en dessous du site lésionnel.",
+  "q": "Vrai ou faux ? Le réflexe du cutané du tronc reste conservé sur un à deux corps vertébraux en position caudale par rapport au niveau de la lésion médullaire.",
+  "src": "b570dce5"
+ },
+ "neuro-0233": {
+  "a": "Non, le retrait du membre lors du réflexe de retrait n'évalue pas la nociception. La nociception est confirmée si le chien manifeste des signes tels qu'une vocalisation, un mouvement de la tête vers le stimulus ou une dilatation pupillaire.",
+  "q": "En consultation, un chien retire son membre lorsqu'on pince fortement les doigts : cela signifie-t-il nécessairement que sa nociception est normale ?",
+  "src": "4e741de4"
+ },
+ "neuro-0234": {
+  "a": "Le nerf crânien II pour la perception de la lumière et le nerf crânien VII pour la fermeture de la paupière.",
+  "q": "Quels nerfs crâniens sont évalués lors de la réponse à la menace ?",
+  "src": "8ffd1dd3"
+ },
+ "neuro-0235": {
+  "a": "Le nerf crânien II pour la perception de la lumière et le nerf crânien III pour la constriction pupillaire.",
+  "q": "Quels nerfs crâniens sont évalués lors du test du réflexe photomoteur ?",
+  "src": "aa48621e"
+ },
+ "neuro-0236": {
+  "a": "Faux. Un dysfonctionnement du nerf crânien IV entraîne bien une rotation latérale de la partie dorsale de la pupille, mais celle-ci n'est pas facilement visible chez le chien car sa pupille est ronde. À l'inverse, elle est nettement perceptible chez le chat, dont la pupille est ovale à grand axe vertical, ce qui rend les déviations rotatoires plus évidentes à l'examen externe.",
+  "q": "Vrai ou faux, et pourquoi ? Un dysfonctionnement du nerf crânien IV entraîne une rotation latérale de la partie dorsale de la pupille, très facilement visible lors de l'examen externe chez le chien. (il faut justifier pour marquer le point).",
+  "src": "ef81a525"
+ },
+ "neuro-0237": {
+  "a": "Le strabisme positionnel comme le nystagmus sont fréquemment associés à un dysfonctionnement du système vestibulaire.",
+  "q": "Le strabisme positionnel et le nystagmus sont fréquemment associés à un dysfonctionnement de quel système ?",
+  "src": "e48af5ce"
+ },
+ "neuro-0238": {
+  "a": "Le nystagmus est une oscillation involontaire du globe oculaire, comportant typiquement une phase lente dans une direction suivie d'une phase rapide de correction dans la direction opposée. Il peut être spontané ou positionnel, et de nature horizontale, verticale ou rotatoire.",
+  "q": "Donnez la définition du nystagmus.",
+  "src": "134f454f"
+ },
+ "neuro-0239": {
+  "a": "Le nerf trijumeau (nerf crânien V — branches maxillaire et ophtalmique) et la branche palpébrale du nerf crânien VII.",
+  "q": "Quels nerfs sont évalués lors du réflexe palpébral ?",
+  "src": "9a6925b1"
+ },
+ "neuro-0240": {
+  "a": "Les nerfs crâniens IX, X et XII.",
+  "q": "Quels sont les 3 nerfs crâniens évalués lors du réflexe nauséeux ?",
+  "src": "365e608f"
+ },
+ "neuro-0241": {
+  "a": "Les nerfs crâniens III à XII.",
+  "q": "Quels nerfs crâniens émergent du tronc cérébral ?",
+  "src": "00bc9124"
+ },
+ "neuro-0242": {
+  "a": "Une atteinte vestibulaire. Le port de tête penché est un signe classique de dysfonctionnement vestibulaire, résultant souvent d'une perte d'équilibre par atteinte du système vestibulaire périphérique ou central. Bien que les lésions du tronc cérébral puissent intéresser les noyaux vestibulaires, le port de tête penché n'est pas caractéristique d'une atteinte du prosencéphale.",
+  "q": "Le port de tête penché s'observe le plus souvent lors de : une atteinte vestibulaire ? une atteinte du prosencéphale ? ou une atteinte du tronc cérébral ?",
+  "src": "4b80f43d"
+ },
+ "neuro-0243": {
+  "a": "Le système cérébelleux est le plus probablement atteint.",
+  "q": "Un animal est présenté avec une dysmétrie caractérisée par une incapacité à réguler la vitesse, l'amplitude et la force d'un mouvement. Quelle partie du système nerveux est le plus probablement atteinte ?",
+  "src": "aa900084"
+ },
+ "neuro-0244": {
+  "a": "Il y a 7 vertèbres cervicales.",
+  "q": "Combien y a-t-il de vertèbres cervicales chez le chien ?",
+  "src": "d67580a8"
+ },
+ "neuro-0245": {
+  "a": "Il y a 13 vertèbres thoraciques.",
+  "q": "Combien y a-t-il de vertèbres thoraciques ?",
+  "src": "c7c2eb31"
+ },
+ "neuro-0246": {
+  "a": "Il y a 7 vertèbres lombaires.",
+  "q": "Combien y a-t-il de vertèbres lombaires ?",
+  "src": "7ecf649a"
+ },
+ "neuro-0247": {
+  "a": "Il y a 3 vertèbres sacrées.",
+  "q": "Combien y a-t-il de vertèbres sacrées ?",
+  "src": "1bcb5c2a"
+ },
+ "neuro-0248": {
+  "a": "Segment médullaire C1-C5.",
+  "q": "Un chien présente une parésie de type motoneurone central, des déficits proprioceptifs généraux, des réflexes de retrait et un tonus musculaire normaux sur les membres thoraciques. Il présente également une parésie de type motoneurone central, des déficits proprioceptifs généraux, des réflexes médullaires et un tonus musculaire normaux à exagérés sur les membres pelviens. Dans quel segment de la moelle épinière se situe la lésion ?",
+  "src": "b35acc7a"
+ },
+ "neuro-0249": {
+  "a": "Segment médullaire L4-S3.",
+  "q": "Un chien présente une fonction normale des membres thoraciques et une parésie des membres pelviens, des déficits proprioceptifs généraux, des réflexes patellaires et des réflexes de retrait diminués sur les membres pelviens. Dans quel segment de la moelle épinière se situe la lésion ?",
+  "src": "23d2373e"
+ },
+ "neuro-0250": {
+  "a": "Il s'agit de lésions T3-L3, qui entraînent une augmentation du tonus des membres thoraciques. Les réactions posturales sont normales malgré la spasticité, alors qu'elles seraient retardées en cas de lésion C1-C5. La posture de Schiff-Sherrington est due à des lésions médullaires T3-L3 et se caractérise par une augmentation du tonus des extenseurs des membres thoraciques associée à une paralysie ou à une diminution de la fonction des membres pelviens. Malgré la spasticité, les réactions posturales des membres thoraciques restent normales. Cela contraste avec les lésions C1-C5, où les réactions posturales des membres thoraciques sont typiquement retardées ou absentes en raison de l'atteinte directe des voies du motoneurone central destinées aux membres thoraciques.",
+  "q": "Décrivez la posture de Schiff-Sherrington et les réactions posturales des membres thoraciques.",
+  "src": "5cc27e1e"
+ },
+ "neuro-0251": {
+  "a": "Parce que la lésion suraiguë T3-L3 interrompt les axones inhibiteurs ascendants issus des interneurones situés à la bordure dorsolatérale de la colonne grise ventrale des segments médullaires L1-L7.",
+  "q": "Pourquoi les animaux en posture de Schiff-Sherrington (lésion T3-L3) présentent-ils une augmentation du tonus des membres thoraciques ?",
+  "src": "d8443cfd"
+ },
+ "neuro-0252": {
+  "a": "Une maladie neuromusculaire peut altérer la fonction des muscles impliqués dans la déglutition ainsi que la motilité œsophagienne, ce qui conduit à un mégaœsophage, affection dans laquelle l'œsophage se dilate et perd sa capacité à propulser efficacement les aliments. Cela augmente le risque de régurgitation, pouvant aboutir à l'aspiration d'aliments ou de liquide dans les poumons et provoquer une pneumonie par aspiration.",
+  "q": "Pourquoi une maladie neuromusculaire peut-elle conduire à une pneumonie par aspiration ?",
+  "src": "af5251c5"
+ },
+ "neuro-0253": {
+  "a": "Les affections inflammatoires, les néoplasies multifocales/métastatiques et l'infarctus vasculaire.",
+  "q": "Citez 1 des 3 diagnostics les plus fréquents d'atteinte cérébrale multifocale ?",
+  "src": "3e15e5f4"
+ },
+ "neuro-0254": {
+  "a": "Oui. Si la masse est suffisamment volumineuse pour toucher plus d'une région de l'encéphale.",
+  "q": "Une masse focale volumineuse d'origine quelconque dans l'encéphale (tumeur, œdème entourant une masse…) peut-elle provoquer une encéphalopathie multifocale ?",
+  "src": "459037ed"
+ },
+ "neuro-0255": {
+  "a": "Dégénératif, anomalie congénitale, métabolique, néoplasique, nutritionnel, inflammatoire [non infectieux], infectieux, toxiques, traumatique, vasculaire.",
+  "q": "Que signifie l'acronyme DAMNITV ou VITAMIN D en neurologie ?",
+  "src": "2a765164"
+ },
+ "neuro-0256": {
+  "a": "L'analyse du liquide cérébro-spinal (LCS) est l'examen diagnostique le plus utile pour détecter les maladies inflammatoires du système nerveux central. Elle permet d'évaluer la numération cellulaire, la concentration en protéines et de mettre en évidence des agents infectieux ou des cellules anormales, apportant des informations essentielles pour distinguer les affections infectieuses, à médiation immunitaire et néoplasiques touchant l'encéphale et la moelle épinière.",
+  "q": "Quel est l'examen le plus utile pour les maladies inflammatoires du système nerveux central ?",
+  "src": "c0181184"
+ },
+ "neuro-0257": {
+  "a": "Non. Il a été montré qu'environ 25 % des IRM réalisées chez des chiens présentant un liquide cérébro-spinal inflammatoire ne révélaient aucune anomalie, ce qui confirme qu'une IRM cérébrale normale n'exclut pas une maladie inflammatoire du système nerveux central.",
+  "q": "Une IRM cérébrale normale permet-elle d'exclure une maladie inflammatoire du système nerveux central chez le chien ?",
+  "src": "c7448c5d"
+ },
+ "neuro-0258": {
+  "a": "Examen et culture du liquide cérébro-spinal.",
+  "q": "Comment établir un diagnostic définitif de méningo-encéphalite bactérienne ?",
+  "src": "2a538ea8"
+ },
+ "neuro-0259": {
+  "a": "Une hyperesthésie rachidienne cervicale.",
+  "q": "Quel est un signe classique de la méningite-artérite répondant aux corticoïdes : une hyperesthésie rachidienne cervicale ? une paralysie des membres pelviens ? ou une perte de la sensibilité douloureuse profonde ?",
+  "src": "c49b950f"
+ },
+ "neuro-0260": {
+  "a": "Les neutrophiles.",
+  "q": "Quel est le type cellulaire prédominant dans le liquide cérébro-spinal des chiens atteints de méningite-artérite répondant aux corticoïdes ?",
+  "src": "31e6fc5f"
+ },
+ "neuro-0261": {
+  "a": "Cryptococcus neoformans.",
+  "q": "Quel est l'agent fongique le plus fréquemment associé à la méningo-encéphalite chez les chiens et les chats : Aspergillus fumigatus ? Cryptococcus neoformans ? Coccidioides immitis ?",
+  "src": "ce2ff7b2"
+ },
+ "neuro-0262": {
+  "a": "Faux. Elle augmente la survie !",
+  "q": "Vrai ou faux ? L'utilisation à court terme (1-2 semaines) de corticoïdes diminue significativement la survie lors d'encéphalite fongique.",
+  "src": "48578447"
+ },
+ "neuro-0263": {
+  "a": "Chez le chien, l'infection virale la plus fréquente atteignant l'encéphale est le virus de la maladie de Carré (CDV). Chez le chat, la plus fréquente est le virus de la péritonite infectieuse féline (PIF).",
+  "q": "Citez les infections virales de l'encéphale les plus fréquemment rencontrées chez le chien et chez le chat, respectivement ?",
+  "src": "c8428696"
+ },
+ "neuro-0264": {
+  "a": "L'IRM. Chez les chats atteints de PIF, l'IRM révèle typiquement une prise de contraste des méninges et de l'épendyme, associée à une ventriculomégalie, une syringomyélie et une hernie au niveau du foramen magnum.",
+  "q": "Quelle méthode d'imagerie constitue un moyen sensible de diagnostiquer une péritonite infectieuse féline sous forme neurologique ?",
+  "src": "5e1ee537"
+ },
+ "neuro-0265": {
+  "a": "Faux. Alors que la PIF était autrefois considérée comme systématiquement fatale, des progrès récents ont permis de disposer de traitements efficaces. Le GS-441524, métabolite de l'antiviral remdésivir, présente des taux de réussite élevés dans le traitement des formes exsudative et non exsudative de PIF. Par ailleurs, le remdésivir lui-même est également utilisé dans certains protocoles thérapeutiques dans quelques pays.",
+  "q": "Vrai ou faux ? Il n'existe aucun traitement de la péritonite infectieuse féline.",
+  "src": "d7afaf9f"
+ },
+ "neuro-0266": {
+  "a": "Vrai. En l'absence de traitement, la péritonite infectieuse féline (PIF) est presque toujours fatale.",
+  "q": "Vrai ou faux ? La péritonite infectieuse féline est fatale en l'absence de traitement.",
+  "src": "4a10e11a"
+ },
+ "neuro-0267": {
+  "a": "Le remdésivir, un analogue nucléosidique antiviral (GS441524) ou le remdésivir, est utilisé en association avec des traitements de soutien pour contrôler les signes cliniques. Cela comprend la prise en charge de l'œdème cérébral, le traitement des crises épileptiques et la réduction de l'inflammation du SNC par des corticoïdes à doses anti-inflammatoires.",
+  "q": "Quel est le traitement de la PIF ?",
+  "src": "d1e64af5"
+ },
+ "neuro-0268": {
+  "a": "Faux. Les causes non infectieuses (affections médullaires, à médiation immune) sont beaucoup plus fréquentes.",
+  "q": "Vrai ou faux ? Les causes infectieuses des maladies inflammatoires du système nerveux central sont beaucoup plus fréquentes que les causes non infectieuses (telles que les affections à médiation immune).",
+  "src": "18544b78"
+ },
+ "neuro-0269": {
+  "a": "Steroid-responsive meningitis-arteritis, soit méningite-artérite répondant aux corticoïdes.",
+  "q": "Que signifie SRMA dans le contexte des affections inflammatoires neurologiques ?",
+  "src": "77d671da"
+ },
+ "neuro-0270": {
+  "a": "Par une corticothérapie immunosuppressive au long cours, à doses progressivement décroissantes, souvent associée à d'autres médicaments immunosuppresseurs.",
+  "q": "Comment traite-t-on la méningo-encéphalite éosinophilique idiopathique ?",
+  "src": "12d30675"
+ },
+ "neuro-0271": {
+  "a": "Faux. Le pronostic à court terme est très favorable, avec une amélioration clinique rapide survenant souvent dès la première semaine.",
+  "q": "Vrai ou faux ? L'accident vasculaire cérébral est habituellement irréversible et le pronostic est très sombre.",
+  "src": "c406440b"
+ },
+ "neuro-0272": {
+  "a": "Le Cavalier King Charles Spaniel et le Greyhound.",
+  "q": "Citez 1 des 2 races prédisposées aux accidents vasculaires cérébraux ?",
+  "src": "356c5277"
+ },
+ "neuro-0273": {
+  "a": "Réduire la pression intracrânienne : il agit comme diurétique osmotique et attire l'excès de liquide hors de l'encéphale vers la circulation sanguine, ce qui contribue à atténuer l'œdème cérébral.",
+  "q": "Quelle est la principale utilisation du mannitol chez les animaux atteints d'affections neurologiques ?",
+  "src": "3647b24e"
+ },
+ "neuro-0274": {
+  "a": "Vrai. Ces données ne sont toutefois pas connues chez le chat.",
+  "q": "Vrai ou faux ? Le pronostic à long terme des accidents vasculaires cérébraux hémorragiques chez le chien est bon si aucune affection sous-jacente n'est identifiée.",
+  "src": "fab5c0ab"
+ },
+ "neuro-0275": {
+  "a": "Crises épileptiques, altération de l'état mental, diminution du niveau de conscience et cécité.",
+  "q": "Citez 2 signes cliniques de l'encéphalopathie hypertensive.",
+  "src": "51f922a4"
+ },
+ "neuro-0276": {
+  "a": "La lissencéphalie est une malformation congénitale rare de l'encéphale, caractérisée par une surface cérébrale lisse, dépourvue des gyri et des sulci normaux.",
+  "q": "Qu'est-ce que la lissencéphalie ?",
+  "src": "05854daf"
+ },
+ "neuro-0277": {
+  "a": "Une expansion active du système ventriculaire de l'encéphale, due à un passage insuffisant du liquide cérébrospinal depuis son site de production dans les ventricules jusqu'à son site d'absorption dans la circulation systémique.",
+  "q": "Qu'est-ce que l'hydrocéphalie ?",
+  "src": "5db44ab1"
+ },
+ "neuro-0278": {
+  "a": "L'hydrocéphalie acquise apparaît typiquement lorsqu'un processus pathologique — néoplasie, hémorragie ou inflammation — obstrue l'écoulement normal du liquide cérébrospinal.",
+  "q": "Comment survient habituellement l'hydrocéphalie acquise ?",
+  "src": "e60467c4"
+ },
+ "neuro-0279": {
+  "a": "Le tétanos. La tétanospasmine se fixe sur les terminaisons nerveuses et inhibe la libération de GABA, perturbant les efférences inhibitrices des noyaux de la base. Il en résulte une activation inappropriée des centres moteurs et une perte de l'atonie musculaire pendant le sommeil paradoxal. En cas de trouble du comportement en sommeil paradoxal (RBD), les patients peuvent présenter des mouvements violents des membres et de la face, des mouvements de mastication dans le vide ou de mâchonnement d'objets imaginaires, un comportement agressif et des vocalisations.",
+  "q": "Le trouble du comportement en sommeil paradoxal (RBD) survient comme séquelle de quelle maladie : le botulisme ? le tétanos ? ou la maladie de Lyme ?",
+  "src": "aadde5f1"
+ },
+ "neuro-0280": {
+  "a": "La narcolepsie est un trouble périodique caractérisé par une somnolence diurne excessive et un endormissement rapide en sommeil paradoxal. Elle est généralement déclenchée par des stimuli émotionnels, comme le repas, l'exercice ou le jeu par exemple.",
+  "q": "Qu'est-ce que la narcolepsie ?",
+  "src": "ce372d4d"
+ },
+ "neuro-0281": {
+  "a": "Les méningiomes, avec une fréquence d'environ 45 %. Les gliomes arrivent en deuxième position, avec environ 40 %, et les tumeurs des plexus choroïdes en troisième, avec environ 5 %.",
+  "q": "Quelle est la tumeur cérébrale primitive la plus fréquente chez le chien ?",
+  "src": "f1b833ed"
+ },
+ "neuro-0282": {
+  "a": "L'hémangiosarcome, avec une fréquence d'environ 30 %.",
+  "q": "Quelle est la tumeur cérébrale secondaire la plus fréquente chez le chien ?",
+  "src": "3f045b05"
+ },
+ "neuro-0283": {
+  "a": "Golden Retriever, Boxer, Schnauzer nain.",
+  "q": "Citez 1 des 3 races de chiens chez lesquelles les méningiomes intracrâniens sont surreprésentés.",
+  "src": "e17313c0"
+ },
+ "neuro-0284": {
+  "a": "Vrai. 70 % de l'ensemble des tumeurs intracrâniennes du chat sont des tumeurs cérébrales primitives.",
+  "q": "Vrai ou faux ? La plupart des tumeurs cérébrales du chat sont des tumeurs cérébrales primitives.",
+  "src": "7b30aae7"
+ },
+ "neuro-0285": {
+  "a": "Vrai. En effet, la sensibilité de l'IRM cérébrale est d'environ 75 % pour l'ensemble des types de tumeurs cérébrales primitives.",
+  "q": "Vrai ou faux ? Un examen IRM interprété comme normal n'exclut pas la possibilité d'une tumeur cérébrale.",
+  "src": "f3cfbd37"
+ },
+ "neuro-0286": {
+  "a": "Les corticoïdes, comme la prednisolone ou la dexaméthasone, sont couramment utilisés. Ils permettent de diminuer l'inflammation et la pression intracrânienne, améliorant les signes neurologiques et le confort du patient, même s'ils ne traitent pas la tumeur elle-même.",
+  "q": "Quel médicament administre-t-on habituellement pour réduire l'œdème associé aux tumeurs intracrâniennes ?",
+  "src": "4dd0aec4"
+ },
+ "neuro-0287": {
+  "a": "La résection chirurgicale. Le temps de survie médian après exérèse chirurgicale d'un méningiome du prosencéphale chez le chat est d'au moins 2 ans.",
+  "q": "Quel est le traitement de référence des méningiomes chez le chat ?",
+  "src": "7822886b"
+ },
+ "neuro-0288": {
+  "a": "Vrai. Les méningiomes du chien ont tendance à envahir plus largement le tissu cérébral adjacent, alors que ceux du chat sont généralement bien délimités, ce qui facilite leur exérèse.",
+  "q": "Vrai ou faux ? Les méningiomes du chat sont plus facilement résécables lors de la chirurgie que ceux du chien.",
+  "src": "8c75dd59"
+ },
+ "neuro-0289": {
+  "a": "Faux. À l'heure actuelle, il existe très peu de données objectives suggérant que la chimiothérapie améliore significativement la survie, atténue les signes cliniques ou améliore la qualité de vie chez les chiens et les chats présentant une tumeur cérébrale confirmée histologiquement.",
+  "q": "Vrai ou faux ? La chimiothérapie est un traitement bien démontré des tumeurs cérébrales.",
+  "src": "28a11b08"
+ },
+ "neuro-0290": {
+  "a": "Comateux, stuporeux, obnubilé, alerte.",
+  "q": "Quels sont les 4 états de conscience possibles lors de l'évaluation d'un patient victime d'un traumatisme crânien ?",
+  "src": "214bfedc"
+ },
+ "neuro-0291": {
+  "a": "Pronostic grave.",
+  "q": "Quel est le pronostic d'un chat victime d'un traumatisme crânien présentant un état mental comateux, une mydriase bilatérale et un réflexe photomoteur négatif : bon ? grave ? ou faut-il d'autres examens pour l'évaluer ?",
+  "src": "f8ed7cad"
+ },
+ "neuro-0292": {
+  "a": "Posture de décérébellation. Opisthotonos avec extension des membres thoraciques et flexion des membres pelviens ramenés vers l'avant. Si la lésion touche la face ventrale du cervelet, on observe une rigidité en extension des quatre membres. L'état conscient oriente vers une posture de décérébellation plutôt que vers une posture de décérébration.",
+  "q": "Quelle est la posture neurologique de ce chien (état de conscience : conscient) ?",
+  "src": "7513df41"
+ },
+ "neuro-0293": {
+  "a": "Posture de décérébration. On observe une rigidité en extension et un opisthotonos. L'état comateux oriente vers une posture de décérébration plutôt que vers une posture de décérébellation.",
+  "q": "Quelle est la posture neurologique de ce chat (état de conscience : comateux) ?",
+  "src": "9b83979f"
+ },
+ "neuro-0294": {
+  "a": "Chez le chien, l'épilepsie se définit par la survenue d'au moins deux crises non provoquées séparées d'au moins 24 heures. Ces crises ne sont pas déclenchées par une cause externe immédiate telle qu'un toxique ou un déséquilibre métabolique et résultent typiquement d'un dysfonctionnement neurologique sous-jacent, souvent d'origine idiopathique ou génétique.",
+  "q": "Quelle est la définition de l'épilepsie chez le chien ?",
+  "src": "268d2cb8"
+ },
+ "neuro-0295": {
+  "a": "Des crises épileptiques secondaires à une affection pathologique congénitale ou acquise de l'encéphale, en particulier du cerveau.",
+  "q": "Qu'est-ce qu'une épilepsie structurelle ?",
+  "src": "c0d2ca21"
+ },
+ "neuro-0296": {
+  "a": "L'épilepsie idiopathique : elle représente plus de 50 % des crises épileptiques.",
+  "q": "Quelle est la forme d'épilepsie la plus fréquente chez le chien : idiopathique ? structurelle ? ou réactionnelle ?",
+  "src": "9786aa9b"
+ },
+ "neuro-0297": {
+  "a": "Phénobarbital, bromure, imépitoïne, lévétiracétam.",
+  "q": "Citez l'un des 4 médicaments d'entretien les plus utilisés dans le traitement de l'épilepsie.",
+  "src": "fe783e4f"
+ },
+ "neuro-0298": {
+  "a": "Le phénobarbital, suivi du lévétiracétam puis de l'imépitoïne.",
+  "q": "Quel est l'antiépileptique de premier choix chez le chat ?",
+  "src": "96b5aa01"
+ },
+ "neuro-0299": {
+  "a": "Faux. Le bromure est contre-indiqué chez le chat en raison du risque d'affection allergique des voies respiratoires potentiellement fatale (pneumopathie allergique).",
+  "q": "Vrai ou faux ? Le bromure fait partie des médicaments recommandés chez le chat pour le traitement de l'épilepsie idiopathique.",
+  "src": "90ad76dc"
+ },
+ "neuro-0300": {
+  "a": "Vrai. Si le premier médicament devient inefficace malgré une augmentation de la posologie, un autre médicament peut être ajouté en maintenant la posologie du premier, plutôt que de remplacer l'un par l'autre.",
+  "q": "Vrai ou faux ? Il est préférable de débuter un traitement antiépileptique avec un seul médicament plutôt qu'avec plusieurs à posologie plus faible.",
+  "src": "6224b970"
+ },
+ "neuro-0301": {
+  "a": "2 semaines après le début du traitement, 3 mois plus tard, puis tous les 6 à 12 mois. Cette approche permet de suivre les modifications du devenir du médicament au fil du temps et de s'assurer que les concentrations restent dans l'intervalle cible. Cela s'explique par la tolérance de l'organisme au médicament avec le temps ou par une atteinte hépatique qui aurait pu s'installer.",
+  "q": "À quels moments doit-on mesurer les concentrations sériques de phénobarbital au cours de la première année suivant le début du traitement par voie orale ?",
+  "src": "29e7d06c"
+ },
+ "neuro-0302": {
+  "a": "5.",
+  "q": "Combien de demi-vies d'élimination faut-il à un médicament antiépileptique pour atteindre une concentration à l'état d'équilibre. 3 ? 5 ? 10 ?",
+  "src": "bf0972d3"
+ },
+ "neuro-0303": {
+  "a": "~30 %.",
+  "q": "Quelle est la prévalence de l'épilepsie idiopathique pharmacorésistante : ~30 % ? ~40 % ? ~50 % ?",
+  "src": "3fde6048"
+ },
+ "neuro-0304": {
+  "a": "Les benzodiazépines. Elles agissent rapidement en potentialisant l'effet du GABA, le principal neurotransmetteur inhibiteur du cerveau.",
+  "q": "Quelles classes de médicaments sont habituellement prescrites pour contrôler les crises en salves à domicile : les barbituriques ? les benzodiazépines ? ou les anticholinergiques ?",
+  "src": "9e3b82dd"
+ },
+ "neuro-0305": {
+  "a": "Vrai.",
+  "q": "Vrai ou faux ? Le midazolam par voie intranasale est plus efficace que le diazépam par voie rectale pour la prise en charge à court terme des crises d'épilepsie en urgence chez le chien.",
+  "src": "7606feba"
+ },
+ "neuro-0306": {
+  "a": "La rémission des crises se définit comme l'absence complète de crises pendant au moins un an.",
+  "q": "Comment définit-on la rémission des crises ?",
+  "src": "b6226982"
+ },
+ "neuro-0307": {
+  "a": "Le port de tête penché. Un nystagmus peut survenir mais disparaît très rapidement, en quelques jours, de même que l'ataxie vestibulaire. Ces signes sont probablement présents, mais de façon moins constante.",
+  "q": "Quels sont les principaux signes cliniques caractéristiques d'une affection vestibulaire ?",
+  "src": "86899f38"
+ },
+ "neuro-0308": {
+  "a": "Dans l'oreille interne, ou la portion pétreuse de l'os temporal (réponse anatomique).",
+  "q": "Dans quelle partie du corps se situe le système vestibulaire périphérique ?",
+  "src": "81971c11"
+ },
+ "neuro-0309": {
+  "a": "Vrai. En cas d'affection vestibulaire périphérique, la tête est typiquement penchée du côté de la lésion. Cela résulte de la perte des afférences de l'appareil vestibulaire atteint, qui crée un déséquilibre et amène l'animal à incliner la tête vers le côté où le tonus vestibulaire est diminué.",
+  "q": "Vrai ou faux ? Le port de tête penché se situe du côté de la lésion vestibulaire périphérique.",
+  "src": "d5524f22"
+ },
+ "neuro-0310": {
+  "a": "Vrai, si la lésion siège dans le lobe flocculo-nodulaire ou l'angle ponto-cérébello-médullaire (syndrome vestibulaire paradoxal).",
+  "q": "Vrai ou faux et pourquoi ? Un nystagmus vestibulaire peut être causé par une lésion controlatérale au port de tête penché (expliquez pourquoi pour marquer le point).",
+  "src": "be24085a"
+ },
+ "neuro-0311": {
+  "a": "À l'opposé de la lésion.",
+  "q": "Dans un nystagmus vestibulaire périphérique, la phase rapide est-elle dirigée vers la lésion ou à l'opposé de celle-ci ?",
+  "src": "fc437f0e"
+ },
+ "neuro-0312": {
+  "a": "Le système vestibulaire central.",
+  "q": "Vous avez un animal présentant un nystagmus vestibulaire vertical. La lésion est-elle plus probablement située dans le système vestibulaire central ou périphérique ?",
+  "src": "03b38c24"
+ },
+ "neuro-0313": {
+  "a": "Le système vestibulaire périphérique.",
+  "q": "Vous avez un animal présentant un nystagmus vestibulaire horizontal ou rotatoire. La lésion est-elle plus probablement située dans le système vestibulaire central ou périphérique ?",
+  "src": "53f5832c"
+ },
+ "neuro-0314": {
+  "a": "Lésion vestibulaire périphérique.",
+  "q": "Un nystagmus spontané dont la fréquence est >66/minute est-il représentatif d'une lésion vestibulaire périphérique ou centrale ?",
+  "src": "e94ae9d3"
+ },
+ "neuro-0315": {
+  "a": "Petit diamètre. Cependant, le diamètre des cercles à lui seul ne suffit pas à localiser une lésion.",
+  "q": "Les patients atteints d'ataxie vestibulaire tournent-ils en cercles de petit ou de grand diamètre ?",
+  "src": "aa3c3b85"
+ },
+ "neuro-0316": {
+  "a": "L'ataxie vestibulaire résulte de la perte des influx vestibulaires destinés aux muscles extenseurs des membres ipsilatéraux, ce qui entraîne une tendance à s'appuyer, à tourner en cercle, à chuter et à rouler vers le côté de la lésion unilatérale.",
+  "q": "Dans l'ataxie vestibulaire, lesquels sont atteints : les extenseurs ipsilatéraux ou les fléchisseurs ?",
+  "src": "c90c7ac3"
+ },
+ "neuro-0317": {
+  "a": "Soit étendre le cou, soit placer le patient en décubitus dorsal.",
+  "q": "Dans quelle position faut-il placer le patient pour mettre en évidence un nystagmus positionnel ?",
+  "src": "f082d675"
+ },
+ "neuro-0318": {
+  "a": "Pour observer un strabisme positionnel, relevez doucement la tête du chien. Chez un chien atteint d'une affection vestibulaire, l'œil du côté atteint dévie ventrolatéralement (vers le bas et vers l'extérieur).",
+  "q": "Comment mettre en évidence un strabisme positionnel au cours d'une consultation chez un chien atteint d'une affection vestibulaire ?",
+  "src": "874d3dc2"
+ },
+ "neuro-0319": {
+  "a": "Le syndrome de Horner survient lorsque l'innervation sympathique de l'œil est interrompue. Les signes du syndrome de Horner chez le chien sont : ptôsis de la paupière supérieure - myosis - énophtalmie - procidence de la troisième paupière.",
+  "q": "Quels sont les 4 signes du syndrome de Horner chez les chiens et les chats ?",
+  "src": "626c6bfe"
+ },
+ "neuro-0320": {
+  "a": "Oui. En raison de l'étroite proximité anatomique entre les voies proprioceptives ascendantes et les noyaux vestibulaires dans le tronc cérébral, les patients atteints d'une lésion vestibulaire centrale présentent des déficits des réactions posturales du côté ipsilatéral.",
+  "q": "Un patient présentant des signes vestibulaires centraux peut-il montrer des déficits proprioceptifs ?",
+  "src": "f653ed81"
+ },
+ "neuro-0321": {
+  "a": "Parce que les projections cérébelleuses issues du pédoncule cérébelleux caudal, du noyau fastigial ou du lobe flocculo-nodulaire exercent un effet essentiellement inhibiteur sur les noyaux vestibulaires. Une lésion de cette région entraîne une augmentation du tonus des muscles extenseurs ipsilatéraux, provoquant une inclinaison du corps et un port de tête penché du côté opposé à la lésion.",
+  "q": "Pourquoi certaines affections cérébelleuses provoquent-elles un port de tête penché paradoxal, du côté opposé à la lésion ?",
+  "src": "99dd39b0"
+ },
+ "neuro-0322": {
+  "a": "Il faut évaluer les réactions posturales / la proprioception, par exemple la réaction de placement du membre. Dans une lésion vestibulaire centrale typique, le port de tête penché et les déficits des réactions posturales sont habituellement du même côté que la lésion. Dans une lésion vestibulaire paradoxale, le port de tête penché est du côté opposé à la lésion, alors que les déficits des réactions posturales restent du côté de la lésion. Ainsi, si le port de tête penché et les déficits proprioceptifs sont de côtés opposés, cela évoque une lésion vestibulaire paradoxale.",
+  "q": "Si un patient présente un port de tête penché, comment distinguer une lésion vestibulaire centrale typique d'une lésion vestibulaire paradoxale ?",
+  "src": "8ca44571"
+ },
+ "neuro-0323": {
+  "a": "Il survient habituellement lors de maladies vestibulaires périphériques.",
+  "q": "Le syndrome de Horner est-il habituellement associé à une lésion vestibulaire périphérique ou centrale ?",
+  "src": "78d262de"
+ },
+ "neuro-0324": {
+  "a": "Les tumeurs et les infections / inflammations.",
+  "q": "Citez l'une des affections vestibulaires centrales les plus fréquentes ?",
+  "src": "3eb6122e"
+ },
+ "neuro-0325": {
+  "a": "L'otite moyenne.",
+  "q": "Quelle est la cause la plus fréquente des maladies vestibulaires périphériques ?",
+  "src": "7848e097"
+ },
+ "neuro-0326": {
+  "a": "Faux. C'est l'hypothyroïdie, et non l'hyperthyroïdie, qui a été associée aux maladies vestibulaires périphériques.",
+  "q": "Vrai ou faux ? L'hyperthyroïdie a été associée aux maladies vestibulaires périphériques.",
+  "src": "8e602cd1"
+ },
+ "neuro-0327": {
+  "a": "Le syndrome vestibulaire gériatrique ou idiopathique se manifeste typiquement par une apparition aiguë ou suraiguë, avec des signes cliniques assez souvent sévères. Ces signes traduisent un dysfonctionnement vestibulaire périphérique unilatéral, bien qu'une atteinte bilatérale puisse survenir, en particulier chez le chat. Les nausées et les vomissements sont des signes cliniques fréquents associés à cette affection.",
+  "q": "Quel syndrome vestibulaire fréquent survient chez le chat âgé ?",
+  "src": "678be5a3"
+ },
+ "neuro-0328": {
+  "a": "Le métronidazole. Il peut provoquer une ataxie généralisée symétrique ou asymétrique, associée à un nystagmus vertical positionnel.",
+  "q": "Quel antibiotique peut provoquer des signes vestibulaires centraux bilatéraux d'apparition aiguë à subaiguë : le métronidazole ? la céfazoline ? la colistine ?",
+  "src": "103c6678"
+ },
+ "neuro-0329": {
+  "a": "Une carence en thiamine.",
+  "q": "Quel déficit nutritionnel chronique peut entraîner des signes vestibulaires bilatéraux : la cobalamine ? le cuivre ? la thiamine ?",
+  "src": "62a2dee4"
+ },
+ "neuro-0330": {
+  "a": "Vrai. Elle peut être uni- ou bilatérale et s'accompagner de pupilles en mydriase et non réactives.",
+  "q": "Vrai ou faux ? La névrite optique se caractérise par une perte de vision d'apparition aiguë.",
+  "src": "b5232f4a"
+ },
+ "neuro-0331": {
+  "a": "Sudden acquired retinal degeneration syndrome (SARDS), c'est-à-dire le syndrome de dégénérescence rétinienne acquise soudaine. Il entraîne une cécité aiguë bilatérale avec des pupilles en mydriase.",
+  "q": "Que signifie l'acronyme SARDS en ophtalmologie/neurologie chez le chien ?",
+  "src": "5c9f8114"
+ },
+ "neuro-0332": {
+  "a": "C'est la composante parasympathique du nerf crânien III (nerf oculomoteur) qui est responsable de la constriction pupillaire.",
+  "q": "Du système nerveux sympathique ou parasympathique, lequel est responsable de la constriction pupillaire ?",
+  "src": "1fd41732"
+ },
+ "neuro-0333": {
+  "a": "Le nerf crânien VII (nerf facial) est atteint. Ce nerf commande les muscles de l'expression faciale ; sa lésion entraîne une paralysie faciale du côté atteint, avec incapacité à cligner, chute de l'oreille et de la lèvre, et salivation liée au défaut de contrôle des muscles faciaux.",
+  "q": "Un chien est présenté pour une incapacité aiguë à fermer la fente palpébrale, une chute de l'oreille et de la lèvre, et un ptyalisme du côté gauche : quel nerf crânien est atteint ?",
+  "src": "d9c04c26"
+ },
+ "neuro-0334": {
+  "a": "La régurgitation, bien qu'une pneumonie par aspiration secondaire soit fréquente.",
+  "q": "Quel est le principal signe clinique observé lors de mégaœsophage ?",
+  "src": "9e4c4d59"
+ },
+ "neuro-0335": {
+  "a": "Entre les niveaux médullaires T1 et T3.",
+  "q": "Dans la voie oculosympathique à trois neurones, où le neurone de premier ordre fait-il synapse avec le neurone de deuxième ordre : dans le tronc cérébral ? entre les niveaux médullaires T1 et T3 ? ou entre les niveaux médullaires C1 et C3 ?",
+  "src": "12e42cd3"
+ },
+ "neuro-0336": {
+  "a": "La voie oculosympathique.",
+  "q": "Quelle voie nerveuse est lésée dans le syndrome de Horner : la voie oculosympathique ? ? ou la voie parasympathique des nerfs crâniens ? la voie du nerf trijumeau ?",
+  "src": "d5b4a097"
+ },
+ "neuro-0337": {
+  "a": "Cette affection est la maladie cervicale la plus fréquente chez les chiens de grande race ; elle correspond à une compression de la moelle épinière au niveau cervical, d'origine osseuse ou discale.",
+  "q": "Qu'est-ce que la spondylomyélopathie cervicale ?",
+  "src": "7e22645a"
+ },
+ "neuro-0338": {
+  "a": "Les chiens de grande race, comme le Doberman Pinscher, le Dogue allemand…",
+  "q": "Quels chiens sont habituellement atteints de spondylomyélopathie ?",
+  "src": "458f6d6e"
+ },
+ "neuro-0339": {
+  "a": "Le réflexe de retrait sera diminué.",
+  "q": "Comment est le réflexe de retrait du membre thoracique chez un chien atteint de spondylomyélopathie touchant l'espace intervertébral C6-C7 ?",
+  "src": "b56e2712"
+ },
+ "neuro-0340": {
+  "a": "Les corticoïdes sont considérés comme un traitement médical de première intention de la spondylomyélopathie (p. ex. spondylomyélopathie cervicale ou « syndrome de Wobbler »). Ils réduisent l'inflammation et la compression de la moelle épinière, ce qui entraîne une amélioration des signes cliniques.",
+  "q": "Quel traitement médical de première intention a montré une amélioration des signes cliniques de spondylomyélopathie : les corticoïdes ? les AINS ? une analgésie efficace ?",
+  "src": "11689cbc"
+ },
+ "neuro-0341": {
+  "a": "La queue de cheval (cauda equina).",
+  "q": "Comment appelle-t-on le faisceau de nerfs situé à l'extrémité de la moelle épinière ?",
+  "src": "91688439"
+ },
+ "neuro-0342": {
+  "a": "La sténose lombo-sacrée dégénérative (SLSD) est une affection chronique et progressive dans laquelle la dégénérescence du disque intervertébral à la jonction L7–S1 entraîne une protrusion discale dans le canal vertébral. Il en résulte une compression de la queue de cheval, c'est-à-dire du faisceau de nerfs spinaux de cette région. Outre la protrusion discale, on observe souvent un épaississement des tissus mous adjacents, notamment le ligament interarcuel (ligament jaune) et les capsules articulaires, ainsi qu'une fibrose épidurale, autant d'éléments qui contribuent au rétrécissement du canal vertébral et à l'aggravation de la compression nerveuse.",
+  "q": "Qu'est-ce que la sténose lombo-sacrée dégénérative ?",
+  "src": "e5d0a9da"
+ },
+ "neuro-0343": {
+  "a": "Pour rechercher un néoplasme. En effet, un néoplasme du canal pelvien peut s'étendre dorsalement et provoquer des signes de dysfonctionnement de la queue de cheval. C'est également un moyen d'évaluer la douleur : normalement l'examen est bien toléré, alors que dans ce cas il est douloureux.",
+  "q": "Pourquoi est-il important de réaliser un examen rectal chez les chiens atteints de sténose lombo-sacrée dégénérative (dysfonctionnement de la queue de cheval) ?",
+  "src": "81d292ab"
+ },
+ "neuro-0344": {
+  "a": "Le nerf fémoral est le nerf le plus important pour l'appui des membres pelviens. Il innerve le groupe musculaire du quadriceps, essentiel à l'extension du grasset et au maintien de l'appui du membre lors de la station debout et de la marche. Une atteinte de ce nerf entraîne l'affaissement du membre, par incapacité à supporter le poids du corps.",
+  "q": "Quel est le nerf le plus important pour l'appui (soutien du poids) des membres pelviens ?",
+  "src": "b3f0bd78"
+ },
+ "neuro-0345": {
+  "a": "Vrai. Parce qu'il n'y a pas de moelle épinière au niveau vertébral L7-S1 chez le chien et que le nerf fémoral (principal nerf responsable du soutien du poids des membres pelviens) n'est pratiquement jamais atteint.",
+  "q": "Vrai ou faux ? La paraplégie ou la paraparésie non ambulatoire est très rarement observée chez les chiens présentant une compression à la jonction vertébrale L7-S1.",
+  "src": "2d79d9c7"
+ },
+ "neuro-0346": {
+  "a": "Des chiens d'âge moyen à âgés, de grande race.",
+  "q": "Quel est le signalement de la sténose lombo-sacrée dégénérative (dysfonctionnement de la queue de cheval) chez le chien (âge et type de race) ?",
+  "src": "6368a14d"
+ },
+ "neuro-0347": {
+  "a": "Faux. Il est efficace à court et à long terme dans environ 55 % des cas.",
+  "q": "Vrai ou faux ? Le traitement médical de la sténose lombo-sacrée dégénérative (dysfonctionnement de la queue de cheval) est efficace à court et à long terme dans environ 10 % des cas.",
+  "src": "158069a5"
+ },
+ "neuro-0348": {
+  "a": "La spondylose est une affection dégénérative du rachis caractérisée par la formation de becs osseux (ostéophytes) autour des marges ventrales — et parfois latérales — des plateaux vertébraux, souvent liée au vieillissement ou à l'usure. Elle peut être responsable de douleur ou de raideur si la prolifération osseuse comprime des nerfs, mais elle est souvent asymptomatique, en particulier dans les formes légères.",
+  "q": "Qu'est-ce que la spondylose chez le chien ?",
+  "src": "2981235e"
+ },
+ "neuro-0349": {
+  "a": "Vrai.",
+  "q": "Vrai ou faux ? Il n'a jamais été démontré que la spondylose provoque une paralysie.",
+  "src": "b6b3b804"
+ },
+ "neuro-0350": {
+  "a": "Les types 1 et 2 de Hansen (extrusion vs protrusion). Le type 1 de Hansen aboutit généralement à une extrusion discale et le type 2 à une protrusion discale (les deux constituent des hernies) dans le canal vertébral, avec compression de la moelle épinière ou des nerfs. Cela provoque de la douleur, de la faiblesse ou une paralysie.",
+  "q": "Quels sont les 2 types de processus dégénératifs rapportés dans la maladie discale ?",
+  "src": "c40dfb89"
+ },
+ "neuro-0351": {
+  "a": "La protrusion discale est habituellement associée à des signes cliniques plus chroniques et progressifs chez les chiens et les chats âgés non chondrodystrophiques. L'extrusion discale est plutôt associée à une présentation aiguë et douloureuse chez les races chondrodystrophiques plus jeunes.",
+  "q": "Quelle est la différence typique de mode d'apparition entre un chien présentant une protrusion discale et un chien présentant une extrusion discale ?",
+  "src": "c71c7dda"
+ },
+ "neuro-0352": {
+  "a": "35%.",
+  "q": "Le taux d'exactitude de l'identification correcte du ou des sites d'extrusion discale par radiographie est de : 15 % ? 35 % ? 55 % ?",
+  "src": "65254bcb"
+ },
+ "neuro-0353": {
+  "a": "4 - 6 semaines de repos strict en cage et analgésie. Cela permet la résolution de l'inflammation et la stabilisation du disque rompu par fibrose, ce qui aide à prévenir une nouvelle hernie.",
+  "q": "Quel est l'aspect le plus important de la prise en charge conservatrice d'une extrusion discale cervicale ?",
+  "src": "aed8627c"
+ },
+ "neuro-0354": {
+  "a": "26%. Globalement, environ 72% des chiens ambulatoires récupèrent sous traitement conservateur, contre environ 98% après intervention chirurgicale. Selon la sévérité clinique.",
+  "q": "Le traitement chirurgical de l'extrusion discale cervicale, comparé au traitement médical, est plus efficace de : 26 % ? 35 % ? ou 53 % ?",
+  "src": "6f0ef33a"
+ },
+ "neuro-0355": {
+  "a": "La sensibilité à la douleur profonde. La récupération des chiens paraplégiques sans perception de la douleur profonde traités chirurgicalement n'est que d'environ 61%.",
+  "q": "Quel est le facteur pronostique le plus important dans l'extrusion discale thoraco-lombaire ?",
+  "src": "6a073493"
+ },
+ "neuro-0356": {
+  "a": "Le trouble physiologique est une interruption du flux sanguin. Lorsque la perfusion de la moelle épinière est compromise, elle déclenche une cascade d'événements aboutissant à la destruction des cellules médullaires, responsable des signes cliniques. En réalité, les lésions traumatiques elles-mêmes ne provoquent qu'un dommage direct minime de la moelle épinière.",
+  "q": "Quelle est la perturbation physiologique primaire au sein de la moelle épinière qui conduit aux signes cliniques après un événement traumatique, vasculaire ou néoplasique dans la région médullaire ?",
+  "src": "7288c3d6"
+ },
+ "neuro-0357": {
+  "a": "Faux.",
+  "q": "Vrai ou faux ? Les corticoïdes sont utiles dans le traitement des lésions de la moelle épinière.",
+  "src": "4ebc77a1"
+ },
+ "neuro-0358": {
+  "a": "La cause la plus fréquente de myélopathie chez le chien est la maladie discale intervertébrale (IVDD). Cette affection associe dégénérescence et hernie des disques intervertébraux, qui peuvent comprimer la moelle épinière et entraîner des signes tels que douleur, ataxie, parésie, voire paralysie, selon la sévérité et la localisation de la lésion.",
+  "q": "Quelle est la cause la plus fréquente de myélopathie chez le chien ?",
+  "src": "48378fea"
+ },
+ "neuro-0359": {
+  "a": "Une fracture ou une luxation vertébrale.",
+  "q": "Quelle est la conséquence possible la plus évidente d'un traumatisme externe sur les vertèbres ?",
+  "src": "07f43bdf"
+ },
+ "neuro-0360": {
+  "a": "L'incontinence. Les complications du contrôle vésical apparaissent parce que les motoneurones périphériques qui régulent la vessie et l'anus sont situés dans cette région. Si ces motoneurones sont lésés bilatéralement, l'animal restera définitivement incontinent.",
+  "q": "Quelle complication urinaire est associée aux lésions médullaires du segment L5-L6 ?",
+  "src": "ac5b81b4"
+ },
+ "neuro-0361": {
+  "a": "Faux. L'évolution typique après la présentation initiale est une récupération progressive des fonctions perdues.",
+  "q": "Vrai ou faux ? Les affections vasculaires de la moelle épinière sont généralement irréversibles.",
+  "src": "e8fda447"
+ },
+ "neuro-0362": {
+  "a": "Vrai. L'ostéosarcome est l'une des tumeurs osseuses primitives les plus fréquentes atteignant les vertèbres chez les chiens de grande race et de race géante.",
+  "q": "Vrai ou faux ? L'ostéosarcome est une tumeur vertébrale fréquente chez les chiens de grande race.",
+  "src": "e04a013c"
+ },
+ "neuro-0363": {
+  "a": "Électromyographie du muscle - examen histopathologique du muscle - biopsies nerveuses - vitesse de conduction nerveuse",
+  "q": "Citez 2 des 4 examens complémentaires les plus utiles au diagnostic des affections des nerfs périphériques.",
+  "src": "d8d3a2f7"
+ },
+ "neuro-0364": {
+  "a": "Toxoplasma gondii ou Neospora caninum.",
+  "q": "Citez 1 des 2 protozoaires bien connus qui présentent une prédilection pour le tissu nerveux.",
+  "src": "3377a86c"
+ },
+ "neuro-0365": {
+  "a": "La clindamycine. Il est toutefois intéressant de noter que d'autres molécules comme les sulfamides, la pyriméthamine, la doxycycline et la minocycline ont montré une certaine efficacité.",
+  "q": "Quel antibiotique constitue le traitement de choix de l'infection à T. gondii, aussi bien chez le chien que chez le chat ?",
+  "src": "2b10e2a8"
+ },
+ "neuro-0366": {
+  "a": "La polyradiculonévrite aiguë canine. Ce terme est apparu lorsqu'on a constaté que des chiens développaient la maladie environ 7-10 jours après un contact avec un raton laveur.",
+  "q": "Quelle maladie est connue sous le nom de paralysie du coonhound ?",
+  "src": "d4e0238a"
+ },
+ "neuro-0367": {
+  "a": "La polyradiculonévrite aiguë canine est une inflammation à médiation immunitaire des nerfs périphériques, touchant particulièrement les racines nerveuses ventrales (motrices). Elle entraîne l'apparition brutale d'une faiblesse ou d'une paralysie, débutant typiquement aux membres pelviens et progressant crânialement. Malgré la sévérité du dysfonctionnement moteur, la fonction sensitive et l'état mental restent normaux, et la récupération peut demander plusieurs semaines à plusieurs mois.",
+  "q": "Qu'est-ce que la polyradiculonévrite aiguë canine ?",
+  "src": "d1b1fa81"
+ },
+ "neuro-0368": {
+  "a": "Cette affection survient lorsqu'une neurotoxine, produite par les glandes salivaires des tiques femelles, est libérée dans la circulation sanguine de l'animal après que la tique s'est fixée et s'est nourrie pendant plusieurs jours. La toxine perturberait la libération d'acétylcholine (ACh) par les terminaisons nerveuses présynaptiques.",
+  "q": "Qu'est-ce que la paralysie à tiques ?",
+  "src": "50486789"
+ },
+ "neuro-0369": {
+  "a": "Il s'agit d'une atteinte diffuse aiguë du motoneurone périphérique due aux neurotoxines produites par la bactérie Clostridium botulinum. La toxine botulique bloque la libération d'ACh au niveau de la terminaison présynaptique du muscle squelettique. Il en résulte une paralysie flasque. Elle peut également provoquer un dysfonctionnement du système nerveux autonome.",
+  "q": "Quels sont les mécanismes physiopathologiques du botulisme ?",
+  "src": "ab9b29cd"
+ },
+ "neuro-0370": {
+  "a": "La myasthénie grave est une affection auto-immune acquise dans laquelle des auto-anticorps sont produits contre les récepteurs nicotiniques de l'acétylcholine de la membrane musculaire postsynaptique. Ces anticorps lèsent les récepteurs, réduisant leur nombre et altérant la capacité du muscle à répondre à l'acétylcholine. Il en résulte une faiblesse des muscles squelettiques, qui s'aggrave typiquement à l'effort.",
+  "q": "Quelle est la physiopathologie de la myasthénie grave ?",
+  "src": "8b117cb8"
+ },
+ "neuro-0371": {
+  "a": "Akita, Braque allemand à poil court, Chihuahua, Berger allemand et Golden Retriever.",
+  "q": "Citez 1 des races de chiens surreprésentées parmi les chiens atteints de myasthénie grave.",
+  "src": "4096bb85"
+ },
+ "neuro-0372": {
+  "a": "L'Abyssin et le Somali.",
+  "q": "Citez 1 des 2 races de chats surreprésentées parmi les cas de myasthénie grave.",
+  "src": "6bf5ebac"
+ },
+ "neuro-0373": {
+  "a": "Une ventroflexion cervicale : le chat est incapable de relever la tête et l'encolure s'affaisse vers le sol. Elle résulte de la faiblesse des muscles cervicaux et posturaux et elle est plus fréquemment observée chez les chats que chez les chiens atteints de cette affection.",
+  "q": "Quel signe caractéristique observe-t-on chez les chats atteints de myasthénie grave (plus fréquent que chez le chien) ?",
+  "src": "2213b8ea"
+ },
+ "neuro-0374": {
+  "a": "La mise en évidence d'auto-anticorps anti-AChR dans le sérum. Réalisé avec des auto-anticorps anti-AChR spécifiques d'espèce, ce dosage permet de détecter environ 98 % des cas canins.",
+  "q": "Quel est l'examen de référence pour le diagnostic de la myasthénie grave chez les chiens et les chats ?",
+  "src": "276c103b"
+ },
+ "neuro-0375": {
+  "a": "En permettant l'accumulation d'acétylcholine dans la jonction neuromusculaire, ce qui améliore la transmission neuromusculaire.",
+  "q": "Sur le plan physiologique, comment les médicaments inhibant l'acétylcholinestérase améliorent-ils les signes cliniques de la myasthénie grave ?",
+  "src": "53b1da49"
+ },
+ "neuro-0376": {
+  "a": "Le traitement au long cours des animaux atteints de myasthénie grave repose sur les inhibiteurs de l'acétylcholinestérase. Un traitement immunosuppresseur peut être introduit en dernier recours, car il peut aggraver les conséquences d'une pneumonie par aspiration secondaire aux régurgitations. Les corticoïdes induisent également une fonte musculaire et aggravent la faiblesse.",
+  "q": "Quel est le traitement au long cours de la myasthénie grave ?",
+  "src": "04932307"
+ },
+ "neuro-0377": {
+  "a": "La noradrénaline.",
+  "q": "Quel neurotransmetteur produisent les fibres post-ganglionnaires activées par les fibres sympathiques pré-ganglionnaires ?",
+  "src": "1463aec2"
+ },
+ "neuro-0378": {
+  "a": "Le cervelet.",
+  "q": "L'infection périnatale par le virus de la panleucopénie féline provoque l'hypoplasie de quelle structure intracrânienne : le cerveau ? le tronc cérébral ? ou le cervelet ?",
+  "src": "548593d3"
+ },
+ "neuro-0379": {
+  "a": "La péritonite infectieuse féline. Environ 38 % des cas de PIF présentent des signes neurologiques.",
+  "q": "Quelle est la maladie infectieuse du système nerveux central la plus fréquente chez le chat ?",
+  "src": "49c4ce56"
+ },
+ "neuro-0380": {
+  "a": "Le nerf olfactif.",
+  "q": "Quel est le nom du nerf crânien I ?",
+  "src": "a0e43385"
+ },
+ "neuro-0381": {
+  "a": "Le nerf optique.",
+  "q": "Quel est le nom du nerf crânien II ?",
+  "src": "542d4412"
+ },
+ "neuro-0382": {
+  "a": "Le nerf oculomoteur.",
+  "q": "Quel est le nom du nerf crânien III ?",
+  "src": "1a8fc570"
+ },
+ "neuro-0383": {
+  "a": "Le nerf trochléaire.",
+  "q": "Quel est le nom du nerf crânien IV ?",
+  "src": "559be9d4"
+ },
+ "neuro-0384": {
+  "a": "Le nerf trijumeau.",
+  "q": "Quel est le nom du nerf crânien V ?",
+  "src": "ec9cc05d"
+ },
+ "neuro-0385": {
+  "a": "Le nerf abducens.",
+  "q": "Quel est le nom du nerf crânien VI ?",
+  "src": "64ca15b4"
+ },
+ "neuro-0386": {
+  "a": "Le nerf facial.",
+  "q": "Quel est le nom du nerf crânien VII ?",
+  "src": "2b4e8095"
+ },
+ "neuro-0387": {
+  "a": "Le nerf vestibulo-cochléaire.",
+  "q": "Quel est le nom du nerf crânien VIII ?",
+  "src": "a31c0751"
+ },
+ "neuro-0388": {
+  "a": "Le nerf glossopharyngien.",
+  "q": "Quel est le nom du nerf crânien IX ?",
+  "src": "2643c558"
+ },
+ "neuro-0389": {
+  "a": "Le nerf vague.",
+  "q": "Quel est le nom du nerf crânien X ?",
+  "src": "80f08f91"
+ },
+ "neuro-0390": {
+  "a": "Le nerf accessoire.",
+  "q": "Quel est le nom du nerf crânien XI ?",
+  "src": "6d7fe026"
+ },
+ "neuro-0391": {
+  "a": "Le nerf hypoglosse.",
+  "q": "Quel est le nom du nerf crânien XII ?",
+  "src": "79433b60"
+ },
+ "neuro-0392": {
+  "a": "Le prosencéphale. Il commande la majorité des motoneurones centraux, qui sont donc tous déconnectés. Comme les motoneurones centraux sont principalement inhibiteurs, il en résulte une surstimulation de l'organisme et une rigidité musculaire généralisée.",
+  "q": "Quelle partie de l'encéphale est déconnectée lors d'une posture de décérébration et quelles en sont les conséquences ?",
+  "src": "7ffeb2fb"
+ },
+ "neuro-0393": {
+  "a": "Une ataxie cérébelleuse.",
+  "q": "Un chien est présenté avec une base d'appui élargie, des troubles de l'équilibre et une démarche hypermétrique. De quel type d'ataxie s'agit-il ?",
+  "src": "46a6248a"
+ },
+ "neuro-0394": {
+  "a": "Parce que le phénobarbital est métabolisé par le foie. Une mauvaise fonction hépatique réduit donc la clairance du phénobarbital, ce qui augmente sa concentration sanguine.",
+  "q": "Pourquoi une insuffisance hépatique peut-elle entraîner une concentration sanguine plus élevée de phénobarbital ?",
+  "src": "e71103d0"
+ },
+ "neuro-0395": {
+  "a": "Les crises épileptiques de sevrage constituent le risque le plus important en cas d'arrêt brutal du phénobarbital. Le phénobarbital renforce l'inhibition GABAergique cérébrale ; un arrêt soudain peut provoquer une hyperexcitabilité neuronale de rebond, avec récidive des crises voire état de mal épileptique, potentiellement fatal. Une diminution progressive de la dose est indispensable.",
+  "q": "Quel est le risque le plus important en cas d'arrêt brutal d'un traitement au phénobarbital : une insuffisance hépatique ? des crises épileptiques de sevrage ? une ataxie ?",
+  "src": "9e792ece"
+ },
+ "neuro-0396": {
+  "a": "Dans les crises en salves. Elle n'a pas d'autorisation de mise sur le marché pour les crises en salves.",
+  "q": "Dans quel type de crises l'imépitoïne est-elle contre-indiquée ?",
+  "src": "adc2ba7b"
+ },
+ "neuro-0397": {
+  "a": "Le diazépam et le midazolam sont des benzodiazépines. Cette classe agit sur les récepteurs GABA du système nerveux central, en renforçant la neurotransmission inhibitrice.",
+  "q": "À quelle classe de médicaments appartiennent le diazépam et le midazolam ?",
+  "src": "157fc66a"
+ },
+ "neuro-0398": {
+  "a": "Vrai.",
+  "q": "Vrai ou faux ? La polyradiculonévrite aiguë du chien peut se résoudre spontanément et progressivement, en quelques semaines à quelques mois, sans traitement spécifique.",
+  "src": "b926ff33"
+ },
+ "neuro-0399": {
+  "a": "C6-T2.",
+  "q": "Un chien est présenté avec une tétraparésie ambulatoire, des réflexes médullaires diminués sur les membres thoraciques et normaux à augmentés sur les membres pelviens. Quel segment médullaire est atteint ?",
+  "src": "c5b8f3aa"
+ },
+ "neuro-0400": {
+  "a": "Prosencéphale droit.",
+  "q": "Un chat est présenté avec des crises tonico-cloniques généralisées et un tournis à large rayon vers la droite. Quelle est votre neurolocalisation ?",
+  "src": "f029d1f1"
+ },
+ "neuro-0401": {
+  "a": "Une localisation neuromusculaire.",
+  "q": "Un chien est présenté avec une faiblesse induite par l'effort et des réflexes médullaires diminués sur les quatre membres. Quelle est votre neurolocalisation ?",
+  "src": "e556069b"
+ },
+ "neuro-0402": {
+  "a": "La lésion siège au niveau du chiasma optique.",
+  "q": "Un chien est présenté avec une mydriase bilatérale, une absence de réflexe photomoteur (RPM) aux deux yeux (direct comme consensuel), une absence de réponse à la menace et de vision des deux côtés, et un réflexe palpébral normal. La rétine semble fonctionner correctement à l'électrorétinographie. Le nerf optique ne paraît pas inflammatoire à l'ophtalmoscopie. Quelle est votre localisation neuroanatomique la plus probable ?",
+  "src": "10f3e820"
+ },
+ "neuro-0403": {
+  "a": "Une dégénérescence rétinienne aiguë acquise (SARDS). Le SARDS ne provoque pas d'anomalies visibles à l'ophtalmoscopie aux stades précoces. Cela contraste avec le décollement de rétine ou la névrite optique, où des modifications sont typiquement visibles. Des tumeurs centrales ou des lésions atteignant le chiasma optique, les tractus optiques ou le cortex occipital montreraient probablement des anomalies à l'imagerie. Une IRM normale suggère que l'atteinte n'est pas centrale.",
+  "q": "Un chien Maltais est présenté en urgence pour une cécité aiguë. Les deux réflexes photomoteurs sont absents, les deux réponses à la menace sont absentes, le réflexe palpébral est normal. Le nerf optique n'est pas inflammatoire. Le vétérinaire ne relève aucune anomalie de la rétine à l'ophtalmoscopie. Il suspecte une tumeur cérébrale et décide de réaliser une IRM de l'encéphale : l'examen ne révèle aucune anomalie (IRM normale). À quel autre diagnostic différentiel, le plus probable, le vétérinaire aurait-il dû penser avant de réaliser l'IRM ? Pour vous aider, on peut préciser que le chien présentait une PU/PD légère dans les jours précédant l'installation aiguë de la cécité.",
+  "src": "68b9e1e0"
+ },
+ "neuro-0404": {
+  "a": "Le nerf optique gauche.",
+  "q": "Une chienne WHWT stérilisée de 2 ans est présentée pour une mydriase et une cécité d'apparition brutale de l'œil gauche. L'examen ophtalmoscopique est normal aux deux yeux. Les réflexes photomoteurs direct et consensuel sont absents lorsque la lumière est dirigée dans l'œil gauche (ni la pupille gauche ni la pupille droite ne se contractent) ; les réflexes photomoteurs direct et consensuel sont normaux lorsque la lumière est dirigée dans l'œil droit (les deux pupilles se contractent). Quelle est votre neurolocalisation la plus probable ?",
+  "src": "1d44ead2"
+ },
+ "neuro-0405": {
+  "a": "Le nerf oculomoteur droit. Plus précisément, une meilleure réponse serait le contingent parasympathique du nerf oculomoteur (NC III).",
+  "q": "Un chat de 9 ans est présenté pour une mydriase d'apparition brutale de l'œil droit. L'examen ophtalmoscopique est normal. La vision est normale aux deux yeux. Le réflexe photomoteur direct est absent à l'œil droit, mais le réflexe photomoteur consensuel est normal (la pupille gauche se contracte lorsque la lumière est dirigée dans l'œil droit). Le réflexe photomoteur direct est normal à l'œil droit, en revanche le réflexe photomoteur consensuel est absent (la pupille droite ne se contracte pas lorsque la lumière est dirigée dans l'œil gauche). Quelle est votre neurolocalisation la plus probable ?",
+  "src": "09ee6ad7"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "emergency-1229": {
+  "a": "Respiratorio, cardiovascular, neurológico, urinario.",
+  "q": "¿Cuáles son los 4 principales sistemas orgánicos que hay que evaluar en una situación de urgencia?",
+  "reviewed": true,
+  "src": "d0280dc2"
+ },
+ "endo-1020": {
+  "a": "La Na+/K+ ATPasa y los canales epiteliales de sodio (ENaC).",
+  "q": "¿Cuáles son los dos principales canales iónicos necesarios para la reabsorción de sodio y cuya expresión aumenta tras la unión de la aldosterona al receptor mineralocorticoide?",
+  "reviewed": true,
+  "src": "a339d93d"
+ },
+ "git-0613": {
+  "a": "Verdadero.",
+  "q": "¿Verdadero o falso? No se recomienda el uso de antibióticos para el tratamiento de la mayoría de las enfermedades periodontales.",
+  "reviewed": true,
+  "src": "d509b2e9"
+ },
+ "infect-0406": {
+  "a": "Secreción nasal unilateral, serosa a mucopurulenta, con cambio de color y despigmentación de los ollares. También puede haber hiperqueratosis.",
+  "q": "¿Cuáles son los principales signos clínicos de la aspergilosis sinonasal en el perro?",
+  "reviewed": true,
+  "src": "9115db1b"
+ },
+ "nephro-0816": {
+  "a": "Menos del 1 %.",
+  "q": "En un animal sano, ¿qué proporción del líquido filtrado por la nefrona se excreta finalmente en la orina: menos del 1 %? ¿entre el 1 y el 2 %? ¿entre el 2 y el 3 %?",
+  "reviewed": true,
+  "src": "fbad71ce"
+ },
+ "neuro-0208": {
+  "a": "La afectación de estas neuronas o de sus axones provoca paresia o parálisis del miembro y/o disminución de los reflejos espinales.",
+  "q": "¿Qué ocurre con el tono muscular y los reflejos espinales de un miembro pelviano en un animal con una lesión en los segmentos medulares L4-S3 (motoneurona inferior)?",
+  "reviewed": true,
+  "src": "590da2fc"
+ }
+}

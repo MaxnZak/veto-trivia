@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veto Trivia — on-device translator check</title>
+<style>
+  :root{ --bg:#0a0c14; --panel:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+         --text:#eef1f8; --dim:#98a2b8; --ok:#37d67a; --warn:#ffd23f; --err:#ff6b78; --accent:#00e5c0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+        background:var(--bg); color:var(--text); padding:36px 24px 60px; }
+  .wrap{ max-width:900px; margin:0 auto; }
+  h1{ font-size:26px; font-weight:800; letter-spacing:-.5px; margin-bottom:6px; }
+  .sub{ color:var(--dim); margin-bottom:26px; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+  h2{ font-size:11.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--dim); margin-bottom:12px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  td{ padding:6px 0; vertical-align:top; }
+  td:first-child{ color:var(--dim); width:210px; padding-right:14px; }
+  .ok{ color:var(--ok); } .warn{ color:var(--warn); } .err{ color:var(--err); }
+  code{ background:rgba(255,255,255,.08); padding:1px 6px; border-radius:5px; font-size:12.5px; }
+  button{ font:inherit; font-weight:700; color:#04121a; background:var(--accent);
+          border:none; padding:13px 24px; border-radius:10px; cursor:pointer; }
+  button:disabled{ opacity:.4; cursor:not-allowed; }
+  .card{ border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin-bottom:11px; background:rgba(0,0,0,.22); }
+  .lbl{ font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--dim); margin:9px 0 2px; }
+  .lbl:first-child{ margin-top:0; }
+  .mt{ color:#7fd4ff; } .hand{ color:#7ff0dc; }
+  .verdict{ font-size:16px; font-weight:700; margin-top:4px; }
+  .note{ font-size:13px; color:var(--dim); margin-top:10px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>On-device translator check</h1>
+<p class="sub">Does this browser translate the question bank on the fly, with no API key and nothing leaving this Mac?</p>
+
+<div class="panel">
+  <h2>This browser</h2>
+  <table id="env"></table>
+</div>
+
+<div class="panel">
+  <h2>Verdict</h2>
+  <div id="verdict" class="verdict">Checking…</div>
+  <p class="note" id="verdict-note"></p>
+</div>
+
+<div class="panel">
+  <h2>Quality on your own cards</h2>
+  <p class="note" style="margin:0 0 14px">
+    The point of this section is not whether it works — it is whether the wording is
+    good enough for a card that gets <b>graded</b> and quoted into a CPD record.
+    Machine output is in blue, the hand-written translation in green. Read them as a vet.
+  </p>
+  <button id="run" disabled>Translate these 4 cards</button>
+  <div id="out" style="margin-top:16px"></div>
+</div>
+
+</div>
+
+<script>
+/* Four cards chosen because they expose the specific ways general-purpose
+   machine translation goes wrong on this bank:
+     cardio-0014  the "brain natriuretic peptide" trap  -> must be "de type B"
+     cardio-0013  dense pharmacology terminology
+     infect-0406  "nasal discharge" -> the veterinary word is "jetage"
+     git-0613     a true/false card: js/judge.js only shows the True/False
+                  buttons when the question literally contains "vrai ou faux"
+*/
+const CARDS = [
+  { id:'cardio-0014',
+    en:'What changes induce the release of atrial and brain natriuretic peptide?',
+    fr:'Quelles modifications induisent la libération des peptides natriurétiques atrial (ANP) et de type B (BNP) ?',
+    es:'¿Qué cambios inducen la liberación de los péptidos natriuréticos auricular (ANP) y de tipo B (BNP)?' },
+  { id:'cardio-0013',
+    en:'Which potent vasodilator is inactivated by the renin-angiotensin-aldosterone system (RAAS)?',
+    fr:'Quel puissant vasodilatateur est inactivé par le système rénine-angiotensine-aldostérone (SRAA) ?',
+    es:'¿Qué potente vasodilatador es inactivado por el sistema renina-angiotensina-aldosterona (SRAA)?' },
+  { id:'infect-0406',
+    en:'Unilateral serous to mucopurulent discharge with colour change and depigmentation of the nostrils.',
+    fr:'Un jetage unilatéral, séreux à mucopurulent, avec changement de couleur et dépigmentation des narines.',
+    es:'Secreción nasal unilateral, serosa a mucopurulenta, con cambio de color y despigmentación de los ollares.' },
+  { id:'git-0613',
+    en:'True or false? Use of antibiotics for treatment of most periodontal disease is not recommended.',
+    fr:'Vrai ou faux ? L’utilisation d’antibiotiques n’est pas recommandée pour le traitement de la majorité des maladies parodontales.',
+    es:'¿Verdadero o falso? No se recomienda el uso de antibióticos para el tratamiento de la mayoría de las enfermedades periodontales.' },
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function row(k, v, cls) {
+  return `<tr><td>${esc(k)}</td><td class="${cls||''}">${v}</td></tr>`;
+}
+
+/** availability() can hang forever when the browser exposes the API but has no
+    model behind it — which is exactly the failure we are testing for. */
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error(label + ' timed out after ' + ms + 'ms')), ms)),
+  ]);
+}
+
+let ready = false;
+
+async function probe() {
+  const hasAPI = 'Translator' in self;
+  let rows = '';
+  rows += row('User agent', `<code>${esc(navigator.userAgent.slice(0, 90))}</code>`);
+  rows += row('Secure context', isSecureContext ? '<b class="ok">yes</b>' : '<b class="err">no — the API needs https or localhost</b>');
+  rows += row('Translator API present', hasAPI ? '<b class="ok">yes</b>' : '<b class="err">no</b>');
+  rows += row('LanguageDetector present', 'LanguageDetector' in self ? 'yes' : 'no');
+
+  let fr = null, es = null, err = null;
+  if (hasAPI) {
+    for (const [lang, set] of [['fr', v => fr = v], ['es', v => es = v]]) {
+      try {
+        set(await withTimeout(
+          Translator.availability({ sourceLanguage: 'en', targetLanguage: lang }), 8000, 'availability(' + lang + ')'));
+      } catch (e) { err = e.message; set('unreachable'); }
+    }
+    const fmt = (v) => v === 'available' ? '<b class="ok">available</b>'
+      : v === 'downloadable' ? '<b class="warn">downloadable</b> — one-time model download on first use'
+      : v === 'downloading' ? '<b class="warn">downloading…</b>'
+      : `<b class="err">${esc(String(v))}</b>`;
+    rows += row('English → French', fmt(fr));
+    rows += row('English → Spanish', fmt(es));
+    if (err) rows += row('Error', `<span class="err">${esc(err)}</span>`);
+  }
+  $('#env').innerHTML = rows;
+
+  const good = (v) => v === 'available' || v === 'downloadable' || v === 'downloading';
+  if (!hasAPI) {
+    $('#verdict').innerHTML = '<span class="err">Not supported in this browser.</span>';
+    $('#verdict-note').innerHTML = 'The on-device route needs Chrome or Edge. Safari and Firefox do not ship this API. '
+      + 'Your launcher opens the game in your <i>default</i> browser — if that is Safari, the game would need to be opened in Chrome instead, '
+      + 'or use one of the cloud routes.';
+  } else if (good(fr) && good(es)) {
+    $('#verdict').innerHTML = '<span class="ok">Works. Free, on-device, no API key.</span>';
+    $('#verdict-note').textContent = 'Both language packs are usable. Nothing is sent to a server: the model runs on this Mac, '
+      + 'so the bank keeps working offline once the packs are downloaded. Press the button below to judge the wording.';
+    ready = true;
+    $('#run').disabled = false;
+  } else {
+    $('#verdict').innerHTML = '<span class="warn">API present, but no model is answering on this machine.</span>';
+    $('#verdict-note').textContent = 'This is what a browser looks like when it exposes the interface but has not provisioned the '
+      + 'translation component. It may resolve after Chrome updates its components, or it may mean this build cannot do it. '
+      + 'The cloud routes remain available.';
+  }
+}
+
+$('#run').addEventListener('click', async () => {
+  if (!ready) return;
+  $('#run').disabled = true;
+  $('#out').innerHTML = '<p class="note">Preparing models… the first run may download a language pack.</p>';
+
+  try {
+    const mk = (lang) => Translator.create({
+      sourceLanguage: 'en', targetLanguage: lang,
+      monitor(m) { m.addEventListener('downloadprogress', (e) => {
+        $('#out').innerHTML = `<p class="note">Downloading ${lang.toUpperCase()} model… ${Math.round(e.loaded * 100)}%</p>`;
+      }); },
+    });
+    const [tFr, tEs] = await Promise.all([mk('fr'), mk('es')]);
+
+    let html = '';
+    for (const c of CARDS) {
+      const t0 = performance.now();
+      const [mtFr, mtEs] = await Promise.all([tFr.translate(c.en), tEs.translate(c.en)]);
+      const ms = Math.round(performance.now() - t0);
+
+      const tfOk = /vrai ou faux/i.test(mtFr);
+      const tfFlag = c.id === 'git-0613'
+        ? `<p class="note">True/False detection: ${tfOk
+            ? '<b class="ok">the phrase survived</b> — the card would keep its True/False buttons.'
+            : '<b class="err">the phrase did not survive</b> — this card would silently lose its True/False buttons.'}</p>`
+        : '';
+
+      html += `<div class="card">
+        <div class="lbl">${esc(c.id)} — English source · ${ms} ms</div>
+        <div>${esc(c.en)}</div>
+        <div class="lbl">Machine, French</div><div class="mt">${esc(mtFr)}</div>
+        <div class="lbl">Hand-written, French</div><div class="hand">${esc(c.fr)}</div>
+        <div class="lbl">Machine, Spanish</div><div class="mt">${esc(mtEs)}</div>
+        <div class="lbl">Hand-written, Spanish</div><div class="hand">${esc(c.es)}</div>
+        ${tfFlag}
+      </div>`;
+    }
+    $('#out').innerHTML = html;
+  } catch (e) {
+    $('#out').innerHTML = `<p class="note err">Failed: ${esc(e.message)}</p>`;
+    $('#run').disabled = false;
+  }
+});
+
+probe();
+</script>
+</body>
+</html>

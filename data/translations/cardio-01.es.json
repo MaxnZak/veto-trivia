@@ -1,0 +1,147 @@
+{
+ "cardio-0001": {
+  "a": "El riesgo de formación de trombos aumenta en el gato cuando el diámetro de la aurícula izquierda supera aproximadamente los 15–16 mm.",
+  "q": "¿A partir de qué diámetro aproximado de dilatación de la aurícula izquierda se considera que un gato tiene riesgo de formación de trombos: ~5 mm? ¿~10 mm? ¿~15 mm?",
+  "reviewed": true,
+  "src": "f6c56fc1"
+ },
+ "cardio-0002": {
+  "a": "Una relación AI/Ao superior a 1,6 en telesístole se considera anormal y puede indicar un agrandamiento de la aurícula izquierda.",
+  "q": "¿Cuál es el límite superior de referencia de la relación aurícula izquierda/aorta (AI/Ao) en el perro en telesístole?",
+  "reviewed": true,
+  "src": "07ab60ae"
+ },
+ "cardio-0003": {
+  "a": "Persa - Maine Coon - Ragdoll - Sphynx - British Shorthair - Noruego",
+  "q": "Cite una raza de gato predispuesta a la miocardiopatía hipertrófica (MCH).",
+  "reviewed": true,
+  "src": "a8b21cdc"
+ },
+ "cardio-0004": {
+  "a": "Esta irregularidad se denomina arritmia sinusal respiratoria; se trata de una irregularidad regular fisiológica. Existe una taquicardia inspiratoria y una bradicardia espiratoria. Está causada por la compresión del nervio vago durante la inspiración.",
+  "q": "¿Cómo se llama la arritmia que se observa en el ECG de este perro?",
+  "reviewed": true,
+  "src": "2f56100b"
+ },
+ "cardio-0005": {
+  "a": "Hay múltiples ondas P sin complejos QRS correspondientes. Los complejos QRS son anchos y aparecen a una frecuencia intrínseca de 100 latidos por minuto. Esto corresponde a un bloqueo auriculoventricular de tercer grado con ritmo de escape ventricular.",
+  "q": "¿Cómo se llama la arritmia presente en el ECG de este gato (la velocidad de barrido es de 25 mm/s)?",
+  "reviewed": true,
+  "src": "302ddfc5"
+ },
+ "cardio-0006": {
+  "a": "El rojo a la derecha. Después, el sol por encima de la hierba. El negro en el lugar restante. Por tanto, el electrodo rojo corresponde al anterior derecho, el amarillo al anterior izquierdo, el verde al posterior izquierdo y el negro al posterior derecho.",
+  "q": "¿Dónde se colocan los electrodos habitualmente rojo, amarillo, verde y negro para registrar un ECG?",
+  "reviewed": true,
+  "src": "145e9924"
+ },
+ "cardio-0007": {
+  "a": "La insuficiencia cardíaca restrictiva y la miocardiopatía hipertrófica.",
+  "q": "¿Cuáles son las 2 causas de insuficiencia cardíaca diastólica en el gato?",
+  "reviewed": true,
+  "src": "494b8b12"
+ },
+ "cardio-0008": {
+  "a": "Si el animal presenta una fibrilación ventricular o auricular. Los desfibriladores se emplean para tratar arritmias potencialmente mortales, como la fibrilación ventricular o auricular, administrando una descarga eléctrica controlada destinada a restablecer un ritmo normal.",
+  "q": "¿En qué caso resulta útil un desfibrilador?",
+  "reviewed": true,
+  "src": "47f6a06c"
+ },
+ "cardio-0009": {
+  "a": "90 - 100 mmHg.",
+  "q": "¿Cuál es la presión arterial media en el árbol vascular sistémico del perro y del gato?",
+  "reviewed": true,
+  "src": "1240c6eb"
+ },
+ "cardio-0010": {
+  "a": "La insuficiencia cardíaca restrictiva del gato aparece cuando el miocardio se vuelve fibrótico y pierde su elasticidad, lo que altera la capacidad del corazón para expandirse durante la diástole. Como consecuencia, los ventrículos no pueden llenarse correctamente sin presiones de llenado elevadas, lo que provoca signos congestivos a pesar de una función sistólica conservada.",
+  "q": "¿Qué le ocurre al miocardio izquierdo y a su capacidad diastólica en la insuficiencia cardíaca restrictiva del gato?",
+  "reviewed": true,
+  "src": "0b683232"
+ },
+ "cardio-0011": {
+  "a": "Una causa primaria es la miocardiopatía dilatada (MCD), caracterizada por dilatación ventricular y contractilidad reducida. Una causa secundaria puede ser el daño miocárdico debido a tóxicos (p. ej., doxorrubicina), carencias nutricionales (p. ej., déficit de taurina), infecciones (p. ej., parvovirus) o lesión isquémica.",
+  "q": "Cite una causa primaria y una causa secundaria de enfermedad miocárdica con alteración de la función sistólica.",
+  "reviewed": true,
+  "src": "6b10c54e"
+ },
+ "cardio-0012": {
+  "a": "El sistema adrenérgico, aumentando la frecuencia cardíaca.",
+  "q": "¿Qué sistema responde con mayor rapidez a una caída de la presión arterial sistémica: el SRAA? ¿el sistema adrenérgico? ¿la arginina vasopresina?",
+  "reviewed": true,
+  "src": "c134767d"
+ },
+ "cardio-0013": {
+  "a": "La bradicinina. Este péptido es un potente vasodilatador que favorece la relajación de los vasos sanguíneos y reduce la presión arterial. El SRAA, en particular mediante la acción de la enzima convertidora de angiotensina (ECA), inactiva la bradicinina, lo que contribuye a la vasoconstricción y al aumento de la resistencia vascular.",
+  "q": "¿Qué potente vasodilatador es inactivado por el sistema renina-angiotensina-aldosterona (SRAA)?",
+  "reviewed": true,
+  "src": "6a357ef0"
+ },
+ "cardio-0014": {
+  "a": "El aumento del estrés parietal, en particular en las aurículas (para el péptido natriurético auricular, ANP) y en los ventrículos (para el péptido natriurético de tipo B, BNP).",
+  "q": "¿Qué cambios inducen la liberación de los péptidos natriuréticos auricular (ANP) y de tipo B (BNP)?",
+  "reviewed": true,
+  "src": "8272ea8e"
+ },
+ "cardio-0015": {
+  "a": "Los péptidos natriuréticos auricular y de tipo B favorecen la natriuresis y la diuresis. Este efecto se consigue inhibiendo el transporte de sodio en el conducto colector de la médula interna del riñón. Ese mismo tipo de receptor media la vasorrelajación de las arteriolas sistémicas y pulmonares, disminuyendo así la resistencia vascular sistémica y pulmonar.",
+  "q": "¿Cuál es el efecto fisiológico de los péptidos natriuréticos auricular (ANP) y de tipo B (BNP)?",
+  "reviewed": true,
+  "src": "e60cc35e"
+ },
+ "cardio-0016": {
+  "a": "Los receptores V1A se localizan en el músculo liso vascular y en el corazón, donde su activación por la vasopresina provoca vasoconstricción y aumenta la contractilidad miocárdica. Los receptores V2, en cambio, se encuentran en los conductos colectores renales y favorecen la reabsorción de agua al aumentar la inserción de acuaporina-2 en la membrana apical, lo que contribuye a un efecto antidiurético.",
+  "q": "Indique la acción del receptor V1A o del receptor V2 de la vasopresina.",
+  "reviewed": true,
+  "src": "37f04e0f"
+ },
+ "cardio-0017": {
+  "a": "SAM corresponde a «systolic anterior motion», es decir, movimiento sistólico anterior. Se refiere al desplazamiento anormal de la valva mitral anterior hacia el tracto de salida del ventrículo izquierdo (TSVI) durante la sístole. Esto provoca una obstrucción dinámica del flujo sanguíneo e impide que la válvula mitral se cierre correctamente, lo que puede dar lugar tanto a obstrucción del tracto de salida como a regurgitación mitral.",
+  "q": "¿Qué es un SAM en relación con la afectación de la válvula mitral?",
+  "reviewed": true,
+  "src": "7cd0a587"
+ },
+ "cardio-0018": {
+  "a": "El pimobendán es un inotrópico positivo que aumenta la contractilidad miocárdica. En presencia de un movimiento sistólico anterior (SAM) de la válvula mitral, puede agravar la obstrucción del tracto de salida del ventrículo izquierdo y la regurgitación mitral al reforzar la fuerza de contracción, acentuando así el movimiento anormal de la valva.",
+  "q": "¿Por qué el pimobendán está contraindicado en el tratamiento de la miocardiopatía hipertrófica cuando existe un SAM?",
+  "reviewed": true,
+  "src": "9d929490"
+ },
+ "cardio-0019": {
+  "a": "Esta ley establece que el estrés parietal es proporcional a la presión y al radio, e inversamente proporcional al grosor de la pared.",
+  "q": "¿Qué es la ley de Laplace?",
+  "reviewed": true,
+  "src": "f65dbdbf"
+ },
+ "cardio-0020": {
+  "a": "Hipertrofia concéntrica. Se produce un aumento del grosor de la pared ventricular como mecanismo compensatorio destinado a normalizar el estrés parietal.",
+  "q": "¿Cómo se llama la adaptación física del ventrículo que permite al corazón compensar una sobrecarga de presión?",
+  "reviewed": true,
+  "src": "1f1236cc"
+ },
+ "cardio-0021": {
+  "a": "Hipertrofia excéntrica. Se caracteriza por un agrandamiento de la cavidad ventricular acompañado de un aumento solo ligero del grosor de la pared.",
+  "q": "¿Cómo se llama la adaptación física del ventrículo que permite al corazón compensar una sobrecarga de volumen?",
+  "reviewed": true,
+  "src": "1d19572d"
+ },
+ "cardio-0022": {
+  "a": "Es probable que aparezca ascitis cuando la presión auricular derecha (o presión venosa central) supera los 15 mmHg. Normalmente, la presión auricular derecha es inferior a 5 mmHg. Cuando supera claramente este nivel —especialmente por encima de 15 mmHg— provoca un aumento de la presión hidrostática en el sistema venoso, favoreciendo la salida de líquido hacia la cavidad abdominal y dando lugar a ascitis.",
+  "k": "Por encima de 15 mmHg.",
+  "q": "¿Por encima de qué umbral de presión auricular derecha es probable que aparezca ascitis en la insuficiencia cardíaca congestiva: por encima de 5 mmHg? ¿10 mmHg? ¿15 mmHg?",
+  "reviewed": true,
+  "src": "6d27bb4f"
+ },
+ "cardio-0023": {
+  "a": "Dos de los signos más frecuentes son la taquipnea (aumento de la frecuencia respiratoria) y la disnea (respiración dificultosa o laboriosa). Estos signos reflejan un edema pulmonar por presiones de llenado elevadas en la insuficiencia cardíaca izquierda. A menudo son los primeros indicadores observables, tanto en el perro como en el gato.",
+  "q": "Cite dos de los signos clínicos más frecuentes que sugieren insuficiencia cardíaca en el perro y el gato.",
+  "reviewed": true,
+  "src": "ddf351c3"
+ },
+ "cardio-0024": {
+  "a": "La enfermedad valvular mitral en estadio ACVIM B se caracteriza por la ausencia de signos clínicos de insuficiencia cardíaca. Los perros en este estadio pueden presentar cambios estructurales detectables mediante imagen o auscultación, pero todavía no muestran síntomas como tos, intolerancia al ejercicio o dificultad respiratoria. En cambio, el estadio C incluye a los animales que han desarrollado signos clínicos de insuficiencia cardíaca congestiva.",
+  "q": "¿Qué caracteriza a la enfermedad valvular mitral en estadio ACVIM B frente al estadio ACVIM C?",
+  "reviewed": true,
+  "src": "801e5642"
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "cardio-0097": {
+  "a": "Falso. Se ha descrito que hasta el 60-70 % de los hemocultivos en perros con endocarditis infecciosa pueden resultar negativos.",
+  "q": "¿Verdadero o falso? Realizar un cultivo en la endocarditis infecciosa suele ser un paso útil para confirmar el diagnóstico en el perro.",
+  "reviewed": true,
+  "src": "fa22555c"
+ },
+ "cardio-0098": {
+  "a": "Falso. La miocardiopatía hipertrófica es muy frecuente en el gato, pero muy rara en el perro.",
+  "q": "¿Verdadero o falso? La miocardiopatía hipertrófica es muy frecuente en el perro.",
+  "reviewed": true,
+  "src": "4c02f947"
+ },
+ "cardio-0099": {
+  "a": "Dóberman, Gran danés, Lebrel irlandés, Terranova, Bóxer, San Bernardo, Labrador y Golden Retriever.",
+  "q": "Cite 1 raza de perro con alta predisposición a la miocardiopatía dilatada.",
+  "reviewed": true,
+  "src": "93deea4d"
+ },
+ "cardio-0100": {
+  "a": "Verdadero.",
+  "q": "¿Verdadero o falso? La muerte súbita es el primer signo clínico en el 25-30 % de los Dóberman con miocardiopatía dilatada.",
+  "reviewed": true,
+  "src": "3d79b5dc"
+ },
+ "cardio-0101": {
+  "a": "El déficit de taurina. También se ha sugerido que la carnitina desempeña un papel en el desarrollo de la miocardiopatía dilatada en algunos perros.",
+  "q": "¿Cuál es la principal carencia nutricional asociada al desarrollo de la miocardiopatía dilatada en el perro?",
+  "reviewed": true,
+  "src": "248ecb02"
+ },
+ "cardio-0102": {
+  "a": "El pimobendán.",
+  "q": "¿Qué fármaco inotrópico ha demostrado aumentar el tiempo de supervivencia de los Dóberman y los Lebreles irlandeses afectados por miocardiopatía dilatada?",
+  "reviewed": true,
+  "src": "07c306ed"
+ },
+ "cardio-0103": {
+  "a": "La miocardiopatía arritmogénica del ventrículo derecho.",
+  "q": "¿Cuál es la enfermedad miocárdica más frecuente en el Bóxer?",
+  "reviewed": true,
+  "src": "541e5744"
+ },
+ "cardio-0104": {
+  "a": "La lidocaína por vía intravenosa.",
+  "q": "¿Qué tratamiento intravenoso inmediato resulta muy eficaz en un perro con taquicardia ventricular que provoca debilidad y colapso?",
+  "reviewed": true,
+  "src": "39d6d514"
+ },
+ "cardio-0105": {
+  "a": "La distrofina. La distrofia muscular de Duchenne está causada por mutaciones en el gen que codifica la distrofina, una proteína estructural esencial para mantener la integridad de la membrana de las células musculares. La ausencia o el mal funcionamiento de la distrofina provoca degeneración muscular progresiva y debilidad.",
+  "q": "Las mutaciones en el gen que codifica qué proteína están implicadas en el desarrollo de la distrofia muscular de Duchenne: ¿la distrofina? ¿la actina? ¿o la miosina?",
+  "reviewed": true,
+  "src": "7a3b368f"
+ },
+ "cardio-0106": {
+  "a": "Los fenotipos de miocardiopatía hipertrófica, miocardiopatía restrictiva, miocardiopatía dilatada y miocardiopatía arritmogénica del ventrículo derecho, junto con el «fenotipo de miocardiopatía inespecífica (NSCM)».",
+  "q": "Enumere 3 de los 5 fenotipos de miocardiopatía felina clasificados por el ACVIM.",
+  "reviewed": true,
+  "src": "e9f00739"
+ },
+ "cardio-0107": {
+  "a": "Un ventrículo izquierdo hipertrofiado y no dilatado, en ausencia de una causa evidente de hipertrofia ventricular izquierda.",
+  "q": "¿Cuál es el signo ecográfico característico de la miocardiopatía hipertrófica en el gato?",
+  "reviewed": true,
+  "src": "775cb602"
+ },
+ "cardio-0108": {
+  "a": "Verdadero.",
+  "q": "¿Verdadero o falso? La fibrosis miocárdica intersticial y la fibrosis de sustitución son ambas características posibles de la MCH en el gato.",
+  "reviewed": true,
+  "src": "b3c56f32"
+ },
+ "cardio-0109": {
+  "a": "El gato doméstico de pelo corto, que representa el 65-70 % de todos los gatos machos con MCH.",
+  "q": "La raza más representada entre los gatos con MCH es: ¿el gato doméstico de pelo corto? ¿el gato doméstico de pelo largo? ¿el Persa?",
+  "reviewed": true,
+  "src": "5e349c52"
+ },
+ "cardio-0110": {
+  "a": "MyBPC3.",
+  "q": "¿Cómo se llama el gen que predispone al Maine Coon a la MCH: MyBPC3? ¿MYH7? ¿TNNT2?",
+  "reviewed": true,
+  "src": "b3339fac"
+ },
+ "cardio-0111": {
+  "a": "Estasis sanguínea y riesgo de tromboembolismo arterial.",
+  "q": "¿Qué indica el aspecto ecocardiográfico de «humo» en una aurícula izquierda dilatada en el gato?",
+  "reviewed": true,
+  "src": "63360542"
+ },
+ "cardio-0112": {
+  "a": "Arritmias ventriculares, disfunción miocárdica, obstrucción dinámica del tracto de salida del ventrículo izquierdo, muerte súbita.",
+  "q": "Cite 2 de las 4 principales consecuencias fisiopatológicas de la miocardiopatía hipertrófica.",
+  "reviewed": true,
+  "src": "4e2fce93"
+ },
+ "cardio-0113": {
+  "a": "ATE corresponde a «arterial thromboembolism», es decir, tromboembolismo arterial. Es una complicación grave y a menudo dolorosa de la miocardiopatía hipertrófica del gato, en la que se forma un coágulo en el corazón —habitualmente en una aurícula izquierda dilatada— que pasa a la circulación sistémica y se aloja con mayor frecuencia en la trifurcación aórtica, provocando parálisis súbita de los miembros pelvianos y dolor intenso.",
+  "q": "¿Qué significa el acrónimo «ATE» en el contexto de la MCH en el gato?",
+  "reviewed": true,
+  "src": "945c2857"
+ },
+ "cardio-0114": {
+  "a": "Una paresia aguda, bilateral y dolorosa de los miembros pelvianos y, con menor frecuencia, paresia de los miembros torácicos.",
+  "q": "¿Cuál es la presentación clínica habitual de un gato con tromboembolismo arterial de origen cardíaco?",
+  "reviewed": true,
+  "src": "c7343151"
+ },
+ "cardio-0115": {
+  "a": "El llenado ventricular se ve alterado por un aumento de la rigidez miocárdica o una reducción de la distensibilidad de uno o de ambos ventrículos (principalmente el ventrículo izquierdo), mientras que la función sistólica y el grosor de las paredes permanecen normales o casi normales.",
+  "q": "¿Qué ocurre en la miocardiopatía restrictiva del gato?",
+  "reviewed": true,
+  "src": "24060e05"
+ },
+ "cardio-0116": {
+  "a": "La fibrosis endomiocárdica.",
+  "q": "¿Qué causa la miocardiopatía restrictiva endomiocárdica?",
+  "reviewed": true,
+  "src": "71e8fa98"
+ },
+ "cardio-0117": {
+  "a": "5-10 %.",
+  "q": "¿Qué proporción de las miocardiopatías representa actualmente la miocardiopatía dilatada en el gato: 1-5 %? ¿5-10 %? ¿10-15 %?",
+  "reviewed": true,
+  "src": "4ac0cd7e"
+ },
+ "cardio-0118": {
+  "a": "Verdadero.",
+  "q": "¿Verdadero o falso? En gatos de edad avanzada, el hipertiroidismo puede provocar hipertrofia ventricular izquierda o agravar una hipertrofia ventricular izquierda existente.",
+  "reviewed": true,
+  "src": "fb98b92e"
+ },
+ "cardio-0119": {
+  "a": "La presión arterial, ya que se observa hipertrofia ventricular izquierda difusa (o, con menor frecuencia, segmentaria) en hasta el 85 % de los gatos hipertensos.",
+  "q": "¿Qué parámetro fisiológico importante debe medirse en un gato con fenotipo de miocardiopatía hipertrófica?",
+  "reviewed": true,
+  "src": "ee07ad3f"
+ },
+ "cardio-0120": {
+  "a": "Crepitantes.",
+  "q": "¿Qué puede auscultarse en los pulmones de un animal con edema pulmonar?",
+  "reviewed": true,
+  "src": "fb952e26"
+ }
+}

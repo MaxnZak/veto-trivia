@@ -1,0 +1,146 @@
+{
+ "cardio-0073": {
+  "a": "Se espera que el conducto arterioso se cierre normalmente en los 7 a 10 días posteriores al nacimiento en el perro. Si no se cierra durante ese periodo, se produce un conducto arterioso persistente (PDA), responsable de un flujo sanguíneo anormal.",
+  "q": "¿En cuántos días debe cerrarse fisiológicamente el conducto arterioso en el perro?",
+  "reviewed": true,
+  "src": "70b26bba"
+ },
+ "cardio-0074": {
+  "a": "Un conducto arterioso persistente produce típicamente un soplo continuo, a menudo descrito como soplo «en maquinaria». Se ausculta durante toda la sístole y toda la diástole y suele ser más intenso en la base cardíaca izquierda. Este soplo se debe al flujo sanguíneo constante desde la aorta, de alta presión, hacia la arteria pulmonar, de presión más baja.",
+  "q": "¿Qué tipo de soplo se ausculta típicamente en un conducto arterioso persistente?",
+  "reviewed": true,
+  "src": "54871a9a"
+ },
+ "cardio-0075": {
+  "a": "El reflujo aórtico, o regurgitación aórtica, provoca una hipertrofia excéntrica del ventrículo izquierdo. Esto ocurre cuando el ventrículo compensa la sobrecarga de volumen causada por la sangre que refluye desde la aorta durante la diástole. La pared ventricular se distiende y la cavidad se agranda para acomodar el volumen aumentado, manteniendo el volumen sistólico pero predisponiendo a una descompensación a largo plazo.",
+  "q": "¿Qué adaptación estructural provoca el reflujo aórtico sobre el ventrículo izquierdo?",
+  "reviewed": true,
+  "src": "2452b688"
+ },
+ "cardio-0076": {
+  "a": "Una consecuencia estructural del reflujo valvular auriculoventricular es la dilatación de la aurícula correspondiente, debida al aumento del volumen que retorna durante la sístole. Otra posible consecuencia es la hipertrofia excéntrica del ventrículo correspondiente, que se adapta al aumento de la precarga derivado del volumen regurgitante.",
+  "q": "Cite 1 de las 2 consecuencias estructurales que se producen cuando existe un reflujo valvular auriculoventricular.",
+  "reviewed": true,
+  "src": "c27a1080"
+ },
+ "cardio-0077": {
+  "a": "El Bull Terrier está predispuesto a la estenosis de la válvula mitral por displasia congénita. Esta anomalía estructural provoca un estrechamiento del orificio mitral, dificultando el paso de sangre de la aurícula izquierda al ventrículo izquierdo y dando lugar a menudo a un aumento de la presión auricular izquierda y a signos de insuficiencia cardíaca congestiva.",
+  "q": "¿Qué tipo de afectación de la válvula mitral es frecuente en el Bull Terrier?",
+  "reviewed": true,
+  "src": "caeba4a9"
+ },
+ "cardio-0078": {
+  "a": "La valvuloplastia con balón es un procedimiento intervencionista eficaz para tratar la estenosis valvular pulmonar. Consiste en introducir e inflar un catéter con balón a través de la válvula pulmonar estenosada para ampliar el orificio y reducir la obstrucción, mejorando así el flujo sanguíneo del ventrículo derecho a la arteria pulmonar.",
+  "q": "¿Qué procedimiento intervencionista ofrece buenos resultados en el tratamiento de la estenosis valvular pulmonar?",
+  "reviewed": true,
+  "src": "a49e7813"
+ },
+ "cardio-0079": {
+  "a": "Los betabloqueantes, como el atenolol, han demostrado reducir eficazmente la obstrucción dinámica del tracto de salida del ventrículo izquierdo (TSVI). Actúan disminuyendo la frecuencia cardíaca y la contractilidad miocárdica, lo que reduce la fuerza que contribuye al movimiento sistólico anterior (SAM) de la válvula mitral y a la obstrucción resultante, especialmente en procesos como la miocardiopatía hipertrófica.",
+  "q": "¿Qué clase de fármacos ha demostrado aliviar con éxito la obstrucción dinámica del tracto de salida del ventrículo izquierdo?",
+  "reviewed": true,
+  "src": "66167a40"
+ },
+ "cardio-0080": {
+  "a": "La estenosis de la válvula pulmonar provoca una hipertrofia concéntrica del ventrículo derecho. El miocardio ventricular derecho se engrosa en respuesta al aumento de presión necesario para superar la válvula pulmonar estenosada durante la sístole. Esta adaptación ayuda a mantener el gasto cardíaco, pero puede acabar alterando el llenado y la función ventriculares si la sobrecarga de presión persiste.",
+  "q": "¿Qué adaptación estructural provoca la estenosis de la válvula pulmonar sobre el ventrículo derecho?",
+  "reviewed": true,
+  "src": "aa9e3b67"
+ },
+ "cardio-0081": {
+  "a": "La estenosis aórtica subvalvular.",
+  "q": "¿Cuál es la malformación cardíaca congénita valvular más frecuente en perros de razas grandes: el PDA? ¿la estenosis aórtica subvalvular? ¿la displasia de la válvula mitral?",
+  "reviewed": true,
+  "src": "03456367"
+ },
+ "cardio-0082": {
+  "a": "Verdadero. En perros con estenosis aórtica subvalvular de moderada a grave, un agrandamiento leve de la aurícula izquierda es un hallazgo frecuente. Se debe al aumento de las presiones ventriculares izquierdas, que con el tiempo eleva las presiones auriculares izquierdas, especialmente en presencia de regurgitación mitral secundaria.",
+  "q": "¿Verdadero o falso? Un agrandamiento leve de la aurícula izquierda es frecuente en perros con estenosis aórtica subvalvular de moderada a grave.",
+  "reviewed": true,
+  "src": "09fc5f9c"
+ },
+ "cardio-0083": {
+  "a": "Verdadero. Aunque se dispone de opciones como la valvuloplastia con balón y el tratamiento médico con betabloqueantes como el atenolol, su eficacia sigue siendo incierta. Los estudios no han demostrado un beneficio claro en la supervivencia con la valvuloplastia con balón frente al manejo médico. De igual modo, no se ha demostrado que el atenolol aporte una ventaja en la supervivencia en perros con estenosis subaórtica.",
+  "q": "¿Verdadero o falso? Existen varias opciones de tratamiento para perros con estenosis aórtica subvalvular de moderada a grave, aunque la eficacia de la mayoría sigue siendo incierta.",
+  "reviewed": true,
+  "src": "ecb476fc"
+ },
+ "cardio-0084": {
+  "a": "Las estimaciones indican que alrededor del 10 % de los perros que acuden a la clínica veterinaria presentan una cardiopatía. La enfermedad mixomatosa de la válvula mitral es con diferencia la más prevalente, y representa hasta el 75 % de las cardiopatías en Norteamérica.",
+  "q": "¿Qué proporción de las cardiopatías representa la enfermedad valvular mitral en el perro?",
+  "reviewed": true,
+  "src": "1eb7f693"
+ },
+ "cardio-0085": {
+  "a": "El Cavalier King Charles Spaniel, el Teckel, el Caniche miniatura y el Yorkshire Terrier.",
+  "q": "Cite 2 razas de perro más predispuestas a la enfermedad valvular mitral.",
+  "reviewed": true,
+  "src": "08e1d0a7"
+ },
+ "cardio-0086": {
+  "a": "Los músculos papilares. Varias cuerdas se insertan en cada músculo papilar.",
+  "q": "¿Cómo se llaman los músculos del ventrículo izquierdo en los que se insertan las cuerdas tendinosas de la válvula mitral?",
+  "reviewed": true,
+  "src": "e55c941f"
+ },
+ "cardio-0087": {
+  "a": "El edema pulmonar es una complicación frecuente en perros con regurgitación mitral causada por degeneración de la válvula mitral. A medida que la válvula mitral se vuelve cada vez más incompetente, la sangre refluye hacia la aurícula izquierda, lo que eleva la presión venosa pulmonar. Este aumento de presión puede hacer que se filtre líquido al tejido pulmonar, provocando edema pulmonar y signos de insuficiencia cardíaca congestiva como tos, disnea y taquipnea.",
+  "q": "¿Qué afección pulmonar habitual puede acabar apareciendo en un perro con regurgitación mitral por degeneración de la válvula mitral?",
+  "reviewed": true,
+  "src": "17fa63ca"
+ },
+ "cardio-0088": {
+  "a": "La regurgitación mitral se demuestra con mayor frecuencia mediante Doppler color y Doppler espectral en la ecocardiografía.",
+  "q": "¿Qué prueba diagnóstica se emplea con mayor frecuencia para demostrar la presencia de regurgitación mitral?",
+  "reviewed": true,
+  "src": "800c349c"
+ },
+ "cardio-0089": {
+  "a": "El agrandamiento de la aurícula izquierda es el factor más relevante para evaluar la gravedad de la enfermedad valvular mitral. Según las guías de consenso del ACVIM, una relación aurícula izquierda/aorta superior a 1,6 en la ecocardiografía indica una progresión significativa de la enfermedad. Además, el diámetro interno del ventrículo izquierdo en diástole normalizado al peso corporal también resulta útil, y valores superiores a 1,7 sugieren sobrecarga de volumen. Estas mediciones son esenciales para estadificar la enfermedad y orientar las decisiones terapéuticas.",
+  "q": "¿Cuál es el factor más relevante para evaluar la gravedad de la enfermedad valvular mitral?",
+  "reviewed": true,
+  "src": "4236e0ed"
+ },
+ "cardio-0090": {
+  "a": "- Una relación AI/Ao superior a 1,6 en telesístole. - Un diámetro interno del ventrículo izquierdo en diástole normalizado superior a 1,7. - Un VHS > 10,5 ajustado por ecocardiografía y raza.",
+  "q": "Cite 1 de las medidas ecocardiográficas que separan a un perro del estadio B1 al B2 de la enfermedad valvular mitral según el consenso del ACVIM.",
+  "reviewed": true,
+  "src": "7651fbb8"
+ },
+ "cardio-0091": {
+  "a": "La presencia de tres o más líneas B en un mismo plano durante una exploración TFAST se considera indicativa de edema pulmonar. Las líneas B son artefactos verticales hiperecogénicos que nacen de la línea pleural y se extienden hasta la parte inferior de la pantalla sin atenuarse, y representan acumulación de líquido en el intersticio pulmonar.",
+  "q": "¿Qué nos indica la presencia de edema pulmonar durante la exploración ecográfica TFAST?",
+  "reviewed": true,
+  "src": "2467e49b"
+ },
+ "cardio-0092": {
+  "a": "Más de 30 respiraciones por minuto.",
+  "q": "En un perro con sospecha de enfermedad valvular mitral, ¿qué umbral de frecuencia respiratoria en reposo puede indicar el inicio de una insuficiencia cardíaca?",
+  "reviewed": true,
+  "src": "614bebd3"
+ },
+ "cardio-0093": {
+  "a": "La espironolactona, un antagonista de los receptores de aldosterona. Ayuda a mantener los niveles de potasio, que pueden reducirse por la diuresis asociada a la furosemida. También contribuye a antagonizar parte de la activación del SRAA presente.",
+  "q": "Junto con la furosemida, cite otro diurético recomendado en perros con enfermedad mixomatosa de la válvula mitral en estadio C para el manejo crónico domiciliario: ¿manitol? ¿acetazolamida? ¿espironolactona?",
+  "reviewed": true,
+  "src": "594e1fc9"
+ },
+ "cardio-0094": {
+  "a": "Consiste en la colonización microbiana de las superficies endoteliales del corazón, que afecta principalmente a las válvulas cardíacas y al endocardio mural, y da lugar a menudo a lesiones proliferativas o erosivas en las estructuras cardíacas afectadas.",
+  "q": "¿Qué es la endocarditis infecciosa?",
+  "reviewed": true,
+  "src": "5a9bd713"
+ },
+ "cardio-0095": {
+  "a": "Es la válvula mitral.",
+  "q": "La válvula más frecuentemente afectada en la endocarditis infecciosa es: ¿la válvula pulmonar? ¿la válvula mitral? ¿la válvula tricúspide?",
+  "reviewed": true,
+  "src": "cac8c937"
+ },
+ "cardio-0096": {
+  "a": "30 a 50 %.",
+  "q": "¿Qué proporción de perros con endocarditis infecciosa presenta cojera: 5 a 10 %? ¿15 a 30 %? ¿30 a 50 %?",
+  "reviewed": true,
+  "src": "bc57cc5d"
+ }
+}

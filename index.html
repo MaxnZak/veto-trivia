@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veto Trivia — Veterinary Trivia Game</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- ============================== SETUP ============================== -->
+<section id="screen-setup" class="screen active">
+  <div class="setup-wrap">
+
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true"><span>🐾</span></div>
+      <div class="brand-text">
+        <h1>Veto<span>Trivia</span></h1>
+        <p class="tagline" data-i18n>Two dice. Seven disciplines. One challenge to finish.</p>
+      </div>
+      <div class="brand-actions">
+        <button type="button" class="btn btn-ghost subtle" id="open-dashboard" data-i18n>📋 CPD records</button>
+        <div class="lang-switch" id="lang-switch-setup" role="group" data-i18n-aria aria-label="Language"></div>
+      </div>
+    </header>
+
+    <div class="setup-grid">
+     <div class="setup-col">
+
+      <!-- ---------- Players ---------- -->
+      <div class="panel" id="panel-players">
+        <div class="panel-head">
+          <h2 data-i18n>Players</h2>
+          <span class="counter"><b id="player-count">0</b> / 15</span>
+        </div>
+        <form id="add-player-form" class="add-row" autocomplete="off">
+          <input id="player-input" type="text" data-i18n-placeholder placeholder="Add a player…" maxlength="18" data-i18n-aria aria-label="Player name">
+          <button type="submit" class="btn btn-add" data-i18n-aria aria-label="Add player">+</button>
+        </form>
+        <ul id="player-list" class="player-list"></ul>
+        <p class="hint" id="player-hint" data-i18n>Add at least 2 players. Everyone plays around this one screen, taking turns.</p>
+      </div>
+
+      <!-- ---------- House rules ---------- -->
+      <div class="panel" id="panel-rules">
+        <div class="panel-head"><h2 data-i18n>House Rules</h2></div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon monkey">🐒</span><div><b data-i18n>Monkeys</b><em data-i18n>Ask a friend for a hint</em></div></div>
+          <div class="stepper"><button type="button" data-rule="monkeys" data-delta="-1">−</button><span id="rule-monkeys">2</span><button type="button" data-rule="monkeys" data-delta="1">+</button></div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon escape">🪂</span><div><b data-i18n>Escapes</b><em data-i18n>Throw the dice again</em></div></div>
+          <div class="stepper"><button type="button" data-rule="escapes" data-delta="-1">−</button><span id="rule-escapes">3</span><button type="button" data-rule="escapes" data-delta="1">+</button></div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon streak">🔥</span><div><b data-i18n>Streak</b><em data-i18n>Answer right, go again — max in a row</em></div></div>
+          <div class="stepper"><button type="button" data-rule="streakLimit" data-delta="-1">−</button><span id="rule-streakLimit">3</span><button type="button" data-rule="streakLimit" data-delta="1">+</button></div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon steal">⚡</span><div><b data-i18n>Steal on a miss</b><em data-i18n>A missed card goes up for grabs</em></div></div>
+          <div class="seg small" id="steal-picker">
+            <button type="button" class="seg-btn active" data-steal="1" data-i18n>On</button>
+            <button type="button" class="seg-btn" data-steal="0" data-i18n>Off</button>
+          </div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon timer">⏱️</span><div><b data-i18n>Timer</b><em data-i18n>Per question</em></div></div>
+          <div class="seg small" id="timer-picker">
+            <button type="button" class="seg-btn active" data-timer="0" data-i18n>Off</button>
+            <button type="button" class="seg-btn" data-timer="30">30s</button>
+            <button type="button" class="seg-btn" data-timer="60">60s</button>
+            <button type="button" class="seg-btn" data-timer="90">90s</button>
+          </div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-label"><span class="help-icon voice">🎤</span><div><b data-i18n>Say it out loud</b><em data-i18n>The game scores your answer</em></div></div>
+          <div class="seg small" id="voice-picker">
+            <button type="button" class="seg-btn active" data-voice="0" data-i18n>Off</button>
+            <button type="button" class="seg-btn" data-voice="1" data-i18n>On</button>
+          </div>
+        </div>
+        <div class="rule-sub" id="voice-detail" hidden>
+          <div class="voice-langs" id="voice-lang-picker" role="group" data-i18n-aria aria-label="Answer language"></div>
+          <p class="hint" id="voice-hint"></p>
+        </div>
+      </div>
+
+     </div><!-- /setup-col -->
+
+     <div class="setup-col">
+      <!-- ---------- Challenge ---------- -->
+      <div class="panel" id="panel-challenge">
+        <div class="panel-head">
+          <h2 data-i18n>The Challenge</h2>
+          <div class="seg" id="challenge-mode" role="group" aria-label="Challenge mode">
+            <button type="button" class="seg-btn active" data-mode="same" data-i18n>Same for all</button>
+            <button type="button" class="seg-btn" data-mode="one-each" data-i18n>One each</button>
+            <button type="button" class="seg-btn" data-mode="one-cat" data-i18n>One discipline</button>
+          </div>
+        </div>
+        <!-- Only shown in one-discipline mode: which discipline the whole
+             table plays all game. -->
+        <div class="solo-cat" id="solo-cat" hidden>
+          <p class="solo-cat-lead" data-i18n>Tonight's discipline — the category die stays in the box.</p>
+          <div class="cat-chips" id="solo-cat-picker" role="group" data-i18n-aria aria-label="Discipline"></div>
+        </div>
+        <div class="seg wide" id="tier-picker" role="group" aria-label="Game length">
+          <button type="button" class="seg-btn active" data-tier="short"><span data-i18n>Short</span> <em data-i18n>~30-45 min</em></button>
+          <button type="button" class="seg-btn" data-tier="standard"><span data-i18n>Standard</span> <em data-i18n>~45 min-1.5 h</em></button>
+          <button type="button" class="seg-btn" data-tier="marathon"><span data-i18n>Marathon</span> <em data-i18n>2 h+</em></button>
+        </div>
+        <div id="challenge-cards" class="challenge-cards"></div>
+      </div>
+
+      <!-- ---------- Question bank ----------
+           Folded away by default: the headline count is the only part
+           anyone reads before a game, and the breakdown was costing the
+           setup screen half a column of height it had nothing to do with.
+           ------------------------------------------------------------ -->
+      <details class="panel panel-fold" id="panel-bank">
+        <summary class="panel-head fold-head">
+          <h2 data-i18n>Question Bank</h2>
+          <span class="counter" id="bank-count">—</span>
+          <span class="fold-chev" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div id="bank-status" class="bank-status"></div>
+          <div id="bank-grid" class="bank-grid"></div>
+          <div id="bank-fixes" class="bank-fixes"></div>
+          <div class="bank-actions">
+            <label class="btn btn-ghost" for="bank-file" data-i18n>Load a different file…</label>
+            <input type="file" id="bank-file" accept=".json,.csv,.tsv,.txt" hidden>
+            <button type="button" class="btn btn-ghost subtle" id="bank-reset" data-i18n>Reset to Notion bank</button>
+          </div>
+          <p class="hint" data-i18n-html>Accepts <b>.csv</b> or <b>.json</b> with columns <code>category, difficulty, question, answer</code>. Optional: <code>explanation</code>, <code>choice_a…choice_d</code> + <code>correct</code>. See <code>data/template.csv</code>.</p>
+        </div>
+      </details>
+     </div><!-- /setup-col -->
+
+    </div>
+
+    <!-- Pinned to the foot of the setup screen: the button stays in reach
+         whatever the window height, and reads back what it is about to
+         start rather than sitting on its own below the fold. -->
+    <div class="start-bar">
+      <p class="start-recap" id="start-recap"></p>
+      <button id="start-btn" class="btn btn-primary btn-start" disabled data-i18n>Start the game</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================== GAME ============================== -->
+<section id="screen-game" class="screen">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="mini-brand">🐾 Veto<b>Trivia</b></span>
+      <span class="round-pill">Round <b id="round-no">1</b></span>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-switch small" id="lang-switch-game" role="group" data-i18n-aria aria-label="Language"></div>
+      <button class="icon-btn" id="sound-btn" data-i18n-title title="Sound on/off" data-i18n-aria aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="quit-btn" data-i18n-title title="End game" data-i18n-aria aria-label="End game">✕</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <div class="stage-col">
+      <div id="stage" class="stage"></div>
+    </div>
+
+    <aside class="side-col">
+      <div id="side-player" class="side-player"></div>
+      <div id="side-challenge" class="side-challenge"></div>
+      <div class="side-log-wrap">
+        <h3 data-i18n>Table talk</h3>
+        <ul id="side-log" class="side-log"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="player-rail" id="player-rail"></footer>
+</section>
+
+
+<!-- ============================== VICTORY ============================== -->
+<section id="screen-victory" class="screen">
+  <div class="victory-wrap">
+    <div class="trophy">🏆</div>
+    <p class="victory-kicker" data-i18n>Challenge complete</p>
+    <h1 id="victory-name">—</h1>
+    <p id="victory-challenge" class="victory-challenge">—</p>
+    <div id="victory-cards" class="victory-cards"></div>
+    <table id="victory-scores" class="victory-scores"></table>
+    <div class="victory-actions">
+      <button class="btn btn-primary" id="make-records" data-i18n>📋 Create CPD records</button>
+      <button class="btn btn-ghost" id="play-again" data-i18n>Play again</button>
+      <button class="btn btn-ghost" id="back-setup" data-i18n>Change setup</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== ATTENDANCE CONFIRMATION ======================
+     One tap each, before any record exists. It is what makes the record
+     self-attested by the participant rather than asserted by whoever
+     was holding the laptop — a meaningfully stronger evidential
+     position for one screen.
+     ================================================================== -->
+<section id="screen-attend" class="screen">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <div>
+        <p class="doc-kicker" data-i18n>Before the records are made</p>
+        <h1 data-i18n>Who took part?</h1>
+        <p class="doc-sub" id="attend-sub">—</p>
+      </div>
+    </header>
+    <ul id="attend-list" class="attend-list"></ul>
+    <p class="hint" data-i18n>Each person taps their own name. A record is still produced for anyone who does not, marked as unconfirmed — nobody is quietly dropped from a session they sat through.</p>
+    <div class="doc-actions">
+      <button class="btn btn-primary" id="attend-done" data-i18n>Create the records</button>
+      <button class="btn btn-ghost subtle" id="attend-skip" data-i18n>Skip — no records this time</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================ THE RECORDS ============================ -->
+<section id="screen-records" class="screen">
+  <div class="doc-wrap" id="records-wrap"></div>
+</section>
+
+
+<!-- ========================= MANAGER DASHBOARD ========================= -->
+<section id="screen-dashboard" class="screen">
+  <div class="doc-wrap" id="dashboard-wrap"></div>
+</section>
+
+<script src="js/i18n.js"></script>
+<script src="js/config.js"></script>
+<script src="js/questions.sample.js"></script>
+<!-- The real bank, generated from Notion by tools/notion-to-questions.py -->
+<script src="js/questions.js"></script>
+<script src="js/corrections.js"></script>
+<script src="js/bank.js"></script>
+<!-- The cards in the interface language. The FR/ES packs themselves are
+     fetched on demand by this file, not listed here. -->
+<script src="js/qlang.js"></script>
+<script src="js/judge.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/outcomes.js"></script>
+<script src="js/game.js"></script>
+<script src="js/cpd.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cpd-ui.js"></script>
+</body>
+</html>

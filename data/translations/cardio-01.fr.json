@@ -1,0 +1,147 @@
+{
+ "cardio-0001": {
+  "a": "Le risque de formation de thrombus augmente chez le chat lorsque le diamètre de l'atrium gauche dépasse environ 15–16 mm.",
+  "q": "À partir de quel diamètre approximatif de dilatation de l'atrium gauche un chat est-il considéré à risque de formation de thrombus : ~5 mm ? ~10 mm ? ~15 mm ?",
+  "reviewed": true,
+  "src": "f6c56fc1"
+ },
+ "cardio-0002": {
+  "a": "Un rapport AG/Ao supérieur à 1,6 en télésystole est considéré comme anormal et peut indiquer une dilatation de l'atrium gauche.",
+  "q": "Quelle est la limite supérieure de référence du rapport atrium gauche sur aorte (AG/Ao) chez le chien en télésystole ?",
+  "reviewed": true,
+  "src": "07ab60ae"
+ },
+ "cardio-0003": {
+  "a": "Persan - Maine Coon - Ragdoll - Sphynx - British Shorthair - Norvégien",
+  "q": "Citez une race de chat prédisposée à la cardiomyopathie hypertrophique (CMH).",
+  "reviewed": true,
+  "src": "a8b21cdc"
+ },
+ "cardio-0004": {
+  "a": "Cette irrégularité est appelée arythmie sinusale respiratoire ; il s'agit d'une irrégularité régulière physiologique. On observe une tachycardie à l'inspiration et une bradycardie à l'expiration. Elle est due à la compression du nerf vague pendant l'inspiration.",
+  "q": "Quel est le nom de l'arythmie visible sur l'ECG de ce chien ?",
+  "reviewed": true,
+  "src": "2f56100b"
+ },
+ "cardio-0005": {
+  "a": "De multiples ondes P sont présentes sans complexe QRS correspondant. Les complexes QRS sont larges et surviennent à une fréquence intrinsèque de 100 battements par minute. Cela correspond à un bloc atrio-ventriculaire du troisième degré avec rythme d'échappement ventriculaire.",
+  "q": "Quel est le nom de l'arythmie présente sur l'ECG de ce chat (la vitesse de défilement est de 25 mm/s) ?",
+  "reviewed": true,
+  "src": "302ddfc5"
+ },
+ "cardio-0006": {
+  "a": "Le rouge à droite. Puis le soleil au-dessus de l'herbe. Le noir sur l'emplacement restant. Ainsi, l'électrode rouge correspond à l'antérieur droit, la jaune à l'antérieur gauche, la verte au postérieur gauche et la noire au postérieur droit.",
+  "q": "Où placer les électrodes habituellement rouge, jaune, verte et noire pour enregistrer un ECG ?",
+  "reviewed": true,
+  "src": "145e9924"
+ },
+ "cardio-0007": {
+  "a": "L'insuffisance cardiaque restrictive et la cardiomyopathie hypertrophique.",
+  "q": "Quelles sont les 2 causes d'insuffisance cardiaque diastolique chez le chat ?",
+  "reviewed": true,
+  "src": "494b8b12"
+ },
+ "cardio-0008": {
+  "a": "Si l'animal présente une fibrillation ventriculaire ou atriale. Les défibrillateurs servent à traiter les arythmies mettant en jeu le pronostic vital, comme la fibrillation ventriculaire ou atriale, en délivrant un choc électrique contrôlé destiné à rétablir un rythme normal.",
+  "q": "Dans quel cas un défibrillateur est-il utile ?",
+  "reviewed": true,
+  "src": "47f6a06c"
+ },
+ "cardio-0009": {
+  "a": "90 - 100 mmHg.",
+  "q": "Quelle est la pression artérielle moyenne dans l'arbre vasculaire systémique du chien et du chat ?",
+  "reviewed": true,
+  "src": "1240c6eb"
+ },
+ "cardio-0010": {
+  "a": "L'insuffisance cardiaque restrictive du chat survient lorsque le myocarde devient fibrotique et perd son élasticité, ce qui altère la capacité du cœur à se distendre pendant la diastole. Les ventricules ne peuvent alors se remplir correctement qu'au prix de pressions de remplissage élevées, ce qui entraîne des signes congestifs malgré une fonction systolique préservée.",
+  "q": "Qu'advient-il du myocarde gauche et de ses capacités diastoliques dans l'insuffisance cardiaque restrictive du chat ?",
+  "reviewed": true,
+  "src": "0b683232"
+ },
+ "cardio-0011": {
+  "a": "Une cause primaire est la cardiomyopathie dilatée (CMD), caractérisée par une dilatation ventriculaire et une contractilité réduite. Une cause secondaire peut être une atteinte myocardique due à des toxiques (p. ex. doxorubicine), à des carences nutritionnelles (p. ex. carence en taurine), à des infections (p. ex. parvovirus) ou à une lésion ischémique.",
+  "q": "Citez une cause primaire et une cause secondaire de maladie myocardique avec altération de la fonction systolique.",
+  "reviewed": true,
+  "src": "6b10c54e"
+ },
+ "cardio-0012": {
+  "a": "Le système adrénergique, en augmentant la fréquence cardiaque.",
+  "q": "Quel système répond le plus rapidement à une chute de la pression artérielle systémique : le SRAA ? le système adrénergique ? l'arginine vasopressine ?",
+  "reviewed": true,
+  "src": "c134767d"
+ },
+ "cardio-0013": {
+  "a": "La bradykinine. Ce peptide est un puissant vasodilatateur qui favorise la relaxation des vaisseaux sanguins et abaisse la pression artérielle. Le SRAA, en particulier par l'action de l'enzyme de conversion de l'angiotensine (ECA), inactive la bradykinine, ce qui contribue à la vasoconstriction et à l'augmentation des résistances vasculaires.",
+  "q": "Quel puissant vasodilatateur est inactivé par le système rénine-angiotensine-aldostérone (SRAA) ?",
+  "reviewed": true,
+  "src": "6a357ef0"
+ },
+ "cardio-0014": {
+  "a": "L'augmentation de la contrainte pariétale, en particulier au niveau des atriums (pour le peptide natriurétique atrial, ANP) et des ventricules (pour le peptide natriurétique de type B, BNP).",
+  "q": "Quelles modifications induisent la libération des peptides natriurétiques atrial (ANP) et de type B (BNP) ?",
+  "reviewed": true,
+  "src": "8272ea8e"
+ },
+ "cardio-0015": {
+  "a": "Les peptides natriurétiques atrial et de type B favorisent la natriurèse et la diurèse. Cet effet est obtenu par inhibition du transport du sodium dans le canal collecteur de la médullaire interne du rein. Ce même type de récepteur médie la vasorelaxation des artérioles systémiques et pulmonaires, diminuant ainsi les résistances vasculaires systémiques et pulmonaires.",
+  "q": "Quel est l'effet physiologique des peptides natriurétiques atrial (ANP) et de type B (BNP) ?",
+  "reviewed": true,
+  "src": "e60cc35e"
+ },
+ "cardio-0016": {
+  "a": "Les récepteurs V1A sont situés dans le muscle lisse vasculaire et le cœur, où leur activation par la vasopressine provoque une vasoconstriction et augmente la contractilité myocardique. Les récepteurs V2, en revanche, se trouvent dans les canaux collecteurs rénaux et favorisent la réabsorption d'eau en augmentant l'insertion d'aquaporine-2 dans la membrane apicale, ce qui contribue à un effet antidiurétique.",
+  "q": "Donnez l'action du récepteur V1A ou du récepteur V2 de la vasopressine.",
+  "reviewed": true,
+  "src": "37f04e0f"
+ },
+ "cardio-0017": {
+  "a": "SAM signifie « systolic anterior motion », soit mouvement systolique antérieur. Il désigne le déplacement anormal du feuillet mitral antérieur dans la chambre de chasse du ventricule gauche pendant la systole. Cela provoque une obstruction dynamique du flux sanguin et empêche la valve mitrale de se fermer correctement, ce qui peut entraîner à la fois une obstruction de la chambre de chasse et une régurgitation mitrale.",
+  "q": "Qu'est-ce qu'un SAM dans le cadre d'une atteinte de la valve mitrale ?",
+  "reviewed": true,
+  "src": "7cd0a587"
+ },
+ "cardio-0018": {
+  "a": "Le pimobendane est un inotrope positif qui augmente la contractilité myocardique. En présence d'un mouvement systolique antérieur (SAM) de la valve mitrale, il peut aggraver l'obstruction de la chambre de chasse du ventricule gauche et la régurgitation mitrale en renforçant la force de contraction, accentuant ainsi le mouvement anormal du feuillet.",
+  "q": "Pourquoi le pimobendane est-il contre-indiqué dans le traitement de la cardiomyopathie hypertrophique lorsqu'un SAM est présent ?",
+  "reviewed": true,
+  "src": "9d929490"
+ },
+ "cardio-0019": {
+  "a": "Cette loi énonce que la contrainte pariétale est proportionnelle à la pression et au rayon, et inversement proportionnelle à l'épaisseur de la paroi.",
+  "q": "Qu'est-ce que la loi de Laplace ?",
+  "reviewed": true,
+  "src": "f65dbdbf"
+ },
+ "cardio-0020": {
+  "a": "L'hypertrophie concentrique. Il s'agit d'une augmentation de l'épaisseur de la paroi ventriculaire, mécanisme compensatoire destiné à normaliser la contrainte pariétale.",
+  "q": "Quel est le nom de l'adaptation physique du ventricule permettant au cœur de compenser une surcharge de pression ?",
+  "reviewed": true,
+  "src": "1f1236cc"
+ },
+ "cardio-0021": {
+  "a": "L'hypertrophie excentrique. Elle se caractérise par un agrandissement de la cavité ventriculaire accompagné d'une augmentation seulement légère de l'épaisseur de la paroi.",
+  "q": "Quel est le nom de l'adaptation physique du ventricule permettant au cœur de compenser une surcharge de volume ?",
+  "reviewed": true,
+  "src": "1d19572d"
+ },
+ "cardio-0022": {
+  "a": "Une ascite est susceptible d'apparaître lorsque la pression atriale droite (ou pression veineuse centrale) dépasse 15 mmHg. Normalement, la pression atriale droite est inférieure à 5 mmHg. Lorsqu'elle dépasse nettement ce niveau — en particulier au-delà de 15 mmHg — elle entraîne une augmentation de la pression hydrostatique dans le système veineux, favorisant la fuite de liquide dans la cavité abdominale et aboutissant à une ascite.",
+  "k": "Au-dessus de 15 mmHg.",
+  "q": "Au-dessus de quel seuil de pression atriale droite une ascite est-elle susceptible d'apparaître dans l'insuffisance cardiaque congestive : au-dessus de 5 mmHg ? 10 mmHg ? 15 mmHg ?",
+  "reviewed": true,
+  "src": "6d27bb4f"
+ },
+ "cardio-0023": {
+  "a": "Deux des signes les plus fréquents sont la tachypnée (augmentation de la fréquence respiratoire) et la dyspnée (respiration difficile ou laborieuse). Ces signes traduisent un œdème pulmonaire lié à l'élévation des pressions de remplissage dans l'insuffisance cardiaque gauche. Ils sont souvent les premiers indicateurs observables, tant chez le chien que chez le chat.",
+  "q": "Citez deux des signes cliniques les plus fréquents évoquant une insuffisance cardiaque chez le chien et le chat.",
+  "reviewed": true,
+  "src": "ddf351c3"
+ },
+ "cardio-0024": {
+  "a": "La maladie valvulaire mitrale de stade ACVIM B se caractérise par l'absence de signes cliniques d'insuffisance cardiaque. Les chiens à ce stade peuvent présenter des modifications structurelles détectables à l'imagerie ou à l'auscultation, mais ne montrent pas encore de symptômes tels que toux, intolérance à l'effort ou détresse respiratoire. À l'inverse, le stade C regroupe les animaux ayant développé des signes cliniques d'insuffisance cardiaque congestive.",
+  "q": "Qu'est-ce qui caractérise la maladie valvulaire mitrale de stade ACVIM B par rapport au stade ACVIM C ?",
+  "reviewed": true,
+  "src": "801e5642"
+ }
+}
