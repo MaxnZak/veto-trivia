@@ -209,6 +209,40 @@ const I18N = (() => {
     '{p} could not steal it either.': '{p} n’a pas réussi à la voler non plus.',
     '{p} helped, and earns a free question.': '{p} a aidé, et gagne une question gratuite.',
     '{p}\'s hint did not land.': 'L’indice de {p} n’a pas fait mouche.',
+
+    /* --- js/auth.js: practice accounts --- */
+    'Sign in': 'Se connecter',
+    'Create a practice': 'Créer une clinique',
+    'Create practice': 'Créer la clinique',
+    'Create a practice instead': 'Créer plutôt une clinique',
+    'I already have an account': 'J\'ai déjà un compte',
+    'Practice name': 'Nom de la clinique',
+    'Riverside Veterinary Centre': 'Clinique vétérinaire des Tilleuls',
+    'Your name': 'Votre nom',
+    'this is the name on your CPD records': 'c’est le nom qui figurera sur vos relevés de FCO',
+    'Email': 'E-mail',
+    'Password': 'Mot de passe',
+    'at least 12 characters': 'au moins 12 caractères',
+    'Signing in is optional. It keeps this practice’s CPD records together across the devices you play on — the game itself works exactly the same either way.':
+      'La connexion est facultative. Elle regroupe les relevés de FCO de la clinique sur tous les appareils où vous jouez — le jeu fonctionne exactement pareil dans les deux cas.',
+    'There is no password reset yet, so keep this somewhere safe.':
+      'La réinitialisation du mot de passe n’existe pas encore : conservez-le en lieu sûr.',
+    'That email or password is not right.': 'Cet e-mail ou ce mot de passe est incorrect.',
+    'That email address already has an account. Sign in instead.':
+      'Cette adresse e-mail a déjà un compte. Connectez-vous plutôt.',
+    'Choose a password of at least 12 characters.':
+      'Choisissez un mot de passe d’au moins 12 caractères.',
+    'Could not reach the server. Your records are still saved on this device.':
+      'Serveur injoignable. Vos relevés restent enregistrés sur cet appareil.',
+    'Practice created. Records from this device have been saved to it.':
+      'Clinique créée. Les relevés de cet appareil y ont été enregistrés.',
+    'Signed in. Your records are syncing.': 'Connecté. Vos relevés se synchronisent.',
+    'Signed out. Records stay on this device.': 'Déconnecté. Les relevés restent sur cet appareil.',
+    'Signed in to {practice} — click to sign out':
+      'Connecté en tant que {practice} — cliquez pour vous déconnecter',
+    'Sign in to keep this practice’s records together':
+      'Connectez-vous pour regrouper les relevés de la clinique',
+
   });
 
   Object.assign(DICT.es, {
@@ -354,6 +388,42 @@ const I18N = (() => {
     '{p} could not steal it either.': 'Tampoco pudo robarla.',
     '{p} helped, and earns a free question.': '{p} ayudó, y gana una pregunta gratis.',
     '{p}\'s hint did not land.': 'La pista de {p} no acertó.',
+
+    /* --- js/auth.js: practice accounts --- */
+    'Sign in': 'Iniciar sesión',
+    'Create a practice': 'Crear una clínica',
+    'Create practice': 'Crear la clínica',
+    'Create a practice instead': 'Mejor crear una clínica',
+    'I already have an account': 'Ya tengo una cuenta',
+    'Practice name': 'Nombre de la clínica',
+    'Riverside Veterinary Centre': 'Centro Veterinario Ribera',
+    'Your name': 'Su nombre',
+    'this is the name on your CPD records': 'es el nombre que aparecerá en sus registros de FCP',
+    'Email': 'Correo electrónico',
+    'Password': 'Contraseña',
+    'at least 12 characters': 'al menos 12 caracteres',
+    'Signing in is optional. It keeps this practice’s CPD records together across the devices you play on — the game itself works exactly the same either way.':
+      'Iniciar sesión es opcional. Mantiene juntos los registros de FCP de la clínica en todos los dispositivos donde juegue: el juego funciona exactamente igual en ambos casos.',
+    'There is no password reset yet, so keep this somewhere safe.':
+      'Todavía no existe el restablecimiento de contraseña, así que guárdela en un lugar seguro.',
+    'That email or password is not right.': 'Ese correo o esa contraseña no son correctos.',
+    'That email address already has an account. Sign in instead.':
+      'Esa dirección de correo ya tiene una cuenta. Inicie sesión.',
+    'Choose a password of at least 12 characters.':
+      'Elija una contraseña de al menos 12 caracteres.',
+    'Could not reach the server. Your records are still saved on this device.':
+      'No se pudo contactar con el servidor. Sus registros siguen guardados en este dispositivo.',
+    'Practice created. Records from this device have been saved to it.':
+      'Clínica creada. Los registros de este dispositivo se han guardado en ella.',
+    'Signed in. Your records are syncing.':
+      'Sesión iniciada. Sus registros se están sincronizando.',
+    'Signed out. Records stay on this device.':
+      'Sesión cerrada. Los registros permanecen en este dispositivo.',
+    'Signed in to {practice} — click to sign out':
+      'Conectado como {practice}: haga clic para cerrar sesión',
+    'Sign in to keep this practice’s records together':
+      'Inicie sesión para mantener juntos los registros de la clínica',
+
   });
 
   /* --- js/ui.js: setup panels, game screen, voice/type panel, editor --- */

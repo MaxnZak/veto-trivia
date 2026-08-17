@@ -27,6 +27,7 @@ const CPD = (() => {
   const STORAGE_KEY = 'vetotrivia.cpd.v1';
   const FILE = 'data/cpd-sessions.json';
   const ENDPOINT = 'api/cpd';
+  const SYNC = 'api/sync';
 
   /** The honest footer. It goes on every record and every export, and
       it is the reason a professional audience can trust the rest of
@@ -505,6 +506,18 @@ const CPD = (() => {
   function boot() { store = readLocal(); return store; }
 
   function loadFile() {
+    // Same reasoning as persist(): a hosted deployment keeps records in
+    // the database, per practice, and deliberately refuses to serve this
+    // file. api/sync is where they come from there.
+    const wait = (typeof Auth !== 'undefined' && Auth.whenReady)
+      ? Auth.whenReady() : Promise.resolve();
+    return wait.then(() => {
+      if (typeof Auth !== 'undefined' && Auth.hosted) return syncNow();
+      return fetchLocalFile();
+    });
+  }
+
+  function fetchLocalFile() {
     return fetch(`${FILE}?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((disk) => {
@@ -520,6 +533,14 @@ const CPD = (() => {
 
   function persist() {
     writeLocal();
+    // Signed in, the practice's server is where these belong. Signed out
+    // — or playing from the file system — this is the local helper
+    // writing data/cpd-sessions.json, exactly as before. Either way the
+    // browser already has the record; both of these are copies.
+    syncNow();
+    // The local helper in tools/serve.py, not the practice server. It does
+    // not exist on a hosted deployment, so asking would 404 on every save.
+    if (typeof Auth !== 'undefined' && Auth.hosted) return Promise.resolve(false);
     return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -527,6 +548,35 @@ const CPD = (() => {
     })
       .then((res) => { onDisk = res.ok; return res.ok; })
       .catch(() => { onDisk = false; return false; });
+  }
+
+  /* ---- the practice's server ---------------------------------------
+     One endpoint both ways: the push replies with the practice's whole
+     store, merged, which is then merged again into this browser's. The
+     rule on both sides is the one merge() already used for two laptops
+     around one table — newest updatedAt per session wins.
+
+     Never throws and never blocks play. A game in a practice room with
+     no signal has to record its session regardless; syncing is what
+     happens afterwards, when there is a network again. */
+  function syncNow() {
+    if (typeof Auth === 'undefined' || !Auth.user) return Promise.resolve(false);
+    return fetch(SYNC, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(store),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((theirs) => {
+        if (!theirs || !theirs.sessions) return false;
+        const before = JSON.stringify(store);
+        store = merge(store, theirs);
+        if (JSON.stringify(store) === before) return false;
+        writeLocal();
+        return true;
+      })
+      .catch(() => false);
   }
 
   /** Keep a built session. Resolves to whether it reached the disk. */
@@ -675,7 +725,7 @@ const CPD = (() => {
 
   return {
     build, save, setReflection, sessions, session, forget, clearAll,
-    boot, loadFile, savedToDisk,
+    boot, loadFile, savedToDisk, syncNow,
     people, years, forPerson, personKey,
     csv, toJSON, footer, topicOf, hoursOf, reflectionSeed, locale, FOOTER,
   };

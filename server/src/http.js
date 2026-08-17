@@ -139,12 +139,32 @@ export async function serveStatic(req, res, root) {
   if (!info.isFile()) return false;
 
   const type = TYPES[path.extname(full).toLowerCase()] || 'application/octet-stream';
+  const modified = new Date(Math.floor(info.mtimeMs / 1000) * 1000);
+
+  /* `no-cache` does not mean "do not cache" — it means "cache it, but ask
+     me before using it". With Last-Modified that costs one 304 and no
+     body, and it is the only way a deploy reaches somebody who already
+     has the page open.
+
+     The alternative, and what this did first, was max-age on everything
+     but index.html. That serves the new index.html beside an hour-old
+     js/auth.js, which is a combination nobody tested and the kind of
+     mismatch that breaks a page only for people who visited yesterday. */
+  const since = req.headers['if-modified-since'];
+  if (since && !Number.isNaN(Date.parse(since)) && Date.parse(since) >= modified.getTime()) {
+    res.writeHead(304, { 'Cache-Control': 'no-cache', 'Last-Modified': modified.toUTCString() });
+    res.end();
+    return true;
+  }
+
   res.writeHead(200, {
     'Content-Type': type,
     'Content-Length': info.size,
     'X-Content-Type-Options': 'nosniff',
-    'Cache-Control': posix === 'index.html' ? 'no-cache' : 'public, max-age=3600',
+    'Cache-Control': 'no-cache',
+    'Last-Modified': modified.toUTCString(),
   });
+  if (req.method === 'HEAD') { res.end(); return true; }
   createReadStream(full).pipe(res);
   return true;
 }
