@@ -14,3 +14,6 @@ __pycache__/
 # Real CPD records: named players and their performance. Kept local — the
 # app recreates this file as sessions are played.
 data/cpd-sessions.json
+
+# Node dependencies for server/ — restored by `npm install`.
+node_modules/
