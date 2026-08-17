@@ -76,11 +76,23 @@ worth setting explicitly so the cookie is `Secure`.
 ## What holds this together
 
 **Tenant isolation is row level security, not route code.** `asProfile()`
-opens a transaction and sets `app.profile_id`; the policies in
-`migrations/001_init.sql` read it back. A query that forgets it sees
-nothing at all, which is the right way for that mistake to fail. Note the
-`force row level security` lines — Railway's database user owns these
-tables, and an owner bypasses its own policies without them.
+opens a transaction, sets `app.profile_id`, and drops to the `veto_app`
+role; the policies in `migrations/001_init.sql` read the setting back. A
+query that forgets it sees nothing at all, which is the right way for that
+mistake to fail.
+
+The `set local role veto_app` in `asProfile()` is not optional and not
+tidiness. Railway connects you as `postgres`, which is a superuser with
+`rolbypassrls`, and **a superuser bypasses row level security no matter
+how forcefully it is enabled** — `force row level security` raises the bar
+for a table's owner, not for a superuser. Without that line every policy
+in the migrations is decorative and each practice can read all the others'
+CPD records. This was true of the first deploy of this server, and it
+looked completely fine from the outside: the tables reported
+`rowsecurity=true`, all nine policies were present, and
+`current_practice_id()` resolved correctly. `server/scripts/rls-check.js`
+exists because reading the schema cannot tell you this and only a live
+two-tenant probe can.
 
 **A scored record is immutable.** `records_guard()` rejects any update
 touching a score, leaving only `reflection` editable. If the vet a record
@@ -103,3 +115,23 @@ against a decoy hash so it takes the same time as a real one.
   timestamps, so an older laptop syncing late can overwrite a newer
   reflection. Sessions and scores do compare `updated_at`; reflections
   should too.
+
+## Verifying a deployment
+
+Isolation cannot be confirmed by reading the schema. To check a live
+environment, temporarily set the start command to
+
+```
+npm run migrate && node server/scripts/rls-check.js && npm start
+```
+
+and read the deploy log. It prints the connected role, whether RLS is
+enabled and forced per table, and — the part that matters — what each
+profile can actually see through `asProfile()`. Two profiles in different
+practices must each see only their own sessions. Put the start command
+back afterwards; the script writes a reflection as part of testing that
+reflections are editable.
+
+`server/scripts/purge-test-data.js` removes accounts in the reserved
+`.test` TLD and any practice left empty behind them. Run it the same way
+after testing against a real environment.

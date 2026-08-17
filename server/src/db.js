@@ -49,6 +49,12 @@ export async function asProfile(profileId, fn) {
     // comes from a cookie lookup, and this is still the boundary where a
     // bad value must not become SQL.
     await client.query("select set_config('app.profile_id', $1, true)", [profileId]);
+    // Drop to the unprivileged role for the rest of the transaction.
+    // Railway connects as `postgres`, a superuser, and a superuser
+    // bypasses row level security however forcefully it is enabled — so
+    // without this line every policy in the migrations is decorative and
+    // one practice can read another's records. Reverts on commit.
+    await client.query('set local role veto_app');
     const q = (text, params) => client.query(text, params);
     const out = await fn(q);
     await client.query('commit');
@@ -63,9 +69,14 @@ export async function asProfile(profileId, fn) {
 
 /**
  * For the handful of statements that legitimately run before anyone is
- * signed in: looking up a login, creating the first practice. These touch
- * only `users`, `auth_sessions` and the rows being created, none of which
- * carry a policy. Keep the list short and keep it here.
+ * signed in: looking up a login, creating the first practice. These stay
+ * on the privileged connection deliberately — a practice and its first
+ * profile have to be created before any policy could recognise them, and
+ * there is no signed-in identity to scope the work to.
+ *
+ * That makes this the one place where a mistake is not caught by row
+ * level security. Nothing here may take a practice or profile id from a
+ * request body. Keep the list short and keep it here.
  */
 export async function unscoped(fn) {
   const client = await pool.connect();
