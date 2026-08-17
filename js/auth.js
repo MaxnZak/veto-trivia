@@ -79,23 +79,28 @@ const Auth = (() => {
   }
 
   async function signIn(email, password) {
-    const data = await call('api/auth/login', { email, password });
-    user = data.user;
-    /* Anything in this browser that belongs to a different practice is
-       dropped here, before a single byte of it is pushed anywhere. */
-    const dropped = CPD.adopt(user.practiceId);
-    announce();
-    await sync();
-    if (dropped) note(T('Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.'), 'warn');
-    return user;
+    return arrive(await call('api/auth/login', { email, password }));
   }
 
   async function signUp(fields) {
-    const data = await call('api/auth/signup', fields);
+    return arrive(await call('api/auth/signup', fields));
+  }
+
+  /** Everything both routes have to do once the server says who we are.
+      Signing up and signing in differ in one request and nothing else,
+      and when they were written apart the discard warning was only in
+      one of them — the same records, dropped just as silently. */
+  async function arrive(data) {
     user = data.user;
-    CPD.adopt(user.practiceId);   // records already on this laptop join the new practice
+    /* Records already in this browser join the practice. Anything
+       belonging to a *different* practice is dropped right here, before
+       a single byte of it is pushed anywhere. */
+    const dropped = CPD.adopt(user.practiceId);
     announce();
     await sync();
+    if (dropped) {
+      note(T('Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.'), 'warn');
+    }
     return user;
   }
 
