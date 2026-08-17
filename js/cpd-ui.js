@@ -661,7 +661,7 @@ const CPDUI = (() => {
         const what = b.dataset.quit;
         close();
         beep('click');
-        if (what === 'records') attend(Game.state());
+        if (what === 'records') guarded(() => attend(Game.state()));
         else if (what === 'discard') onDiscard();
         else back();
       };
@@ -678,8 +678,27 @@ const CPDUI = (() => {
     beep('click');
     showScreen('screen-setup');
   });
-  $('#make-records').addEventListener('click', () => { beep('click'); attend(Game.state()); });
-  $('#open-dashboard').addEventListener('click', () => { beep('click'); dashboard(); });
+  /* CPD records are the practice's, so on a hosted deployment they need
+     a practice to belong to. This is the one gate in front of all three
+     ways in — the dashboard, the button after a game, and the quit
+     dialog — and it runs the thing that was asked for once somebody is
+     signed in, so nobody has to ask twice.
+
+     Opened from the file system or the local helper there is no server
+     and so no account to have, and the gate stands aside: that is the
+     development path and the way the game worked before any of this
+     existed. Auth.whenReady() is what tells the two apart, and waiting
+     for it is why this cannot simply be an `if`. */
+  function guarded(run) {
+    if (typeof Auth === 'undefined' || !Auth.whenReady) { run(); return; }
+    Auth.whenReady().then(() => {
+      if (!Auth.hosted || Auth.user) { run(); return; }
+      Auth.gate(CPD.sessions().length, run);
+    });
+  }
+
+  $('#make-records').addEventListener('click', () => { beep('click'); guarded(() => attend(Game.state())); });
+  $('#open-dashboard').addEventListener('click', () => { beep('click'); guarded(dashboard); });
 
   // A language switch re-renders whatever is on screen, the same way the
   // game does — the record is a document, not a snapshot.
@@ -688,6 +707,21 @@ const CPDUI = (() => {
     if ($('#screen-dashboard').classList.contains('active')) dashboard();
     else if ($('#screen-records').classList.contains('active') && current) openSession(current.id);
   });
+
+  /* Signing out has to take the records off the screen as well as out of
+     the browser — leaving somebody else's dashboard up on a shared
+     laptop is the whole thing this was meant to stop. Signing in
+     re-renders it, because the practice's own records have just
+     arrived. */
+  if (typeof Auth !== 'undefined' && Auth.onChange) {
+    Auth.onChange((who) => {
+      const onRecords = $('#screen-dashboard').classList.contains('active')
+        || $('#screen-records').classList.contains('active');
+      if (!onRecords) return;
+      if (who) dashboard();
+      else if (Auth.hosted) showScreen('screen-setup');
+    });
+  }
 
   CPD.boot();
   CPD.loadFile().then((changed) => {

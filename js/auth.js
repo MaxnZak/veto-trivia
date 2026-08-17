@@ -67,6 +67,12 @@ const Auth = (() => {
       user = null;
       hosted = false;
     }
+    // A cookie can outlive a reload, so this is also the path a signed-in
+    // practice takes on every visit — and the one that has to notice a
+    // store left behind by somebody else.
+    if (user && CPD.adopt(user.practiceId)) {
+      note(T('Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.'), 'warn');
+    }
     ready = true;
     announce();
     return user;
@@ -75,48 +81,76 @@ const Auth = (() => {
   async function signIn(email, password) {
     const data = await call('api/auth/login', { email, password });
     user = data.user;
+    /* Anything in this browser that belongs to a different practice is
+       dropped here, before a single byte of it is pushed anywhere. */
+    const dropped = CPD.adopt(user.practiceId);
     announce();
-    await pull();
+    await sync();
+    if (dropped) note(T('Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.'), 'warn');
     return user;
   }
 
   async function signUp(fields) {
     const data = await call('api/auth/signup', fields);
     user = data.user;
+    CPD.adopt(user.practiceId);   // records already on this laptop join the new practice
     announce();
-    await push();          // the records already on this laptop join the new practice
+    await sync();
     return user;
   }
 
   async function signOut() {
+    /* Get this browser's copy onto the server before letting go of it.
+       If the network is down the records stay here rather than being
+       deleted — a lost CPD record is worse than a stale one, and
+       adopt() will clear them anyway if a different practice signs in
+       on this machine. */
+    const safe = await CPD.flush();
     try { await call('api/auth/logout', {}); } catch (e) { /* going anyway */ }
     user = null;
+    if (safe) CPD.release();
     announce();
+    return safe;
   }
 
   /* ---- records ------------------------------------------------ */
 
-  const push = () => (user && CPD.syncNow ? CPD.syncNow() : Promise.resolve(false));
-  const pull = push;   // one endpoint: the push replies with the merged store
+  // One endpoint both ways: the push replies with the practice's merged store.
+  const sync = () => (user && CPD.syncNow ? CPD.syncNow() : Promise.resolve(false));
 
   /* ---- the panel ---------------------------------------------- */
 
   let open = false;
 
-  function panel(mode) {
+  /** The sign-in / create-a-practice card.
+      `mode` is 'in' or 'up'; `then` runs once somebody is actually
+      signed in, so the thing they were trying to reach can carry on
+      by itself instead of making them ask for it twice. */
+  function panel(mode, then) {
     if (open) return;
     open = true;
     const wrap = document.createElement('div');
     wrap.className = 'editor-backdrop';
-    wrap.innerHTML = markup(mode || 'in');
+    /* The shell is built once and only the body is re-rendered when the
+       tabs are used, so switching does not replay the card's entrance. */
+    wrap.innerHTML = `
+      <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button type="button" class="auth-close" data-close
+                aria-label="${esc(T('Close'))}">✕</button>
+        <div class="auth-top">
+          <div class="auth-mark" aria-hidden="true">🐾</div>
+          <h2 id="auth-title"></h2>
+          <p data-blurb></p>
+        </div>
+        <div class="auth-body"></div>
+      </div>`;
     document.body.appendChild(wrap);
     document.body.classList.add('editing');
 
     const $ = (sel) => wrap.querySelector(sel);
-    const val = (sel) => { const el = $(sel); return el ? el.value.trim() : ''; };
-    const fail = (msg) => { $('#auth-error').textContent = msg; };
-    const busy = (on) => wrap.querySelectorAll('button, input')
-      .forEach((el) => { el.disabled = on; });
+    const body = $('.auth-body');
+    let now = mode === 'up' ? 'up' : 'in';
+    let email = '';                       // survives a tab switch
 
     function close() {
       open = false;
@@ -124,46 +158,173 @@ const Auth = (() => {
       wrap.remove();
     }
 
-    function swap(to) { close(); panel(to); }
-
-    wrap.querySelectorAll('[data-close]').forEach((b) => { b.onclick = close; });
     wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
-    wrap.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); }
-    });
-    const alt = $('[data-swap]');
-    if (alt) alt.onclick = () => swap(alt.dataset.swap);
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    $('[data-close]').onclick = close;
 
-    async function go() {
-      fail('');
-      busy(true);
-      try {
-        if (mode === 'up') {
-          await signUp({
-            practiceName: val('#auth-practice'),
-            displayName: val('#auth-name'),
-            email: val('#auth-email'),
-            password: val('#auth-password'),
-            country: (navigator.language || 'en-GB').slice(-2).toUpperCase(),
-          });
-        } else {
-          await signIn(val('#auth-email'), val('#auth-password'));
-        }
-        close();
-        note(mode === 'up'
-          ? T('Practice created. Records from this device have been saved to it.')
-          : T('Signed in. Your records are syncing.'));
-      } catch (err) {
-        busy(false);
-        fail(readable(err.message));
-      }
+    function draw() {
+      const up = now === 'up';
+      $('#auth-title').textContent = up ? T('Create a practice') : T('Welcome back');
+      $('[data-blurb]').textContent = up
+        ? T('One account for the practice. Everyone’s CPD records land in the same place.')
+        : T('Sign in to reach this practice’s CPD records.');
+      body.innerHTML = form(up);
+      wire(up);
     }
 
-    const submit = $('[data-go]');
-    if (submit) submit.onclick = go;
-    const first = $('input');
-    if (first) first.focus();
+    function wire(up) {
+      const val = (sel) => { const el = body.querySelector(sel); return el ? el.value.trim() : ''; };
+      const fail = (msg) => { body.querySelector('#auth-error').textContent = msg; };
+      const submit = body.querySelector('[data-auth-go]');
+      const busy = (on) => {
+        body.querySelectorAll('button, input').forEach((el) => { el.disabled = on; });
+        if (on) submit.setAttribute('data-busy', ''); else submit.removeAttribute('data-busy');
+      };
+
+      body.querySelectorAll('[data-mode]').forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.mode === now) return;
+          email = val('#auth-email');
+          now = b.dataset.mode;
+          draw();
+        };
+      });
+
+      const secret = body.querySelector('#auth-password');
+      const peek = body.querySelector('[data-peek]');
+      if (peek) {
+        peek.onclick = () => {
+          const shown = secret.type === 'text';
+          secret.type = shown ? 'password' : 'text';
+          peek.textContent = shown ? T('Show') : T('Hide');
+          secret.focus();
+        };
+      }
+
+      async function go() {
+        fail('');
+        busy(true);
+        try {
+          if (up) {
+            await signUp({
+              practiceName: val('#auth-practice'),
+              displayName: val('#auth-name'),
+              email: val('#auth-email'),
+              password: body.querySelector('#auth-password').value,
+              country: (navigator.language || 'en-GB').slice(-2).toUpperCase(),
+            });
+          } else {
+            await signIn(val('#auth-email'), body.querySelector('#auth-password').value);
+          }
+          close();
+          note(up
+            ? T('Practice created. Records from this device have been saved to it.')
+            : T('Signed in. Your records are syncing.'));
+          if (then) then();
+        } catch (err) {
+          busy(false);
+          fail(readable(err.message));
+        }
+      }
+
+      submit.onclick = go;
+      body.querySelectorAll('input').forEach((el) => {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); go(); }
+        });
+      });
+
+      const first = body.querySelector('input:placeholder-shown, input');
+      const start = body.querySelector(up ? '#auth-practice' : '#auth-email');
+      (start || first).focus();
+    }
+
+    function form(up) {
+      return `
+        <div class="seg wide" role="group" aria-label="${esc(T('Sign in'))}">
+          <button type="button" class="seg-btn ${up ? '' : 'active'}" data-mode="in">${T('Sign in')}</button>
+          <button type="button" class="seg-btn ${up ? 'active' : ''}" data-mode="up">${T('Create a practice')}</button>
+        </div>
+        ${up ? `
+        <label class="auth-field">
+          <span>${T('Practice name')}</span>
+          <input id="auth-practice" type="text" autocomplete="organization"
+                 placeholder="${esc(T('Riverside Veterinary Centre'))}">
+        </label>
+        <label class="auth-field">
+          <span>${T('Your name')} <em>${T('this is the name on your CPD records')}</em></span>
+          <input id="auth-name" type="text" autocomplete="name">
+        </label>` : ''}
+        <label class="auth-field">
+          <span>${T('Email')}</span>
+          <input id="auth-email" type="email" autocomplete="email" spellcheck="false"
+                 value="${esc(email)}" placeholder="you@practice.co.uk">
+        </label>
+        <label class="auth-field">
+          <span>${T('Password')}${up ? ` <em>${T('at least 12 characters')}</em>` : ''}</span>
+          <span class="auth-secret">
+            <input id="auth-password" type="password"
+                   autocomplete="${up ? 'new-password' : 'current-password'}">
+            <button type="button" class="auth-peek" data-peek>${T('Show')}</button>
+          </span>
+        </label>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button type="button" class="btn btn-primary auth-go" data-auth-go>
+          ${up ? T('Create practice') : T('Sign in')}
+        </button>
+        ${up
+          ? `<p class="auth-note warn">${T('There is no password reset yet, so keep this somewhere safe.')}</p>`
+          : `<p class="auth-note">${T('The game itself needs no account. Signing in is what keeps CPD records together across the devices you play on.')}</p>`}`;
+    }
+
+    draw();
+  }
+
+  /* ---- the locked CPD panel ------------------------------------
+     CPD records belong to a practice, so on the hosted site they need
+     one. This is what the records buttons open when nobody is signed
+     in. It is deliberately not the sign-in card with a scolding on
+     top: it says what CPD records are for, says plainly that anything
+     already on this device is not lost, and then gets out of the way. */
+  function gate(held, then) {
+    if (open) return;
+    open = true;
+    const wrap = document.createElement('div');
+    wrap.className = 'editor-backdrop';
+    wrap.innerHTML = `
+      <div class="auth-card auth-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+        <button type="button" class="auth-close" data-close
+                aria-label="${esc(T('Close'))}">✕</button>
+        <div class="auth-top">
+          <div class="auth-mark" aria-hidden="true">📋</div>
+          <h2 id="gate-title">${T('CPD records belong to a practice')}</h2>
+          <p>${T('A CPD record names a person, a date and the hours they earned, and it has to be the same record wherever it is opened. That needs an account, so sign in or create a practice to reach them.')}</p>
+        </div>
+        <div class="auth-body">
+          ${held ? `<p class="auth-held">${T('Sessions already recorded in this browser: {n}. Creating a practice saves them into it — nothing is lost.', { n: held })}</p>` : ''}
+          <div class="auth-actions">
+            <button type="button" class="btn btn-ghost" data-open="in">${T('Sign in')}</button>
+            <button type="button" class="btn btn-primary" data-open="up">${T('Create a practice')}</button>
+          </div>
+          <p class="auth-note">${T('The game needs no account. Only the records do.')}</p>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    document.body.classList.add('editing');
+
+    function close() {
+      open = false;
+      document.body.classList.remove('editing');
+      wrap.remove();
+    }
+
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    wrap.querySelector('[data-close]').onclick = close;
+    wrap.querySelectorAll('[data-open]').forEach((b) => {
+      b.onclick = () => { const to = b.dataset.open; close(); panel(to, then); };
+    });
+    wrap.querySelector('[data-open="up"]').focus();
   }
 
   /** The server's errors are already sentences; these are the two a
@@ -178,57 +339,12 @@ const Auth = (() => {
     return message;
   }
 
-  function markup(mode) {
-    const up = mode === 'up';
-    return `
-      <div class="editor editor-narrow" role="dialog" aria-modal="true"
-           aria-label="${esc(up ? T('Create a practice') : T('Sign in'))}">
-        <header class="editor-head">
-          <h2>${up ? T('Create a practice') : T('Sign in')}</h2>
-          <button type="button" class="icon-btn" data-close
-                  aria-label="${esc(T('Close'))}">✕</button>
-        </header>
-        <div class="editor-body">
-          <p class="editor-note">${T('Signing in is optional. It keeps this practice’s CPD records together across the devices you play on — the game itself works exactly the same either way.')}</p>
-          ${up ? `
-          <label class="field">
-            <span>${T('Practice name')}</span>
-            <input id="auth-practice" type="text" autocomplete="organization"
-                   placeholder="${esc(T('Riverside Veterinary Centre'))}">
-          </label>
-          <label class="field">
-            <span>${T('Your name')} <em>${T('this is the name on your CPD records')}</em></span>
-            <input id="auth-name" type="text" autocomplete="name">
-          </label>` : ''}
-          <label class="field">
-            <span>${T('Email')}</span>
-            <input id="auth-email" type="email" autocomplete="email" spellcheck="false">
-          </label>
-          <label class="field">
-            <span>${T('Password')}${up ? ` <em>${T('at least 12 characters')}</em>` : ''}</span>
-            <input id="auth-password" type="password"
-                   autocomplete="${up ? 'new-password' : 'current-password'}">
-          </label>
-          ${up ? `<p class="editor-note">${T('There is no password reset yet, so keep this somewhere safe.')}</p>` : ''}
-          <p class="editor-error" id="auth-error"></p>
-        </div>
-        <footer class="editor-foot">
-          <button type="button" class="btn btn-ghost subtle" data-swap="${up ? 'in' : 'up'}">
-            ${up ? T('I already have an account') : T('Create a practice instead')}
-          </button>
-          <span class="editor-spacer"></span>
-          <button type="button" class="btn btn-ghost" data-close>${T('Cancel')}</button>
-          <button type="button" class="btn btn-primary" data-go>
-            ${up ? T('Create practice') : T('Sign in')}
-          </button>
-        </footer>
-      </div>`;
-  }
-
-  /** Reuses the toast the rest of the app already uses when it is there. */
-  function note(message) {
+  /** The toast the rest of the app already uses. It was `.toast` here,
+      which no stylesheet has ever defined — the confirmation appeared
+      as bare text in the corner of the page. */
+  function note(message, tone) {
     const el = document.createElement('div');
-    el.className = 'toast';
+    el.className = `fix-toast ${tone || 'good'}`;
     el.textContent = message;
     document.body.appendChild(el);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4200);
@@ -238,14 +354,21 @@ const Auth = (() => {
 
   function paint() {
     for (const btn of document.querySelectorAll('[data-auth-btn]')) {
-      if (!ready) { btn.hidden = true; continue; }
+      /* Hidden until we know, and hidden for good when there is no
+         server behind the page: offering to sign in to nothing is a
+         button whose only outcome is an error. */
+      if (!ready || !hosted) { btn.hidden = true; continue; }
       btn.hidden = false;
       btn.textContent = user ? `👤 ${user.displayName}` : `👤 ${T('Sign in')}`;
       btn.title = user
         ? T('Signed in to {practice} — click to sign out', { practice: user.displayName })
         : T('Sign in to keep this practice’s records together');
       btn.onclick = user
-        ? () => { signOut().then(() => note(T('Signed out. Records stay on this device.'))); }
+        ? () => signOut().then((safe) => note(
+            safe
+              ? T('Signed out. The records are on the practice’s account.')
+              : T('Signed out, but the last save did not reach the server. The records are still on this device.'),
+            safe ? 'good' : 'warn'))
         : () => panel('in');
     }
   }
@@ -268,6 +391,6 @@ const Auth = (() => {
     get user() { return user; },
     get ready() { return ready; },
     get hosted() { return hosted; },
-    refresh, whenReady, signIn, signUp, signOut, panel, onChange, paint,
+    refresh, whenReady, signIn, signUp, signOut, panel, gate, note, onChange, paint,
   };
 })();

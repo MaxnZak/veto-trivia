@@ -647,6 +647,126 @@ body.editing{ overflow:hidden; }
 .editor-foot .btn{ font-size:13.5px; padding:10px 16px; }
 .editor-spacer{ flex:1; }
 
+/* ================================================================
+   THE SIGN-IN PANEL
+   Its own card rather than the .editor chrome. The editor is a form
+   for a long document with a header, a scrolling body and a row of
+   footer buttons; a sign-in is four fields and one decision, and
+   pouring it into that shape gave it a title bar it did not need and
+   inputs that .field never styled — .field dresses textarea and
+   select only, so the email box was a raw browser control.
+   ================================================================ */
+.auth-card{
+  position:relative; width:100%; max-width:412px; overflow:hidden;
+  background:linear-gradient(168deg,#181d2b,#0e1220 70%);
+  border:1px solid var(--line-2); border-radius:22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  animation:authIn .3s cubic-bezier(.2,.9,.3,1.05) both;
+}
+@keyframes authIn{ from{ opacity:0; transform:translateY(14px) scale(.98) } to{ opacity:1; transform:none } }
+
+/* A lit top edge. Cheap, and it stops the card reading as a grey box. */
+.auth-card::before{
+  content:''; position:absolute; inset:0 0 auto; height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent);
+  opacity:.85;
+}
+.auth-card::after{
+  content:''; position:absolute; z-index:0; pointer-events:none;
+  top:-120px; left:50%; width:340px; height:240px; transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(0,229,192,.16),transparent);
+}
+
+.auth-close{
+  position:absolute; top:14px; right:14px; z-index:2;
+  width:30px; height:30px; border-radius:9px; cursor:pointer;
+  display:grid; place-items:center; font-size:14px; line-height:1;
+  color:var(--text-dimmer); background:transparent; border:1px solid transparent;
+  transition:.16s;
+}
+.auth-close:hover{ color:var(--text); background:var(--panel-2); border-color:var(--line); }
+
+.auth-top{ position:relative; z-index:1; padding:34px 30px 0; text-align:center; }
+.auth-mark{
+  width:46px; height:46px; margin:0 auto 14px; border-radius:14px;
+  display:grid; place-items:center; font-size:22px;
+  background:linear-gradient(140deg,rgba(0,229,192,.22),rgba(124,92,255,.22));
+  border:1px solid var(--line-2); box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.auth-top h2{ font-size:21px; font-weight:800; letter-spacing:-.4px; }
+.auth-top p{ margin-top:7px; font-size:13px; line-height:1.6; color:var(--text-dim); }
+
+.auth-body{ position:relative; z-index:1; padding:22px 30px 30px; display:flex; flex-direction:column; gap:14px; }
+.auth-body .seg{ margin:8px 0 4px; }
+
+.auth-field{ display:flex; flex-direction:column; gap:7px; }
+/* The label and its hint share a line and drop apart rather than
+   wrapping into each other when the hint is long — which it is in
+   Spanish, on a phone. */
+.auth-field > span{
+  display:flex; align-items:baseline; justify-content:space-between;
+  flex-wrap:wrap; gap:2px 8px;
+  font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase;
+  color:var(--text-dim); font-weight:700;
+}
+.auth-field > span em{
+  font-style:normal; letter-spacing:.2px; text-transform:none;
+  font-size:11px; font-weight:500; color:var(--text-dimmer);
+}
+.auth-field input{
+  font-family:inherit; font-size:15px; color:var(--text); width:100%;
+  background:rgba(0,0,0,.4); border:1px solid var(--line);
+  border-radius:12px; padding:13px 14px; outline:none;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+.auth-field input::placeholder{ color:#5c6580; }
+.auth-field input:hover:not(:disabled){ border-color:var(--line-2); }
+.auth-field input:focus{
+  border-color:var(--accent); background:rgba(0,0,0,.55);
+  box-shadow:0 0 0 3px rgba(0,229,192,.15);
+}
+.auth-field input:disabled{ opacity:.5; }
+
+/* The password box and its reveal toggle share one border. */
+.auth-secret{ position:relative; display:flex; }
+.auth-secret input{ padding-right:64px; }
+.auth-peek{
+  position:absolute; right:5px; top:5px; bottom:5px; padding:0 11px;
+  font-family:inherit; font-size:11px; font-weight:700; letter-spacing:.6px;
+  text-transform:uppercase; color:var(--text-dimmer);
+  background:transparent; border:none; border-radius:9px; cursor:pointer; transition:.16s;
+}
+.auth-peek:hover:not(:disabled){ color:var(--accent); background:rgba(255,255,255,.06); }
+
+.auth-go{ width:100%; justify-content:center; margin-top:4px; padding:14px 20px; font-size:15px; border-radius:12px; }
+.auth-go[data-busy]{ position:relative; color:transparent; }
+.auth-go[data-busy]::after{
+  content:''; position:absolute; inset:0; margin:auto; width:17px; height:17px;
+  border:2px solid rgba(4,18,26,.35); border-top-color:#04121a; border-radius:50%;
+  animation:authSpin .6s linear infinite;
+}
+@keyframes authSpin{ to{ transform:rotate(360deg) } }
+
+.auth-error{
+  font-size:13px; line-height:1.55; font-weight:600; color:#ff8d97;
+  background:rgba(255,77,94,.10); border:1px solid rgba(255,77,94,.3);
+  border-radius:11px; padding:10px 13px;
+}
+.auth-error:empty{ display:none; }
+.auth-note{ font-size:11.5px; line-height:1.6; color:var(--text-dimmer); text-align:center; }
+.auth-note.warn{ color:#d8b45f; }
+
+/* --- the locked CPD panel, for a browser with no practice signed in --- */
+.auth-gate{ max-width:520px; text-align:center; }
+.auth-gate .auth-body{ gap:16px; }
+.auth-gate .auth-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.auth-gate .auth-actions .btn{ flex:1; min-width:150px; justify-content:center; }
+.auth-held{
+  font-size:12.5px; line-height:1.6; color:#ffdc7a; text-align:left;
+  background:rgba(255,210,63,.09); border:1px solid rgba(255,210,63,.3);
+  border-radius:12px; padding:11px 14px;
+}
+
 /* --- save confirmation --- */
 .fix-toast{
   position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:1100;
@@ -832,6 +952,10 @@ body.editing{ overflow:hidden; }
   .editor-foot{ padding:12px 14px; }
   .editor-foot .btn{ flex:1; }
   .editor-spacer{ display:none; }
+  .auth-top{ padding:28px 20px 0; }
+  .auth-body{ padding:18px 20px 24px; }
+  /* 16px or iOS zooms the whole page in on focus. */
+  .auth-field input{ font-size:16px; }
 }
 
 /* scrollbars */

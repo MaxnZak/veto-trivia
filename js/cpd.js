@@ -490,11 +490,47 @@ const CPD = (() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
   }
 
+  /* ---- whose records are these? -------------------------------------
+     The store carries the practice it was last synced with. Without
+     that stamp a laptop at a conference is a leak with a keyboard: one
+     practice signs in, pulls their records down, signs out, and the
+     next practice to sign in on the same machine has syncNow() push
+     the first one's records straight into their account. The server's
+     row level security cannot help — the write arrives with the second
+     practice's own cookie, correctly authenticated, carrying data that
+     was never theirs.
+
+     An unstamped store is records made before anybody signed in. Those
+     belong to whoever signs in first, which is the behaviour signup has
+     always had: your records follow you into the practice you make. */
+
+  /** Bind this browser's records to a practice, discarding them first if
+      they belong to a different one. Answers whether it discarded any,
+      because that is worth telling somebody about. */
+  function adopt(id) {
+    if (!id) return false;
+    const dropped = Boolean(store.practiceId && store.practiceId !== id);
+    if (dropped) store = { sessions: {} };
+    store.practiceId = id;
+    writeLocal();
+    return dropped;
+  }
+
+  /** Let go of a practice's records on sign-out. Only ever called once
+      they are known to be on the server — see Auth.signOut. */
+  function release() {
+    store = { sessions: {} };
+    writeLocal();
+  }
+
+  const practiceId = () => store.practiceId || null;
+
   /** Newest edit per session wins, whichever side it came from — the
       same rule as corrections, for the same reason: two browsers around
       one practice must not silently overwrite each other. */
   function merge(a, b) {
     const out = { sessions: { ...a.sessions } };
+    if (a.practiceId) out.practiceId = a.practiceId;   // a merge must not un-stamp the store
     for (const [id, s] of Object.entries((b && b.sessions) || {})) {
       if (!s || typeof s !== 'object' || !s.id) continue;
       const mine = out.sessions[id];
@@ -559,14 +595,23 @@ const CPD = (() => {
      Never throws and never blocks play. A game in a practice room with
      no signal has to record its session regardless; syncing is what
      happens afterwards, when there is a network again. */
-  function syncNow() {
-    if (typeof Auth === 'undefined' || !Auth.user) return Promise.resolve(false);
+  function push() {
+    if (typeof Auth === 'undefined' || !Auth.user) return null;
+    // Never send one practice's records to another's account. adopt()
+    // should have cleared them at sign-in; this is the second lock.
+    if (store.practiceId && store.practiceId !== Auth.user.practiceId) return null;
     return fetch(SYNC, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(store),
-    })
+      body: JSON.stringify({ sessions: store.sessions }),
+    });
+  }
+
+  function syncNow() {
+    const sent = push();
+    if (!sent) return Promise.resolve(false);
+    return sent
       .then((res) => (res.ok ? res.json() : null))
       .then((theirs) => {
         if (!theirs || !theirs.sessions) return false;
@@ -577,6 +622,18 @@ const CPD = (() => {
         return true;
       })
       .catch(() => false);
+  }
+
+  /** Push, and answer whether the server took it.
+      syncNow() answers a different question — "did anything in this
+      browser change" — and a successful push usually changes nothing,
+      so it cannot be told apart from a server that never answered.
+      Sign-out has to know the difference before it deletes this
+      browser's only copy of a record. */
+  function flush() {
+    const sent = push();
+    if (!sent) return Promise.resolve(false);
+    return sent.then((res) => res.ok).catch(() => false);
   }
 
   /** Keep a built session. Resolves to whether it reached the disk. */
@@ -615,7 +672,9 @@ const CPD = (() => {
     return persist();
   }
 
-  function clearAll() { store = { sessions: {} }; return persist(); }
+  // The stamp survives: emptying this browser's records does not make
+  // them stop belonging to the practice that is signed in.
+  function clearAll() { store = { sessions: {}, practiceId: store.practiceId }; return persist(); }
 
   function savedToDisk() { return onDisk; }
 
@@ -725,7 +784,7 @@ const CPD = (() => {
 
   return {
     build, save, setReflection, sessions, session, forget, clearAll,
-    boot, loadFile, savedToDisk, syncNow,
+    boot, loadFile, savedToDisk, syncNow, flush, adopt, release, practiceId,
     people, years, forPerson, personKey,
     csv, toJSON, footer, topicOf, hoursOf, reflectionSeed, locale, FOOTER,
   };

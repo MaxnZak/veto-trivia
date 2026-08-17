@@ -83,18 +83,37 @@ under UK GDPR. Before the first real practice signs up:
 ## Build order
 
 1. ~~Schema, auth, sync endpoints.~~ Done — `server/`.
-2. **Deploy.** Blocked on you: see below.
-3. **Front end.** `js/auth.js` — a sign-in panel, and `js/cpd.js` pointed
-   at `/api/sync` instead of the local file. The game stays playable
-   signed out; signing in is what makes records leave the machine.
+2. ~~Deploy.~~ Done — Railway.
+3. ~~Front end.~~ Done — `js/auth.js`, and `js/cpd.js` pointed at
+   `/api/sync` instead of the local file.
 4. **Invites.** Owner generates a token, member redeems it. The `role`
    column exists; the route does not.
 5. **Password reset and email verification.** Needs an email provider.
-6. **Migration.** An existing user's `localStorage` records are adopted
-   into whichever practice they create or join on first sign-in.
+6. ~~Migration.~~ Done — `CPD.adopt()`. Records already in a browser join
+   whichever practice signs in there first.
 
-Steps 3–6 are each independently shippable, and nothing before step 6
-changes the current offline behaviour.
+## Who can reach the records
+
+The game is playable signed out and always will be; CPD records are not.
+On a hosted deployment all three ways into them — the dashboard button,
+the button after a game, and the quit dialog — go through `guarded()` in
+`js/cpd-ui.js`, which opens `Auth.gate()` instead, then runs what was
+asked for once somebody is signed in.
+
+Opened from the file system, or served by `tools/serve.py`, there is no
+server and so no account to have, and the gate stands aside. `Auth.hosted`
+is what tells the two apart: true when `/api/auth/me` answers at all, even
+with `{user:null}`.
+
+**The browser's copy is stamped with a practice id.** `CPD.adopt()` binds
+the local store to whoever signs in, discarding it first if it belongs to
+someone else; `CPD.release()` drops it on sign-out, but only once
+`CPD.flush()` confirms the server has it — a lost CPD record is worse than
+a stale one. Without the stamp a shared laptop leaks: practice A signs in,
+pulls their records down, signs out, and the next practice to sign in has
+`syncNow()` push A's records into *their* account. Row level security
+cannot help there. The write arrives with B's own cookie, correctly
+authenticated, carrying data that was never theirs.
 
 ## What is blocked on you
 

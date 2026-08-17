@@ -94,6 +94,17 @@ looked completely fine from the outside: the tables reported
 exists because reading the schema cannot tell you this and only a live
 two-tenant probe can.
 
+**The browser's copy is scoped too.** Tenant isolation on the server
+answers "what may this cookie read". It does not answer "whose records
+are in this laptop's `localStorage`", and on a shared machine those are
+different questions: practice A signs in, syncs down, signs out, and
+without a stamp the next practice to sign in has the client push A's
+records into B's account — a write that is correctly authenticated as B
+and that no policy will refuse. `CPD.adopt()` in `js/cpd.js` binds the
+local store to a practice id and discards it when a different one signs
+in; `CPD.release()` clears it on sign-out, but only after `CPD.flush()`
+confirms the server has it.
+
 **A scored record is immutable.** `records_guard()` rejects any update
 touching a score, leaving only `reflection` editable. If the vet a record
 describes can edit their own numbers, the evidence pack is worthless, and

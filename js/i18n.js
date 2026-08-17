@@ -214,8 +214,13 @@ const I18N = (() => {
     'Sign in': 'Se connecter',
     'Create a practice': 'Créer une clinique',
     'Create practice': 'Créer la clinique',
-    'Create a practice instead': 'Créer plutôt une clinique',
-    'I already have an account': 'J\'ai déjà un compte',
+    'Welcome back': 'Content de vous revoir',
+    'Sign in to reach this practice’s CPD records.':
+      'Connectez-vous pour accéder aux relevés de FCO de la clinique.',
+    'One account for the practice. Everyone’s CPD records land in the same place.':
+      'Un seul compte pour la clinique. Les relevés de FCO de chacun arrivent au même endroit.',
+    'Show': 'Afficher',
+    'Hide': 'Masquer',
     'Practice name': 'Nom de la clinique',
     'Riverside Veterinary Centre': 'Clinique vétérinaire des Tilleuls',
     'Your name': 'Votre nom',
@@ -223,8 +228,15 @@ const I18N = (() => {
     'Email': 'E-mail',
     'Password': 'Mot de passe',
     'at least 12 characters': 'au moins 12 caractères',
-    'Signing in is optional. It keeps this practice’s CPD records together across the devices you play on — the game itself works exactly the same either way.':
-      'La connexion est facultative. Elle regroupe les relevés de FCO de la clinique sur tous les appareils où vous jouez — le jeu fonctionne exactement pareil dans les deux cas.',
+    'The game itself needs no account. Signing in is what keeps CPD records together across the devices you play on.':
+      'Le jeu lui-même ne demande aucun compte. La connexion sert à regrouper les relevés de FCO sur tous les appareils où vous jouez.',
+    'CPD records belong to a practice': 'Les relevés de FCO appartiennent à une clinique',
+    'A CPD record names a person, a date and the hours they earned, and it has to be the same record wherever it is opened. That needs an account, so sign in or create a practice to reach them.':
+      'Un relevé de FCO nomme une personne, une date et les heures acquises, et il doit rester le même quel que soit l’appareil où on l’ouvre. Cela demande un compte : connectez-vous ou créez une clinique pour y accéder.',
+    'Sessions already recorded in this browser: {n}. Creating a practice saves them into it — nothing is lost.':
+      'Séances déjà enregistrées dans ce navigateur : {n}. Créer une clinique les y transfère — rien n’est perdu.',
+    'The game needs no account. Only the records do.':
+      'Le jeu ne demande aucun compte. Seuls les relevés en demandent un.',
     'There is no password reset yet, so keep this somewhere safe.':
       'La réinitialisation du mot de passe n’existe pas encore : conservez-le en lieu sûr.',
     'That email or password is not right.': 'Cet e-mail ou ce mot de passe est incorrect.',
@@ -237,7 +249,12 @@ const I18N = (() => {
     'Practice created. Records from this device have been saved to it.':
       'Clinique créée. Les relevés de cet appareil y ont été enregistrés.',
     'Signed in. Your records are syncing.': 'Connecté. Vos relevés se synchronisent.',
-    'Signed out. Records stay on this device.': 'Déconnecté. Les relevés restent sur cet appareil.',
+    'Signed out. The records are on the practice’s account.':
+      'Déconnecté. Les relevés sont sur le compte de la clinique.',
+    'Signed out, but the last save did not reach the server. The records are still on this device.':
+      'Déconnecté, mais la dernière sauvegarde n’a pas atteint le serveur. Les relevés restent sur cet appareil.',
+    'Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.':
+      'Les relevés d’une autre clinique se trouvaient sur cet appareil. Ils ont été supprimés ici ; ils restent en sécurité sur le compte de cette clinique.',
     'Signed in to {practice} — click to sign out':
       'Connecté en tant que {practice} — cliquez pour vous déconnecter',
     'Sign in to keep this practice’s records together':
@@ -393,8 +410,13 @@ const I18N = (() => {
     'Sign in': 'Iniciar sesión',
     'Create a practice': 'Crear una clínica',
     'Create practice': 'Crear la clínica',
-    'Create a practice instead': 'Mejor crear una clínica',
-    'I already have an account': 'Ya tengo una cuenta',
+    'Welcome back': 'Nos alegra verle de nuevo',
+    'Sign in to reach this practice’s CPD records.':
+      'Inicie sesión para acceder a los registros de FCP de la clínica.',
+    'One account for the practice. Everyone’s CPD records land in the same place.':
+      'Una sola cuenta para la clínica. Los registros de FCP de todos llegan al mismo sitio.',
+    'Show': 'Mostrar',
+    'Hide': 'Ocultar',
     'Practice name': 'Nombre de la clínica',
     'Riverside Veterinary Centre': 'Centro Veterinario Ribera',
     'Your name': 'Su nombre',
@@ -402,8 +424,15 @@ const I18N = (() => {
     'Email': 'Correo electrónico',
     'Password': 'Contraseña',
     'at least 12 characters': 'al menos 12 caracteres',
-    'Signing in is optional. It keeps this practice’s CPD records together across the devices you play on — the game itself works exactly the same either way.':
-      'Iniciar sesión es opcional. Mantiene juntos los registros de FCP de la clínica en todos los dispositivos donde juegue: el juego funciona exactamente igual en ambos casos.',
+    'The game itself needs no account. Signing in is what keeps CPD records together across the devices you play on.':
+      'El juego en sí no necesita ninguna cuenta. Iniciar sesión es lo que mantiene juntos los registros de FCP en todos los dispositivos donde juegue.',
+    'CPD records belong to a practice': 'Los registros de FCP pertenecen a una clínica',
+    'A CPD record names a person, a date and the hours they earned, and it has to be the same record wherever it is opened. That needs an account, so sign in or create a practice to reach them.':
+      'Un registro de FCP indica una persona, una fecha y las horas obtenidas, y debe ser el mismo registro se abra donde se abra. Eso requiere una cuenta: inicie sesión o cree una clínica para acceder a ellos.',
+    'Sessions already recorded in this browser: {n}. Creating a practice saves them into it — nothing is lost.':
+      'Sesiones ya registradas en este navegador: {n}. Crear una clínica las guarda en ella: no se pierde nada.',
+    'The game needs no account. Only the records do.':
+      'El juego no necesita cuenta. Sólo los registros la necesitan.',
     'There is no password reset yet, so keep this somewhere safe.':
       'Todavía no existe el restablecimiento de contraseña, así que guárdela en un lugar seguro.',
     'That email or password is not right.': 'Ese correo o esa contraseña no son correctos.',
@@ -417,8 +446,12 @@ const I18N = (() => {
       'Clínica creada. Los registros de este dispositivo se han guardado en ella.',
     'Signed in. Your records are syncing.':
       'Sesión iniciada. Sus registros se están sincronizando.',
-    'Signed out. Records stay on this device.':
-      'Sesión cerrada. Los registros permanecen en este dispositivo.',
+    'Signed out. The records are on the practice’s account.':
+      'Sesión cerrada. Los registros están en la cuenta de la clínica.',
+    'Signed out, but the last save did not reach the server. The records are still on this device.':
+      'Sesión cerrada, pero el último guardado no llegó al servidor. Los registros siguen en este dispositivo.',
+    'Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.':
+      'En este dispositivo había registros de otra clínica. Se han eliminado de aquí; están a salvo en la cuenta de esa clínica.',
     'Signed in to {practice} — click to sign out':
       'Conectado como {practice}: haga clic para cerrar sesión',
     'Sign in to keep this practice’s records together':
