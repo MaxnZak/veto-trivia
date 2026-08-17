@@ -39,8 +39,18 @@ session cookie `Secure`, and you will not stay signed in over plain http.
 1. **New project → Deploy from GitHub repo**, pointing at this repository.
    Leave the root directory alone; `package.json` and `railway.json` are
    both at the top level and Nixpacks will find them.
-2. **Add a Postgres service** to the same project. Railway injects
-   `DATABASE_URL` into the app service automatically once they are linked.
+2. **Add a Postgres service** to the same project, *before* the first
+   deploy — `railway.json` runs the migration on start, so a deploy with
+   no database fails. Then, on the app service, add the variable
+   explicitly:
+
+   ```
+   DATABASE_URL=${{Postgres.DATABASE_URL}}
+   NODE_ENV=production
+   ```
+
+   Adding a database to the project makes the reference available; it
+   does not set it on the app service for you.
 3. **Pick the region when you create the project.** `europe-west4` for
    UK and EU practices. Moving later means a database migration, not a
    setting.
