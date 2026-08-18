@@ -92,10 +92,6 @@ const I18N = (() => {
     'The game scores your answer': 'Le jeu note votre réponse',
     'Answer language': 'Langue de réponse',
     'Question Bank': 'Banque de questions',
-    'Load a different file…': 'Charger un autre fichier…',
-    'Reset to Notion bank': 'Revenir à la banque Notion',
-    'Accepts <b>.csv</b> or <b>.json</b> with columns <code>category, difficulty, question, answer</code>. Optional: <code>explanation</code>, <code>choice_a…choice_d</code> + <code>correct</code>. See <code>data/template.csv</code>.':
-      'Accepte un fichier <b>.csv</b> ou <b>.json</b> avec les colonnes <code>category, difficulty, question, answer</code>. Facultatif : <code>explanation</code>, <code>choice_a…choice_d</code> + <code>correct</code>. Voir <code>data/template.csv</code>.',
     'The Challenge': 'Le défi',
     'Same for all': 'Le même pour tous',
     'One each': 'Un chacun',
@@ -300,10 +296,6 @@ const I18N = (() => {
     'The game scores your answer': 'El juego puntúa tu respuesta',
     'Answer language': 'Idioma de respuesta',
     'Question Bank': 'Banco de preguntas',
-    'Load a different file…': 'Cargar otro archivo…',
-    'Reset to Notion bank': 'Volver al banco de Notion',
-    'Accepts <b>.csv</b> or <b>.json</b> with columns <code>category, difficulty, question, answer</code>. Optional: <code>explanation</code>, <code>choice_a…choice_d</code> + <code>correct</code>. See <code>data/template.csv</code>.':
-      'Acepta un archivo <b>.csv</b> o <b>.json</b> con las columnas <code>category, difficulty, question, answer</code>. Opcional: <code>explanation</code>, <code>choice_a…choice_d</code> + <code>correct</code>. Ver <code>data/template.csv</code>.',
     'The Challenge': 'El reto',
     'Same for all': 'El mismo para todos',
     'One each': 'Uno para cada uno',
@@ -498,18 +490,6 @@ const I18N = (() => {
     'Running on the built-in <b>sample bank</b> ({n} questions). The Notion export is missing — check <code>js/questions.js</code>.':
       'Fonctionne avec la <b>banque d’exemple</b> intégrée ({n} questions). L’export Notion est introuvable — vérifiez <code>js/questions.js</code>.',
     'Loaded from <b>{src}</b> ({n} questions). <span class="ok">Ready.</span>': 'Chargée depuis <b>{src}</b> ({n} questions). <span class="ok">Prête.</span>',
-    '✎ <b>{n}</b> corrections of your own': '✎ <b>{n}</b> corrections personnelles',
-    '✎ <b>{n}</b> correction of your own': '✎ <b>{n}</b> correction personnelle',
-    '{n} no longer match the bank': '{n} ne correspondent plus à la banque',
-    'Download': 'Télécharger',
-    'Clear all': 'Tout effacer',
-    'Drop every correction and go back to the bank as generated?': 'Supprimer toutes les corrections et revenir à la banque telle que générée ?',
-    'Loaded <b>{n}</b> questions from <b>{name}</b>. <span class="ok">Ready.</span>': '<b>{n}</b> questions chargées depuis <b>{name}</b>. <span class="ok">Prête.</span>',
-    '<br><span class="warn">{n} row(s) skipped</span> — missing or unrecognised category / difficulty / question.':
-      '<br><span class="warn">{n} ligne(s) ignorée(s)</span> — catégorie, difficulté ou question manquante ou non reconnue.',
-    '<br><span class="warn">Too large to remember between sessions</span> — you will need to re-load the file next time.':
-      '<br><span class="warn">Trop volumineux pour être mémorisé entre les sessions</span> — il faudra recharger le fichier la prochaine fois.',
-    '<span class="err">Could not read that file.</span> {msg}': '<span class="err">Impossible de lire ce fichier.</span> {msg}',
     '{n} players. Everyone plays around this one screen, taking turns.': '{n} joueurs. Tout le monde joue à tour de rôle autour de cet écran.',
     '🔥 On a roll — question {n} of {limit}': '🔥 En pleine série — question {n} sur {limit}',
     'Still you — you earned another': 'Encore vous — vous en avez gagné une autre',
@@ -686,18 +666,6 @@ const I18N = (() => {
     'Running on the built-in <b>sample bank</b> ({n} questions). The Notion export is missing — check <code>js/questions.js</code>.':
       'Funcionando con el <b>banco de ejemplo</b> integrado ({n} preguntas). Falta la exportación de Notion — revisa <code>js/questions.js</code>.',
     'Loaded from <b>{src}</b> ({n} questions). <span class="ok">Ready.</span>': 'Cargado desde <b>{src}</b> ({n} preguntas). <span class="ok">Listo.</span>',
-    '✎ <b>{n}</b> corrections of your own': '✎ <b>{n}</b> correcciones propias',
-    '✎ <b>{n}</b> correction of your own': '✎ <b>{n}</b> corrección propia',
-    '{n} no longer match the bank': '{n} ya no coinciden con el banco',
-    'Download': 'Descargar',
-    'Clear all': 'Borrar todo',
-    'Drop every correction and go back to the bank as generated?': '¿Eliminar todas las correcciones y volver al banco tal como se generó?',
-    'Loaded <b>{n}</b> questions from <b>{name}</b>. <span class="ok">Ready.</span>': '<b>{n}</b> preguntas cargadas desde <b>{name}</b>. <span class="ok">Listo.</span>',
-    '<br><span class="warn">{n} row(s) skipped</span> — missing or unrecognised category / difficulty / question.':
-      '<br><span class="warn">{n} fila(s) omitida(s)</span> — falta o no se reconoce categoría, dificultad o pregunta.',
-    '<br><span class="warn">Too large to remember between sessions</span> — you will need to re-load the file next time.':
-      '<br><span class="warn">Demasiado grande para recordarlo entre sesiones</span> — tendrás que volver a cargar el archivo la próxima vez.',
-    '<span class="err">Could not read that file.</span> {msg}': '<span class="err">No se pudo leer ese archivo.</span> {msg}',
     '{n} players. Everyone plays around this one screen, taking turns.': '{n} jugadores. Todos juegan por turnos alrededor de esta pantalla.',
     '🔥 On a roll — question {n} of {limit}': '🔥 En racha — pregunta {n} de {limit}',
     'Still you — you earned another': 'Sigues tú — te has ganado otra',

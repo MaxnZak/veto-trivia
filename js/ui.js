@@ -328,71 +328,8 @@
             return `<div class="bg-cell ${n > 0 ? 'has' : 'empty'}">${n}</div>`;
           }).join('');
       }).join('');
-    renderFixes();
     validate();
   }
-
-  /** Everything fixed with ✎ while playing, so you can read it back and
-      carry the same fixes into Notion when you get round to it. */
-  function renderFixes() {
-    const n = Corrections.count();
-    const stale = Bank.staleCorrections().length;
-    const own = n > 1
-      ? T('✎ <b>{n}</b> corrections of your own', { n })
-      : T('✎ <b>{n}</b> correction of your own', { n });
-    $('#bank-fixes').innerHTML = !n ? '' : `
-      <div class="fixes-row">
-        <span>${own}${
-          stale ? ` · <span class="warn">${T('{n} no longer match the bank', { n: stale })}</span>` : ''}</span>
-        <span class="fixes-acts">
-          <button type="button" class="linkish" id="fixes-download">${T('Download')}</button>
-          <button type="button" class="linkish" id="fixes-clear">${T('Clear all')}</button>
-        </span>
-      </div>`;
-  }
-
-  $('#bank-fixes').addEventListener('click', (e) => {
-    if (e.target.id === 'fixes-download') {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([Corrections.toJSON()], { type: 'application/json' }));
-      a.download = 'corrections.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-    if (e.target.id === 'fixes-clear' && confirm(T('Drop every correction and go back to the bank as generated?'))) {
-      Corrections.clearAll().then(reportSave);
-      Bank.load();
-      renderBank();
-      FX.play('click');
-    }
-  });
-
-  $('#bank-file').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const r = Bank.importFromText(String(reader.result), file.name);
-        let m = T('Loaded <b>{n}</b> questions from <b>{name}</b>. <span class="ok">Ready.</span>', { n: r.count, name: esc(file.name) });
-        if (r.rejected) m += T('<br><span class="warn">{n} row(s) skipped</span> — missing or unrecognised category / difficulty / question.', { n: r.rejected });
-        if (!r.persisted) m += T('<br><span class="warn">Too large to remember between sessions</span> — you will need to re-load the file next time.');
-        renderBank(m);
-        FX.play('correct');
-      } catch (err) {
-        renderBank(T('<span class="err">Could not read that file.</span> {msg}', { msg: esc(err.message) }));
-        FX.play('wrong');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  });
-
-  $('#bank-reset').addEventListener('click', () => {
-    Bank.reset();
-    renderBank();
-    FX.play('click');
-  });
 
   /* --- start ---
      The dock above the button reads the setup back: either what is
