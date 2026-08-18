@@ -313,11 +313,11 @@ body::before{
 .round-pill{ font-size:12px; color:var(--text-dim); background:var(--panel); border:1px solid var(--line); padding:5px 12px; border-radius:20px; }
 .round-pill b{ color:var(--text); }
 
-.game-layout{ display:grid; grid-template-columns:1fr 330px; gap:20px; padding:20px 22px; overflow:hidden; min-height:0; }
+.game-layout{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; padding:20px 22px; overflow:hidden; min-height:0; }
 
-.stage-col{ min-height:0; display:flex; }
+.stage-col{ min-height:0; min-width:0; display:flex; }
 .stage{
-  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
   justify-content:safe center;           /* never clip the top when content overflows */
   background:var(--panel); border:1px solid var(--line); border-radius:22px;
   padding:28px; overflow-y:auto; position:relative; min-height:0;
@@ -497,7 +497,7 @@ body::before{
 /* ================================================================
    SIDEBAR
    ================================================================ */
-.side-col{ display:flex; flex-direction:column; gap:14px; min-height:0; }
+.side-col{ display:flex; flex-direction:column; gap:14px; min-height:0; min-width:0; }
 .side-player{
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px;
   border-left:4px solid var(--accent);
@@ -971,7 +971,17 @@ body.editing{ overflow:hidden; }
    Must stay at the end of the file: these override the base rules above.
    ================================================================ */
 @media (max-width:1000px){
-  .game-layout{ grid-template-columns:1fr; overflow-y:auto; }
+  /* `1fr` alone is `minmax(auto,1fr)`, and that automatic minimum is the
+     min-content width of what is inside. The pickers are
+     `repeat(auto-fit,minmax(118px,1fr))`: asked for their min-content they
+     lay out one 118px track per option, so seven disciplines came to 874px
+     and four difficulties to 496px. That became the column's minimum, the
+     whole board grew wider than the phone, and since the layout clips on
+     the x axis the options past the right edge could not be reached or
+     scrolled to at all. Capping the track at the container fixes every
+     screen at once: with a real width to measure against, `auto-fit`
+     settles on the two columns that actually fit. */
+  .game-layout{ grid-template-columns:minmax(0,1fr); overflow-y:auto; }
   .stage-col{ min-height:58dvh; }
   .side-log-wrap{ display:none; }      /* least useful when space is tight */
   .side-col{ min-height:auto; }
