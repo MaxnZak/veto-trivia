@@ -245,6 +245,7 @@ const CPDUI = (() => {
     return `
       <section class="record-section">
         <h3>${T('What was covered')}</h3>
+        <div class="table-scroll">
         <table class="record-grid">
           <thead>
             <tr><th></th>${DIFFICULTY_IDS.map((d) =>
@@ -272,6 +273,7 @@ const CPDUI = (() => {
             </tr>
           </tfoot>
         </table>
+        </div>
         <p class="record-note">${T('Read as answered correctly / faced. Difficulty is the level the question was set at, not a mark awarded.')}</p>
       </section>`;
   }
@@ -478,6 +480,7 @@ const CPDUI = (() => {
           <h2>${T('Hours per person')}</h2>
           <span class="counter">${dashYear == null ? T('all time') : dashYear}</span>
         </div>
+        <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
@@ -501,6 +504,7 @@ const CPDUI = (() => {
               </tr>`).join('')}
           </tbody>
         </table>
+        </div>
         <p class="hint">${T('People are matched by the name typed at setup. Type it the same way each time and the hours add up; type “A. Patel” one week and “Anita Patel” the next and they will not.')}</p>
       </div>`;
   }
@@ -510,6 +514,7 @@ const CPDUI = (() => {
     return `
       <div class="panel">
         <div class="panel-head"><h2>${T('Sessions')}</h2><span class="counter">${list.length}</span></div>
+        <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr><th>${T('Date')}</th><th>${T('Activity')}</th><th>${T('Hours')}</th><th>${T('Took part')}</th>
@@ -531,6 +536,7 @@ const CPDUI = (() => {
             }).join('')}
           </tbody>
         </table>
+        </div>
       </div>`;
   }
 

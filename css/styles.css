@@ -45,7 +45,7 @@ body::before{
 #confetti{ position:fixed; inset:0; z-index:9999; pointer-events:none; }
 
 /* ---------------- screens ---------------- */
-.screen{ display:none; position:relative; z-index:1; height:100vh; }
+.screen{ display:none; position:relative; z-index:1; height:100vh; height:100dvh; }
 .screen.active{ display:block; }
 #screen-game.active{ display:grid; grid-template-rows:auto 1fr auto; }
 
@@ -187,7 +187,9 @@ body::before{
 /* --- players --- */
 .add-row{ display:flex; gap:9px; margin-bottom:14px; }
 .add-row input{
-  flex:1; font-family:inherit; font-size:15px; color:var(--text);
+  /* min-width:0, or the input refuses to shrink past the intrinsic width of
+     a text field and pushes the + button out of the panel on a small phone. */
+  flex:1; min-width:0; font-family:inherit; font-size:15px; color:var(--text);
   background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:var(--radius-sm);
   padding:12px 15px; outline:none; transition:border-color .18s, box-shadow .18s;
 }
@@ -210,7 +212,7 @@ body::before{
 @keyframes pop{ from{ transform:scale(.7); opacity:0 } to{ transform:scale(1); opacity:1 } }
 
 /* --- segmented controls --- */
-.seg{ display:inline-flex; gap:3px; background:rgba(0,0,0,.32); border:1px solid var(--line); border-radius:11px; padding:3px; }
+.seg{ display:inline-flex; gap:3px; background:rgba(0,0,0,.32); border:1px solid var(--line); border-radius:11px; padding:3px; max-width:100%; }
 .seg.wide{ display:flex; width:100%; margin-bottom:14px; }
 .seg.wide .seg-btn{ flex:1; flex-direction:column; gap:2px; padding:9px 6px; }
 .seg.small .seg-btn{ padding:6px 11px; font-size:12.5px; }
@@ -218,6 +220,7 @@ body::before{
   font-family:inherit; font-size:13px; font-weight:600; color:var(--text-dim);
   background:transparent; border:none; padding:8px 14px; border-radius:8px; cursor:pointer;
   display:flex; align-items:center; justify-content:center; transition:.16s; white-space:nowrap;
+  min-width:0;
 }
 .seg-btn em{ font-style:normal; font-size:10.5px; opacity:.6; font-weight:500; }
 .seg-btn:hover{ color:var(--text); }
@@ -562,7 +565,7 @@ body::before{
 .rc-name{ font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .rc-bar{ height:5px; border-radius:3px; background:rgba(255,255,255,.09); overflow:hidden; margin-bottom:6px; }
 .rc-fill{ height:100%; border-radius:3px; transition:width .6s cubic-bezier(.2,.9,.3,1); }
-.rc-meta{ display:flex; align-items:center; justify-content:space-between; font-size:10.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+.rc-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
 .rc-helps{ display:flex; gap:3px; font-size:9.5px; }
 
 /* ================================================================
@@ -584,7 +587,7 @@ body::before{
 .victory-scores td{ padding:10px; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
 .victory-scores tr.winner td{ color:var(--accent); font-weight:750; }
 .victory-scores .vs-name{ display:flex; align-items:center; gap:9px; font-weight:650; }
-.victory-actions{ display:flex; gap:11px; justify-content:center; }
+.victory-actions{ display:flex; gap:11px; justify-content:center; flex-wrap:wrap; }
 
 /* ================================================================
    FIXING A CARD
@@ -606,8 +609,14 @@ body::before{
 
 /* --- the editor --- */
 body.editing{ overflow:hidden; }
+/* safe centring + a scroll of its own: with the keyboard up, a phone has
+   about 400px of height left, which is less than the sign-up card is tall.
+   Centred-and-clipped put the submit button out of reach — `safe` drops the
+   card to the top of the box the moment it stops fitting, and the backdrop
+   scrolls to the rest of it. */
 .editor-backdrop{
-  position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:24px;
+  position:fixed; inset:0; z-index:1000; display:grid; padding:24px;
+  align-items:safe center; justify-items:center; overflow-y:auto;
   background:rgba(4,6,12,.72); backdrop-filter:blur(6px); animation:fadeIn .18s ease both;
 }
 @keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
@@ -963,29 +972,119 @@ body.editing{ overflow:hidden; }
    ================================================================ */
 @media (max-width:1000px){
   .game-layout{ grid-template-columns:1fr; overflow-y:auto; }
-  .stage-col{ min-height:58vh; }
+  .stage-col{ min-height:58dvh; }
   .side-log-wrap{ display:none; }      /* least useful when space is tight */
   .side-col{ min-height:auto; }
 }
 
 @media (max-width:680px){
+
+  /* ---------------- setup: the header ----------------
+     The wordmark, the tagline and the account controls cannot share one
+     line on a phone. They were being asked to: the text column got
+     squeezed to zero width and its letters printed straight across the
+     buttons, and the flags ran off the right edge. The controls take a
+     row of their own instead. */
   .setup-wrap{ padding:20px 14px 16px; }
-  .brand h1{ font-size:27px; }
+  .brand{ flex-wrap:wrap; gap:12px 14px; margin-bottom:14px; }
   .brand-mark{ width:50px; height:50px; border-radius:15px; }
   .brand-mark span{ font-size:25px; }
-  .start-bar{ flex-direction:column; align-items:stretch; gap:11px; padding:14px; }
+  .brand-text{ flex:1 1 0; min-width:0; }
+  .brand h1{ font-size:27px; }
+  .tagline{ font-size:13px; margin-top:5px; }
+  .brand-actions{ width:100%; margin-left:0; gap:8px; flex-wrap:wrap; align-self:auto; }
+  .brand-actions .btn{ flex:1 1 auto; justify-content:center; }
+  .brand .lang-switch{ margin-left:auto; flex:none; align-self:center; }
+
+  /* ---------------- setup: the panels ---------------- */
+  .panel{ padding:16px 15px; }
+  .panel-head{ gap:8px 10px; }
+  /* A three-way switch is wider than the heading it sat in, which is what
+     was dragging the setup screen sideways. Full width, three equal
+     choices, wrapping its own words if it has to. */
+  .panel-head .seg{ width:100%; }
+  .panel-head .seg .seg-btn{
+    flex:1 1 0; padding:8px 5px; font-size:12px;
+    white-space:normal; line-height:1.25; text-align:center;
+  }
+
+  /* The label keeps the row and wraps its own text, so the control it
+     belongs to stays pinned to the right instead of dropping to a loose
+     new line under it. */
+  .rule-row{ flex-wrap:wrap; gap:10px 12px; padding:12px 0; }
+  .rule-label{ flex:1 1 140px; min-width:0; }
+  .rule-row .stepper, .rule-row .seg{ margin-left:auto; flex:none; }
+  #timer-picker{ flex:1 1 100%; }        /* four options is one too many beside a label */
+  #timer-picker .seg-btn{ flex:1 1 0; }
+  .rule-sub{ padding-left:0; }
+
+  .start-bar{
+    flex-direction:column; align-items:stretch; gap:11px;
+    padding:14px; padding-bottom:calc(14px + env(safe-area-inset-bottom));
+  }
   .start-recap{ text-align:center; }
   .btn-start{ width:100%; }
-  .game-layout{ padding:14px; gap:14px; }
-  .topbar{ padding:10px 14px; }
-  .stage{ padding:18px 14px; border-radius:16px; }
-  .dice-row{ gap:12px; margin-bottom:22px; }
-  .die{ width:calc(50% - 6px); min-width:0; padding:14px 8px; }
+
+  /* ---------------- game: the top bar ----------------
+     A wordmark, a round counter, three flags and two icon buttons do not
+     fit across a phone — the brand was wrapping under its own paw. The
+     wordmark is the one thing on that bar with nothing to do, so during
+     a game it stands down. */
+  .topbar{ padding:9px 12px; gap:8px; }
+  .mini-brand{ display:none; }
+  .topbar-left{ gap:9px; min-width:0; }
+  .round-pill{ white-space:nowrap; }
+  .topbar-right{ gap:6px; flex:none; }
+
+  /* ---------------- game: the board ----------------
+     Less nesting: the stage and the card were each paying for their own
+     padding, and between them they took a fifth of the screen. */
+  .game-layout{ padding:10px; gap:10px; }
+  .stage{ padding:14px 11px; border-radius:16px; }
+  .dice-row{ gap:10px; margin-bottom:22px; }
+  .die{ width:calc(50% - 5px); min-width:0; padding:14px 8px; }
   .die-face{ font-size:34px; min-height:38px; }
   .die-value{ font-size:14px; }
   .turn-name{ font-size:clamp(30px,11vw,46px); }
+  .turn-sub{ font-size:14px; margin-bottom:22px; }
+
+  /* ---------------- game: the question card ---------------- */
+  .qcard-top{ padding:11px 13px; gap:8px; }
+  .qcard-body{ padding:18px 14px; }
   .qtext{ font-size:18px; }
-  .rule-sub{ padding-left:0; }
+  .qchoice{ padding:13px 14px; font-size:15px; }
+  .qchoices.verdict{ gap:10px; }
+  .qchoices.verdict .qchoice{ padding:17px 10px; font-size:17px; }
+  /* Two by two, rather than four buttons of four different widths. */
+  .qcard-actions{ padding:12px 11px; gap:8px; }
+  .qcard-actions .btn{ flex:1 1 calc(50% - 4px); min-width:0; justify-content:center; }
+  .answer-block{ padding:18px 16px; }
+
+  /* ---------------- game: the player rail ---------------- */
+  .player-rail{
+    gap:7px; padding:9px 12px;
+    padding-bottom:calc(9px + env(safe-area-inset-bottom));
+  }
+  .rail-card{ min-width:104px; padding:7px 10px; }
+
+  /* ---------------- pickers, verdicts, buttons ---------------- */
+  .btn{ font-size:14px; padding:11px 15px; }
+  .btn-lg{ padding:13px 18px; font-size:15px; }
+  .picker-grid{ grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:8px; }
+  .pick{ padding:13px 8px; }
+  .pick .pick-icon{ font-size:23px; }
+  .picker-title{ font-size:19px; }
+  .picker-sub{ font-size:13px; margin-bottom:18px; }
+  .verdict-emoji{ font-size:56px; }
+  .verdict h2{ font-size:26px; }
+  .center-actions .btn{ flex:1 1 auto; justify-content:center; }
+
+  /* ---------------- victory ---------------- */
+  .victory-wrap{ padding:32px 16px; }
+  .trophy{ font-size:70px; }
+  .victory-actions .btn{ flex:1 1 auto; justify-content:center; }
+
+  /* ---------------- saying it out loud ---------------- */
   .voice-panel{ padding:14px; }
   .voice-head{ font-size:11.5px; gap:8px 12px; }
   .voice-transcript{ font-size:15px; }
@@ -994,19 +1093,8 @@ body.editing{ overflow:hidden; }
   .type-or{ order:0; }
   .type-row .btn{ order:2; flex:1; }
   .vs-msg{ font-size:15px; }
-  .qcard-body{ padding:20px 16px; }
-  .qcard-actions{ padding:13px 12px; gap:8px; }
-  .qcard-top{ padding:11px 14px; }
-  .btn-lg{ padding:13px 18px; font-size:15px; }
-  .btn{ font-size:14px; padding:11px 15px; }
-  .picker-grid{ grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:8px; }
-  .pick{ padding:13px 8px; }
-  .pick .pick-icon{ font-size:23px; }
-  .verdict-emoji{ font-size:56px; }
-  .verdict h2{ font-size:26px; }
-  .player-rail{ padding:9px 14px; gap:7px; }
-  .rail-card{ min-width:104px; padding:7px 10px; }
-  .rule-row{ flex-wrap:wrap; }
+
+  /* ---------------- editors, and the sign-in card ---------------- */
   .editor-backdrop{ padding:12px; }
   .editor-body{ padding:14px; gap:12px; }
   .field-row{ flex-direction:column; }
@@ -1015,8 +1103,16 @@ body.editing{ overflow:hidden; }
   .editor-spacer{ display:none; }
   .auth-top{ padding:28px 20px 0; }
   .auth-body{ padding:18px 20px 24px; }
-  /* 16px or iOS zooms the whole page in on focus. */
-  .auth-field input{ font-size:16px; }
+
+  /* 16px, or iOS zooms the whole page in the moment a field takes focus
+     — and never quite zooms back out. Every control, not just the one. */
+  .auth-field input, .add-row input, .type-input,
+  .field textarea, .field select, .reflection-box{ font-size:16px; }
+
+  /* ---------------- targets big enough for a thumb ---------------- */
+  .player-chip{ padding:9px 11px 9px 13px; }
+  .player-chip button{ width:22px; height:22px; }
+  .stepper button{ width:34px; height:32px; }
 }
 
 /* scrollbars */
@@ -1142,6 +1238,16 @@ body.editing{ overflow:hidden; }
 #screen-dashboard .panel{ margin-bottom:18px; }
 .empty-panel p{ color:var(--text-dim); font-size:14px; text-align:center; padding:20px; }
 
+/* --- wide tables ---
+   A record's coverage grid and the dashboard tables carry more columns than
+   a phone is wide. They scroll inside this box; the page itself does not. */
+.table-scroll{ overflow-x:auto; overflow-y:hidden; max-width:100%; overscroll-behavior-x:contain; }
+/* width:max-content sizes the table to its columns; min-width:100% keeps it
+   filling the box on a screen wide enough to hold it. The other way round
+   — min-width:max-content against the table's own width:100% — feeds back
+   on itself and blows the columns up to many times their size. */
+.table-scroll > table{ width:max-content; min-width:100%; }
+
 .data-table{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
 .data-table th{
   font-size:10.5px; letter-spacing:1.3px; text-transform:uppercase; color:var(--text-dim);
@@ -1173,12 +1279,30 @@ body.editing{ overflow:hidden; }
 
 @media (max-width:760px){
   .doc-wrap{ padding:24px 16px 60px; }
+  .doc-head{ gap:14px; margin-bottom:18px; }
+  .doc-tools{ width:100%; }
+  .doc-tools .btn, .doc-actions .btn{ flex:1 1 auto; justify-content:center; }
+
   .record{ padding:20px 18px; }
+  /* The brand, the record number and the print button stop competing for
+     one line. The number is the part that has to stay readable, so it
+     takes the room and the print button drops below. */
+  .record-head{ flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .record-brand{ flex:none; }
+  .record-stamp{ flex:1 1 auto; min-width:0; }
+  .record-head .fix-btn{ order:3; margin-left:auto; }
+  .record-title{ font-size:17px; margin:16px 0 14px; }
   .record-facts th{ width:auto; display:block; padding-bottom:2px; }
   .record-facts td{ display:block; padding-top:0; }
-  .doc-tools{ width:100%; }
+
   .data-table{ font-size:12.5px; }
   .data-table th, .data-table td{ padding:8px 6px; }
+  .tiles{ gap:10px; }
+  .tile{ padding:15px 16px; }
+  .tile b{ font-size:26px; }
+
+  .attend-row{ padding:14px; gap:12px; }
+  .attend-who b{ font-size:16px; }
 }
 
 /* ================================================================
@@ -1197,6 +1321,10 @@ body.editing{ overflow:hidden; }
 
   .doc-wrap{ max-width:none; padding:0; margin:0; }
   .record-stack{ gap:0; }
+  /* On paper there is no scrolling: the box stands down and the table goes
+     back to filling the page width it is given. */
+  .table-scroll{ overflow:visible; }
+  .table-scroll > table{ width:100%; min-width:0; }
 
   .record{
     background:#fff; border:none; border-radius:0; padding:0; margin:0;
