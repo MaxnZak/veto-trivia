@@ -355,9 +355,178 @@ const Auth = (() => {
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4200);
   }
 
+  /* ---- the profile menu ----------------------------------------
+     The account button used to sign out the moment it was pressed —
+     one stray click on a shared laptop and the practice was out, with
+     no way to say no. It opens this instead: who you are, which
+     practice you are signed in to, and a sign-out button that asks
+     before it goes.
+     ============================================================== */
+
+  let menuFor = null;         // the button the open menu belongs to
+  let menuEl = null;
+
+  /** MB from "Maximilien Bozon". Two letters at most, and never a
+      mid-word slice of a name that has only one word in it. */
+  function initials(name) {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '👤';
+    return (words.length === 1
+      ? words[0].slice(0, 2)
+      : words[0][0] + words[words.length - 1][0]).toUpperCase();
+  }
+
+  /** Returns the button the menu belonged to, so a caller that closed it
+      on purpose can put the focus back where the user left it. */
+  function closeMenu() {
+    if (!menuEl) return null;
+    menuEl.remove();
+    menuEl = null;
+    const btn = menuFor;
+    menuFor = null;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    return btn;
+  }
+
+  /** Anchored to the button's own corner rather than dropped into the
+      header's flex row, which would push the language switch sideways
+      every time it opened. */
+  function place(btn) {
+    const r = btn.getBoundingClientRect();
+    const width = menuEl.offsetWidth;
+    const left = Math.max(12, Math.min(r.right - width, window.innerWidth - width - 12));
+    menuEl.style.top = `${r.bottom + 8}px`;
+    menuEl.style.left = `${left}px`;
+  }
+
+  function openMenu(btn) {
+    if (!user) return;
+    closeMenu();
+    menuFor = btn;
+    menuEl = document.createElement('div');
+    menuEl.className = 'profile-menu';
+    menuEl.setAttribute('role', 'menu');
+    menuEl.tabIndex = -1;
+    menuEl.setAttribute('aria-label', T('Your profile'));
+    const role = user.role === 'owner' ? T('Owner') : T('Member');
+    menuEl.innerHTML = `
+      <div class="profile-who">
+        <span class="profile-avatar" aria-hidden="true">${esc(initials(user.displayName))}</span>
+        <span class="profile-names">
+          <b>${esc(user.displayName)}</b>
+          <em>${esc(user.email)}</em>
+        </span>
+      </div>
+      ${user.practiceName ? `
+        <div class="profile-practice">
+          <span class="profile-label">${T('Practice')}</span>
+          <b>${esc(user.practiceName)}</b>
+          <span class="profile-role">${esc(role)}</span>
+        </div>` : ''}
+      <p class="profile-note">${T('CPD records made on this device are saved to the practice automatically.')}</p>
+      <div class="profile-acts">
+        <button type="button" class="profile-item danger" role="menuitem" data-act="out">
+          <span aria-hidden="true">⏻</span>${T('Sign out')}
+        </button>
+      </div>`;
+    document.body.appendChild(menuEl);
+    place(btn);
+    btn.setAttribute('aria-expanded', 'true');
+    menuEl.focus();
+
+    menuEl.querySelector('[data-act="out"]').onclick = () => { closeMenu(); confirmSignOut(); };
+    menuEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeMenu().focus(); }
+    });
+  }
+
+  function toggleMenu(btn) {
+    if (menuFor === btn) { closeMenu(); btn.focus(); return; }
+    openMenu(btn);
+  }
+
+  /* A menu that outlives the thing it points at is worse than no menu:
+     it hangs in the corner of a page that has scrolled away underneath
+     it. All four of these close it. */
+  document.addEventListener('mousedown', (e) => {
+    if (!menuEl) return;
+    if (menuEl.contains(e.target) || (menuFor && menuFor.contains(e.target))) return;
+    closeMenu();
+  });
+  // Escape anywhere on the page, not only with the menu itself focused.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuEl) { const btn = closeMenu(); if (btn) btn.focus(); }
+  });
+  window.addEventListener('resize', closeMenu);
+  window.addEventListener('scroll', closeMenu, true);
+
+  /* ---- signing out, on purpose ---------------------------------
+     Signing out is not destructive — the records are on the practice's
+     account and this device's copy is pushed there before it is let go
+     of — but it does clear the records off this browser, and somebody
+     mid-way through a CPD export deserves to be asked first. */
+  function confirmSignOut() {
+    if (open) return;
+    open = true;
+    const wrap = document.createElement('div');
+    wrap.className = 'editor-backdrop';
+    wrap.innerHTML = `
+      <div class="auth-card auth-gate auth-confirm" role="dialog" aria-modal="true"
+           aria-labelledby="out-title">
+        <button type="button" class="auth-close" data-close
+                aria-label="${esc(T('Close'))}">✕</button>
+        <div class="auth-top">
+          <div class="auth-mark" aria-hidden="true">👋</div>
+          <h2 id="out-title">${user && user.practiceName
+            ? T('Sign out of {practice}?', { practice: esc(user.practiceName) })
+            : T('Sign out of this practice?')}</h2>
+          <p>${T('The CPD records stay on the practice’s account. This device’s copy is saved there first and then cleared, so the next person to open the game does not see them.')}</p>
+        </div>
+        <div class="auth-body">
+          <div class="auth-actions">
+            <button type="button" class="btn btn-ghost" data-cancel>${T('Cancel')}</button>
+            <button type="button" class="btn btn-bad" data-go>${T('Sign out')}</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    document.body.classList.add('editing');
+
+    function close() {
+      open = false;
+      document.body.classList.remove('editing');
+      wrap.remove();
+    }
+
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    wrap.querySelector('[data-close]').onclick = close;
+    wrap.querySelector('[data-cancel]').onclick = close;
+
+    const go = wrap.querySelector('[data-go]');
+    go.onclick = async () => {
+      /* The flush inside signOut() can take a moment on a slow line, and
+         a second press would fire a second logout at a server that has
+         already forgotten us. */
+      wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      go.textContent = T('Signing out…');
+      const safe = await signOut();
+      close();
+      note(safe
+        ? T('Signed out. The records are on the practice’s account.')
+        : T('Signed out, but the last save did not reach the server. The records are still on this device.'),
+        safe ? 'good' : 'warn');
+    };
+
+    go.focus();
+  }
+
   /* ---- the button in the header -------------------------------- */
 
   function paint() {
+    // Whatever changed — a sign-out, a language switch — the open menu is
+    // describing the state before it.
+    closeMenu();
     for (const btn of document.querySelectorAll('[data-auth-btn]')) {
       /* Hidden until we know, and hidden for good when there is no
          server behind the page: offering to sign in to nothing is a
@@ -366,15 +535,16 @@ const Auth = (() => {
       btn.hidden = false;
       btn.textContent = user ? `👤 ${user.displayName}` : `👤 ${T('Sign in')}`;
       btn.title = user
-        ? T('Signed in to {practice} — click to sign out', { practice: user.displayName })
+        ? T('Signed in as {name} — open your profile', { name: user.displayName })
         : T('Sign in to keep this practice’s records together');
-      btn.onclick = user
-        ? () => signOut().then((safe) => note(
-            safe
-              ? T('Signed out. The records are on the practice’s account.')
-              : T('Signed out, but the last save did not reach the server. The records are still on this device.'),
-            safe ? 'good' : 'warn'))
-        : () => panel('in');
+      if (user) {
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.setAttribute('aria-expanded', 'false');
+      } else {
+        btn.removeAttribute('aria-haspopup');
+        btn.removeAttribute('aria-expanded');
+      }
+      btn.onclick = user ? () => toggleMenu(btn) : () => panel('in');
     }
   }
 
@@ -396,6 +566,7 @@ const Auth = (() => {
     get user() { return user; },
     get ready() { return ready; },
     get hosted() { return hosted; },
-    refresh, whenReady, signIn, signUp, signOut, panel, gate, note, onChange, paint,
+    refresh, whenReady, signIn, signUp, signOut, confirmSignOut,
+    panel, gate, note, onChange, paint,
   };
 })();

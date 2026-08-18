@@ -34,10 +34,12 @@ export async function resolveSession(token) {
   const rows = await unscoped(async (q) => {
     const { rows } = await q(
       `select s.token_hash, s.expires_at, u.id as user_id, u.email,
-              p.id as profile_id, p.practice_id, p.display_name, p.role
+              p.id as profile_id, p.practice_id, p.display_name, p.role,
+              pr.name as practice_name
          from auth_sessions s
          join users u on u.id = s.user_id
          left join profiles p on p.user_id = u.id
+         left join practices pr on pr.id = p.practice_id
         where s.token_hash = $1`,
       [hash(token)],
     );

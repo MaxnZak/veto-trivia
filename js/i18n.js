@@ -255,10 +255,22 @@ const I18N = (() => {
       'Déconnecté, mais la dernière sauvegarde n’a pas atteint le serveur. Les relevés restent sur cet appareil.',
     'Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.':
       'Les relevés d’une autre clinique se trouvaient sur cet appareil. Ils ont été supprimés ici ; ils restent en sécurité sur le compte de cette clinique.',
-    'Signed in to {practice} — click to sign out':
-      'Connecté en tant que {practice} — cliquez pour vous déconnecter',
+    'Signed in as {name} — open your profile':
+      'Connecté en tant que {name} — ouvrir votre profil',
     'Sign in to keep this practice’s records together':
       'Connectez-vous pour regrouper les relevés de la clinique',
+    'Your profile': 'Votre profil',
+    'Practice': 'Clinique',
+    'Owner': 'Titulaire',
+    'Member': 'Membre',
+    'CPD records made on this device are saved to the practice automatically.':
+      'Les relevés de FCO créés sur cet appareil sont enregistrés automatiquement dans la clinique.',
+    'Sign out': 'Se déconnecter',
+    'Sign out of {practice}?': 'Se déconnecter de {practice} ?',
+    'Sign out of this practice?': 'Se déconnecter de cette clinique ?',
+    'The CPD records stay on the practice’s account. This device’s copy is saved there first and then cleared, so the next person to open the game does not see them.':
+      'Les relevés de FCO restent sur le compte de la clinique. La copie de cet appareil y est d’abord enregistrée, puis effacée, afin que la prochaine personne qui ouvre le jeu ne la voie pas.',
+    'Signing out…': 'Déconnexion…',
 
   });
 
@@ -452,10 +464,22 @@ const I18N = (() => {
       'Sesión cerrada, pero el último guardado no llegó al servidor. Los registros siguen en este dispositivo.',
     'Another practice’s records were on this device. They have been removed; they are safe in that practice’s own account.':
       'En este dispositivo había registros de otra clínica. Se han eliminado de aquí; están a salvo en la cuenta de esa clínica.',
-    'Signed in to {practice} — click to sign out':
-      'Conectado como {practice}: haga clic para cerrar sesión',
+    'Signed in as {name} — open your profile':
+      'Sesión iniciada como {name}: abra su perfil',
     'Sign in to keep this practice’s records together':
       'Inicie sesión para mantener juntos los registros de la clínica',
+    'Your profile': 'Su perfil',
+    'Practice': 'Clínica',
+    'Owner': 'Titular',
+    'Member': 'Miembro',
+    'CPD records made on this device are saved to the practice automatically.':
+      'Los registros de FCP creados en este dispositivo se guardan automáticamente en la clínica.',
+    'Sign out': 'Cerrar sesión',
+    'Sign out of {practice}?': '¿Cerrar la sesión de {practice}?',
+    'Sign out of this practice?': '¿Cerrar la sesión de esta clínica?',
+    'The CPD records stay on the practice’s account. This device’s copy is saved there first and then cleared, so the next person to open the game does not see them.':
+      'Los registros de FCP permanecen en la cuenta de la clínica. La copia de este dispositivo se guarda allí primero y luego se borra, para que la siguiente persona que abra el juego no la vea.',
+    'Signing out…': 'Cerrando sesión…',
 
   });
 

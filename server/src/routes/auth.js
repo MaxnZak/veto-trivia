@@ -28,6 +28,10 @@ const publicUser = (row) => ({
   email: row.email,
   profileId: row.profile_id,
   practiceId: row.practice_id,
+  // The practice's own name, not the person's: the profile menu says
+  // which practice you are signed in to, and a practice id is no answer
+  // to that question.
+  practiceName: row.practice_name || null,
   displayName: row.display_name,
   role: row.role,
 });
@@ -75,6 +79,7 @@ export async function signup(req, res) {
         email: user.rows[0].email,
         profile_id: profile.rows[0].id,
         practice_id: profile.rows[0].practice_id,
+        practice_name: practiceName,
         display_name: profile.rows[0].display_name,
         role: profile.rows[0].role,
       };
@@ -103,9 +108,11 @@ export async function login(req, res) {
   const rows = await unscoped(async (q) => {
     const { rows } = await q(
       `select u.id, u.email, u.password_hash,
-              p.id as profile_id, p.practice_id, p.display_name, p.role
+              p.id as profile_id, p.practice_id, p.display_name, p.role,
+              pr.name as practice_name
          from users u
          left join profiles p on p.user_id = u.id
+         left join practices pr on pr.id = p.practice_id
         where lower(u.email) = lower($1)`,
       [email],
     );

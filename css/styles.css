@@ -767,6 +767,67 @@ body.editing{ overflow:hidden; }
   border-radius:12px; padding:11px 14px;
 }
 
+/* ================================================================
+   THE PROFILE MENU
+   What the account button opens once a practice is signed in: who you
+   are, which practice, and the way out. Fixed rather than absolute —
+   it is anchored to the button's rectangle by js/auth.js, so it cannot
+   widen the header row it hangs off.
+   ================================================================ */
+.profile-menu{
+  position:fixed; z-index:1050; width:min(304px,calc(100vw - 24px));
+  background:linear-gradient(168deg,#181d2b,#0e1220 75%);
+  border:1px solid var(--line-2); border-radius:16px; outline:none;
+  box-shadow:0 22px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  animation:fadeUp .16s cubic-bezier(.2,.9,.3,1.1) both;
+  overflow:hidden;
+}
+
+.profile-who{ display:flex; align-items:center; gap:12px; padding:16px 16px 14px; }
+.profile-avatar{
+  flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+  font-size:13.5px; font-weight:800; letter-spacing:.5px; color:#04121a;
+  background:linear-gradient(140deg,var(--accent),var(--accent-2));
+}
+.profile-names{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.profile-names b{ font-size:14.5px; font-weight:750; letter-spacing:-.2px; }
+/* An email is one long unbreakable word; without this it decides how
+   wide the menu is. */
+.profile-names em{ font-style:normal; font-size:11.5px; color:var(--text-dimmer); overflow-wrap:anywhere; }
+
+.profile-practice{
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+  margin:0 12px; padding:11px 13px; border-radius:12px;
+  background:rgba(255,255,255,.04); border:1px solid var(--line);
+}
+.profile-label{
+  width:100%; font-size:9.5px; letter-spacing:1.4px; text-transform:uppercase;
+  color:var(--text-dim); font-weight:700;
+}
+.profile-practice b{ font-size:13.5px; font-weight:700; overflow-wrap:anywhere; }
+.profile-role{
+  font-size:9.5px; letter-spacing:1px; text-transform:uppercase; font-weight:800;
+  color:var(--accent); background:rgba(0,229,192,.12);
+  border:1px solid rgba(0,229,192,.3); border-radius:20px; padding:2px 8px;
+}
+
+.profile-note{ padding:12px 16px 0; font-size:11.5px; line-height:1.55; color:var(--text-dimmer); }
+
+.profile-acts{ padding:12px; }
+.profile-item{
+  width:100%; display:flex; align-items:center; gap:9px;
+  font-family:inherit; font-size:13.5px; font-weight:600; text-align:left;
+  color:var(--text); background:transparent; border:1px solid var(--line);
+  border-radius:11px; padding:11px 13px; cursor:pointer; transition:.16s;
+}
+.profile-item:hover{ background:var(--panel-2); border-color:var(--line-2); }
+.profile-item.danger{ color:#ff9aa4; border-color:rgba(255,77,94,.3); }
+.profile-item.danger:hover{ background:rgba(255,77,94,.14); border-color:rgba(255,77,94,.6); }
+
+/* --- the sign-out confirmation --- */
+.auth-confirm{ max-width:452px; }
+.auth-confirm .auth-body{ padding-top:18px; }
+
 /* --- save confirmation --- */
 .fix-toast{
   position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:1100;
