@@ -215,7 +215,9 @@
     const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener('click', fn); };
     on('#landing-signin', () => { FX.play('click'); Auth.panel('in'); });
     on('#landing-signup', openSignUp);
+    on('#landing-signup-2', openSignUp);
     on('#landing-demo', () => { FX.play('click'); startDemo(); });
+    on('#landing-demo-2', () => { FX.play('click'); startDemo(); });
     on('#demo-signup', openSignUp);
     on('#demo-outro-signup', openSignUp);
     on('#demo-exit', () => { FX.play('click'); leaveDemo(); });
@@ -286,12 +288,16 @@
     const list = $('#player-list');
     list.innerHTML = setup.players.map((name, i) => `
       <li class="player-chip">
-        <span class="dot" style="background:${PLAYER_COLORS[i % PLAYER_COLORS.length]}"></span>
-        ${esc(name)}
-        <button type="button" data-remove="${i}" aria-label="${esc(T('Remove {name}', { name }))}">×</button>
+        <span class="dot" aria-hidden="true" style="background:${ink(PLAYER_COLORS[i % PLAYER_COLORS.length])}">${esc(name[0].toUpperCase())}</span>
+        <span class="pc-name">${esc(name)}</span>
+        <button type="button" data-remove="${i}" title="${esc(T('Remove {name}', { name }))}" aria-label="${esc(T('Remove {name}', { name }))}">×</button>
       </li>`).join('');
+    // The empty state speaks for itself rather than leaving a blank box.
+    list.dataset.empty = T('Nobody at the table yet');
     $('#player-count').textContent = setup.players.length;
-    $('#player-input').disabled = setup.players.length >= MAX_PLAYERS;
+    const full = setup.players.length >= MAX_PLAYERS;
+    $('#player-input').disabled = full;
+    $('#player-input').placeholder = full ? T('The table is full') : T('Add a player…');
     validate();
   }
 
@@ -559,7 +565,13 @@
         { cat: esc(T(CATEGORIES[setup.rules.soloCategory].label)) })}</span>`;
       return;
     }
-    if (!enough) { el.textContent = T('Add at least 2 players to begin.'); return; }
+    if (!enough) {
+      const missing = 2 - setup.players.length;
+      el.innerHTML = `<span class="warn">${missing === 1
+        ? T('One more player and you can start.')
+        : T('Add at least 2 players to begin.')}</span>`;
+      return;
+    }
 
     const solo = isSolo();
     const oneEach = setup.rules.challengeMode === 'one-each';

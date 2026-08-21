@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Veto Trivia — Veterinary Trivia Game</title>
+<meta name="description" content="Veto Trivia — a veterinary trivia game for the whole practice. Two dice, seven disciplines, and a CPD record for everyone who played.">
+<meta name="theme-color" content="#0e1211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f2" media="(prefers-color-scheme: light)">
+<!-- Inter for the interface, Bricolage Grotesque for headlines. Both are
+     progressive: the stack in --font/--font-display falls back to the
+     system faces, so the game still reads correctly offline or from the
+     file system, where these never arrive. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 <script src="js/theme.js"></script>
@@ -28,76 +38,210 @@
      ================================================================== -->
 <section id="screen-landing" class="screen">
   <div class="landing-scroll">
-   <div class="landing-wrap">
 
+    <!-- The bar stays with the page: on a long marketing scroll the way
+         in has to be reachable from any point in it, not only the top. -->
     <header class="landing-top">
-      <!-- Not .mini-brand: that one is the game topbar's, and it is hidden
-           on narrow screens where the topbar has no room for it. The
-           landing page always has room, and always wants its name on it. -->
-      <span class="landing-brand">🐾 Veto<b>Trivia</b></span>
-      <div class="landing-top-actions">
-        <div class="lang-switch small" id="lang-switch-landing" role="group" data-i18n-aria aria-label="Language"></div>
-        <button type="button" class="icon-btn theme-btn" id="theme-btn-landing" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
-        <button type="button" class="btn btn-ghost subtle" id="landing-signin" data-i18n>Sign in</button>
+      <div class="landing-top-inner">
+        <!-- Not .mini-brand: that one is the game topbar's, and it is hidden
+             on narrow screens where the topbar has no room for it. The
+             landing page always has room, and always wants its name on it. -->
+        <span class="landing-brand"><span class="brand-glyph" aria-hidden="true">🐾</span> Veto<b>Trivia</b></span>
+        <div class="landing-top-actions">
+          <div class="lang-switch small" id="lang-switch-landing" role="group" data-i18n-aria aria-label="Language"></div>
+          <button type="button" class="icon-btn theme-btn" id="theme-btn-landing" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
+          <button type="button" class="btn btn-ghost subtle" id="landing-signin" data-i18n>Sign in</button>
+        </div>
       </div>
     </header>
 
-    <div class="landing-hero">
-      <p class="landing-kicker" data-i18n>Veterinary CPD for the whole practice</p>
-      <h1 data-i18n-html>Two dice. Seven disciplines.<br>A CPD record for everyone who played.</h1>
-      <p class="landing-lead" id="landing-lead"></p>
-      <div class="landing-cta">
-        <button type="button" class="btn btn-primary btn-lg" id="landing-signup" data-i18n>Create a practice</button>
-        <button type="button" class="btn btn-ghost btn-lg" id="landing-demo" data-i18n>Try a demo game</button>
+    <div class="landing-wrap">
+
+      <!-- ---------------- HERO ---------------- -->
+      <div class="landing-hero">
+        <div class="hero-copy">
+          <p class="landing-kicker"><span class="kicker-dot" aria-hidden="true"></span><span data-i18n>Veterinary CPD for the whole practice</span></p>
+          <h1 data-i18n-html>Two dice. Seven disciplines.<br>A CPD record for everyone who played.</h1>
+          <p class="landing-lead" id="landing-lead"></p>
+          <div class="landing-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="landing-signup" data-i18n>Create a practice</button>
+            <button type="button" class="btn btn-ghost btn-lg" id="landing-demo" data-i18n>Try a demo game</button>
+          </div>
+          <p class="landing-cta-note" id="landing-demo-note"></p>
+        </div>
+
+        <!-- A still of the board, not decoration: the two dice that drive
+             the game, the card they deal, and the seven disciplines they
+             land on. Purely presentational, so it is hidden from readers
+             who would otherwise be read a game they cannot play here. -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hv-dice">
+            <div class="hv-die hv-die-cat">
+              <span class="hv-die-label" data-i18n>Discipline</span>
+              <span class="hv-die-face">🧠</span>
+              <span class="hv-die-value" data-i18n>Neurology</span>
+            </div>
+            <div class="hv-die hv-die-diff">
+              <span class="hv-die-label" data-i18n>Difficulty</span>
+              <span class="hv-die-face">🟠</span>
+              <span class="hv-die-value" data-i18n>Hard · 3 pts</span>
+            </div>
+          </div>
+
+          <div class="hv-card">
+            <div class="hv-card-top">
+              <span class="hv-tag hv-tag-neuro">🧠 <span data-i18n>Neurology</span></span>
+              <span class="hv-tag hv-tag-hard">🟠 <span data-i18n>Hard</span></span>
+              <span class="hv-timer">0:42</span>
+            </div>
+            <p class="hv-q" data-i18n>Which cranial nerve is most often affected in idiopathic facial paralysis?</p>
+            <div class="hv-choices">
+              <span class="hv-choice"><i>A</i><span data-i18n>Trigeminal (CN V)</span></span>
+              <span class="hv-choice is-right"><i>B</i><span data-i18n>Facial (CN VII)</span></span>
+            </div>
+          </div>
+
+          <div class="hv-rail">
+            <span class="hv-cat" style="--c:#ff4d5e">❤️</span>
+            <span class="hv-cat" style="--c:#37d67a">🧠</span>
+            <span class="hv-cat" style="--c:#ff9330">🦠</span>
+            <span class="hv-cat" style="--c:#ffd23f">🍽️</span>
+            <span class="hv-cat" style="--c:#4d8dff">🫘</span>
+            <span class="hv-cat" style="--c:#b06cff">🦋</span>
+            <span class="hv-cat" style="--c:#00d9d0">🚑</span>
+          </div>
+        </div>
       </div>
-      <p class="landing-cta-note" id="landing-demo-note"></p>
+
+      <!-- ---------------- HOW IT GOES ---------------- -->
+      <ol class="landing-steps">
+        <li>
+          <span class="ls-no">1</span>
+          <b data-i18n>Gather the table</b>
+          <em data-i18n>Add everyone playing, set the house rules, pick how long you have.</em>
+        </li>
+        <li>
+          <span class="ls-no">2</span>
+          <b data-i18n>Throw the dice</b>
+          <em data-i18n>The dice choose the discipline and the difficulty. Answer, steal, argue.</em>
+        </li>
+        <li>
+          <span class="ls-no">3</span>
+          <b data-i18n>Keep the evidence</b>
+          <em data-i18n>Everyone confirms they were there and writes a reflection. Print or keep.</em>
+        </li>
+      </ol>
+
+      <!-- ---------------- THE PRODUCT STORY ---------------- -->
+      <section class="story">
+        <div class="story-copy">
+          <span class="story-eyebrow" data-i18n>The game</span>
+          <h2 data-i18n>A game, not a webinar</h2>
+          <p data-i18n>Two dice pick the discipline and the difficulty. Players race to finish a challenge, steal each other's missed cards and argue about the answers. Half an hour over lunch, or a long evening — you choose the length before you start.</p>
+          <ul class="story-list">
+            <li data-i18n>Monkeys, escapes, streaks and steals — all optional</li>
+            <li data-i18n>Answer out loud and let the game score it</li>
+            <li data-i18n>One screen, the whole room around it</li>
+          </ul>
+        </div>
+        <div class="story-visual" aria-hidden="true">
+          <div class="sv-rules">
+            <div class="sv-rule"><span class="sv-ico">🐒</span><b data-i18n>Monkeys</b><span class="sv-val">2</span></div>
+            <div class="sv-rule"><span class="sv-ico">🪂</span><b data-i18n>Escapes</b><span class="sv-val">3</span></div>
+            <div class="sv-rule"><span class="sv-ico">🔥</span><b data-i18n>Streak</b><span class="sv-val">3</span></div>
+            <div class="sv-rule"><span class="sv-ico">⚡</span><b data-i18n>Steal on a miss</b><span class="sv-val sv-on" data-i18n>On</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="story story-flip">
+        <div class="story-copy">
+          <span class="story-eyebrow" data-i18n>The evidence</span>
+          <h2 data-i18n>Evidence, made as you play</h2>
+          <p data-i18n>Every session produces one record per person: the date, the elapsed hours, the disciplines covered and a reflection they write in their own words. Each player taps their own name to confirm they were there.</p>
+          <ul class="story-list">
+            <li data-i18n>One record per participant, dated and numbered</li>
+            <li data-i18n>Self-confirmed attendance, not asserted by the host</li>
+            <li data-i18n>Prints to A4, one person per page</li>
+          </ul>
+        </div>
+        <div class="story-visual" aria-hidden="true">
+          <div class="sv-record">
+            <div class="svr-head"><b>Veto<span>Trivia</span></b><span class="svr-id">VT-2026-0148</span></div>
+            <div class="svr-rows">
+              <div><span data-i18n>Date</span><b>12 March 2026</b></div>
+              <div><span data-i18n>Duration</span><b>1 h 25 min</b></div>
+              <div><span data-i18n>Disciplines</span><b>❤️ 🧠 🦠 🍽️ 🚑</b></div>
+              <div><span data-i18n>Participation</span><b class="svr-ok">✓ <span data-i18n>Confirmed</span></b></div>
+            </div>
+            <div class="svr-reflect"><span data-i18n>Reflection</span><p>“Missed two on feline hyperthyroidism — reading up on methimazole dosing this week.”</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="story">
+        <div class="story-copy">
+          <span class="story-eyebrow" data-i18n>The account</span>
+          <h2 data-i18n>Your practice, on its own</h2>
+          <p data-i18n>Records belong to the practice account and are never mixed with another's. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.</p>
+          <ul class="story-list">
+            <li data-i18n>One account for the practice, any number of devices</li>
+            <li data-i18n>Records scoped to your practice and nobody else's</li>
+            <li data-i18n>Signing out takes them off the machine</li>
+          </ul>
+        </div>
+        <div class="story-visual" aria-hidden="true">
+          <div class="sv-lock"><span>🔒</span></div>
+        </div>
+      </section>
+
+      <!-- ---------------- CLOSING CTA ---------------- -->
+      <div class="landing-close">
+        <h2 data-i18n>Roll the dice at lunch. Leave with the paperwork done.</h2>
+        <div class="landing-cta">
+          <button type="button" class="btn btn-primary btn-lg" id="landing-signup-2" data-i18n>Create a practice</button>
+          <button type="button" class="btn btn-ghost btn-lg" id="landing-demo-2" data-i18n>Try a demo game</button>
+        </div>
+      </div>
+
+      <!-- The same words the records themselves carry (js/cpd.js). Saying it
+           here as well means nobody buys this believing it is something it
+           is not. -->
+      <footer class="landing-foot">
+        <p class="landing-smallprint" data-i18n>Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.</p>
+      </footer>
+
     </div>
-
-    <div class="landing-points">
-      <div class="landing-point">
-        <span class="lp-icon" aria-hidden="true">🎲</span>
-        <h2 data-i18n>A game, not a webinar</h2>
-        <p data-i18n>Two dice pick the discipline and the difficulty. Players race to finish a challenge, steal each other's missed cards and argue about the answers. Half an hour over lunch, or a long evening — you choose the length before you start.</p>
-      </div>
-      <div class="landing-point">
-        <span class="lp-icon" aria-hidden="true">📋</span>
-        <h2 data-i18n>Evidence, made as you play</h2>
-        <p data-i18n>Every session produces one record per person: the date, the elapsed hours, the disciplines covered and a reflection they write in their own words. Each player taps their own name to confirm they were there.</p>
-      </div>
-      <div class="landing-point">
-        <span class="lp-icon" aria-hidden="true">🔒</span>
-        <h2 data-i18n>Your practice, on its own</h2>
-        <p data-i18n>Records belong to the practice account and are never mixed with another's. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.</p>
-      </div>
-    </div>
-
-    <!-- The same words the records themselves carry (js/cpd.js). Saying it
-         here as well means nobody buys this believing it is something it
-         is not. -->
-    <p class="landing-smallprint" data-i18n>Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.</p>
-
-   </div>
   </div>
 </section>
 
 
 <!-- ============================== SETUP ============================== -->
 <section id="screen-setup" class="screen">
-  <div class="setup-wrap">
+  <div class="setup-scroll">
 
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true"><span>🐾</span></div>
-      <div class="brand-text">
-        <h1>Veto<span>Trivia</span></h1>
-        <p class="tagline" data-i18n>Two dice. Seven disciplines. One challenge to finish.</p>
-      </div>
-      <div class="brand-actions">
-        <button type="button" class="btn btn-ghost subtle" data-auth-btn hidden>👤 Sign in</button>
-        <button type="button" class="btn btn-ghost subtle" id="open-dashboard" data-i18n>📋 CPD records</button>
-        <div class="lang-switch" id="lang-switch-setup" role="group" data-i18n-aria aria-label="Language"></div>
-        <button type="button" class="icon-btn theme-btn" id="theme-btn-setup" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
+    <!-- The app bar. Sticky, because on a phone the setup screen is
+         several times taller than the window and the account controls
+         are otherwise unreachable without scrolling back up. -->
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span>🐾</span></div>
+          <div class="brand-text">
+            <h1>Veto<span>Trivia</span></h1>
+            <p class="tagline" data-i18n>Two dice. Seven disciplines. One challenge to finish.</p>
+          </div>
+        </div>
+        <div class="brand-actions">
+          <button type="button" class="btn btn-ghost subtle" data-auth-btn hidden>👤 Sign in</button>
+          <button type="button" class="btn btn-ghost subtle" id="open-dashboard" data-i18n>📋 CPD records</button>
+          <div class="lang-switch" id="lang-switch-setup" role="group" data-i18n-aria aria-label="Language"></div>
+          <button type="button" class="icon-btn theme-btn" id="theme-btn-setup" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
+        </div>
       </div>
     </header>
+
+    <div class="setup-wrap">
 
     <!-- Only in demo mode. Says what the visitor is actually holding, in
          the place they are deciding to press Start — a demo that does not
@@ -122,7 +266,7 @@
         </div>
         <form id="add-player-form" class="add-row" autocomplete="off">
           <input id="player-input" type="text" data-i18n-placeholder placeholder="Add a player…" maxlength="18" data-i18n-aria aria-label="Player name">
-          <button type="submit" class="btn btn-add" data-i18n-aria aria-label="Add player">+</button>
+          <button type="submit" class="btn btn-primary btn-add" data-i18n-aria aria-label="Add player"><span aria-hidden="true">+</span></button>
         </form>
         <ul id="player-list" class="player-list"></ul>
         <p class="hint" id="player-hint" data-i18n>Add at least 2 players. Everyone plays around this one screen, taking turns.</p>
@@ -130,45 +274,75 @@
 
       <!-- ---------- House rules ---------- -->
       <div class="panel" id="panel-rules">
-        <div class="panel-head"><h2 data-i18n>House Rules</h2></div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon monkey">🐒</span><div><b data-i18n>Monkeys</b><em data-i18n>Ask a friend for a hint</em></div></div>
-          <div class="stepper"><button type="button" data-rule="monkeys" data-delta="-1">−</button><span id="rule-monkeys">2</span><button type="button" data-rule="monkeys" data-delta="1">+</button></div>
+        <div class="panel-head">
+          <h2 data-i18n>House Rules</h2>
+          <span class="counter subtle-note" data-i18n>Optional — the defaults play well</span>
         </div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon escape">🪂</span><div><b data-i18n>Escapes</b><em data-i18n>Throw the dice again</em></div></div>
-          <div class="stepper"><button type="button" data-rule="escapes" data-delta="-1">−</button><span id="rule-escapes">3</span><button type="button" data-rule="escapes" data-delta="1">+</button></div>
-        </div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon streak">🔥</span><div><b data-i18n>Streak</b><em data-i18n>Answer right, go again — max in a row</em></div></div>
-          <div class="stepper"><button type="button" data-rule="streakLimit" data-delta="-1">−</button><span id="rule-streakLimit">3</span><button type="button" data-rule="streakLimit" data-delta="1">+</button></div>
-        </div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon steal">⚡</span><div><b data-i18n>Steal on a miss</b><em data-i18n>A missed card goes up for grabs</em></div></div>
-          <div class="seg small" id="steal-picker">
-            <button type="button" class="seg-btn active" data-steal="1" data-i18n>On</button>
-            <button type="button" class="seg-btn" data-steal="0" data-i18n>Off</button>
+        <div class="rule-grid">
+
+          <div class="rule-card">
+            <span class="help-icon monkey" aria-hidden="true">🐒</span>
+            <div class="rule-text"><b data-i18n>Monkeys</b><em data-i18n>Ask a friend for a hint</em></div>
+            <div class="stepper" role="group" data-i18n-aria aria-label="Monkeys">
+              <button type="button" data-rule="monkeys" data-delta="-1" data-i18n-aria aria-label="Fewer">−</button>
+              <span id="rule-monkeys" aria-live="polite">2</span>
+              <button type="button" data-rule="monkeys" data-delta="1" data-i18n-aria aria-label="More">+</button>
+            </div>
           </div>
-        </div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon timer">⏱️</span><div><b data-i18n>Timer</b><em data-i18n>Per question</em></div></div>
-          <div class="seg small" id="timer-picker">
-            <button type="button" class="seg-btn active" data-timer="0" data-i18n>Off</button>
-            <button type="button" class="seg-btn" data-timer="30">30s</button>
-            <button type="button" class="seg-btn" data-timer="60">60s</button>
-            <button type="button" class="seg-btn" data-timer="90">90s</button>
+
+          <div class="rule-card">
+            <span class="help-icon escape" aria-hidden="true">🪂</span>
+            <div class="rule-text"><b data-i18n>Escapes</b><em data-i18n>Throw the dice again</em></div>
+            <div class="stepper" role="group" data-i18n-aria aria-label="Escapes">
+              <button type="button" data-rule="escapes" data-delta="-1" data-i18n-aria aria-label="Fewer">−</button>
+              <span id="rule-escapes" aria-live="polite">3</span>
+              <button type="button" data-rule="escapes" data-delta="1" data-i18n-aria aria-label="More">+</button>
+            </div>
           </div>
-        </div>
-        <div class="rule-row">
-          <div class="rule-label"><span class="help-icon voice">🎤</span><div><b data-i18n>Say it out loud</b><em data-i18n>The game scores your answer</em></div></div>
-          <div class="seg small" id="voice-picker">
-            <button type="button" class="seg-btn active" data-voice="0" data-i18n>Off</button>
-            <button type="button" class="seg-btn" data-voice="1" data-i18n>On</button>
+
+          <div class="rule-card">
+            <span class="help-icon streak" aria-hidden="true">🔥</span>
+            <div class="rule-text"><b data-i18n>Streak</b><em data-i18n>Answer right, go again — max in a row</em></div>
+            <div class="stepper" role="group" data-i18n-aria aria-label="Streak">
+              <button type="button" data-rule="streakLimit" data-delta="-1" data-i18n-aria aria-label="Fewer">−</button>
+              <span id="rule-streakLimit" aria-live="polite">3</span>
+              <button type="button" data-rule="streakLimit" data-delta="1" data-i18n-aria aria-label="More">+</button>
+            </div>
           </div>
-        </div>
-        <div class="rule-sub" id="voice-detail" hidden>
-          <div class="voice-langs" id="voice-lang-picker" role="group" data-i18n-aria aria-label="Answer language"></div>
-          <p class="hint" id="voice-hint"></p>
+
+          <div class="rule-card">
+            <span class="help-icon steal" aria-hidden="true">⚡</span>
+            <div class="rule-text"><b data-i18n>Steal on a miss</b><em data-i18n>A missed card goes up for grabs</em></div>
+            <div class="seg small" id="steal-picker" role="group" data-i18n-aria aria-label="Steal on a miss">
+              <button type="button" class="seg-btn active" data-steal="1" data-i18n>On</button>
+              <button type="button" class="seg-btn" data-steal="0" data-i18n>Off</button>
+            </div>
+          </div>
+
+          <div class="rule-card rule-card-wide">
+            <span class="help-icon timer" aria-hidden="true">⏱️</span>
+            <div class="rule-text"><b data-i18n>Timer</b><em data-i18n>Per question</em></div>
+            <div class="seg small" id="timer-picker" role="group" data-i18n-aria aria-label="Timer">
+              <button type="button" class="seg-btn active" data-timer="0" data-i18n>Off</button>
+              <button type="button" class="seg-btn" data-timer="30">30s</button>
+              <button type="button" class="seg-btn" data-timer="60">60s</button>
+              <button type="button" class="seg-btn" data-timer="90">90s</button>
+            </div>
+          </div>
+
+          <div class="rule-card rule-card-wide">
+            <span class="help-icon voice" aria-hidden="true">🎤</span>
+            <div class="rule-text"><b data-i18n>Say it out loud</b><em data-i18n>The game scores your answer</em></div>
+            <div class="seg small" id="voice-picker" role="group" data-i18n-aria aria-label="Say it out loud">
+              <button type="button" class="seg-btn active" data-voice="0" data-i18n>Off</button>
+              <button type="button" class="seg-btn" data-voice="1" data-i18n>On</button>
+            </div>
+            <div class="rule-sub" id="voice-detail" hidden>
+              <div class="voice-langs" id="voice-lang-picker" role="group" data-i18n-aria aria-label="Answer language"></div>
+              <p class="hint" id="voice-hint"></p>
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -179,23 +353,33 @@
       <div class="panel" id="panel-challenge">
         <div class="panel-head">
           <h2 data-i18n>The Challenge</h2>
-          <div class="seg" id="challenge-mode" role="group" aria-label="Challenge mode">
+        </div>
+
+        <div class="field-block">
+          <p class="field-label" data-i18n>Who races what</p>
+          <div class="seg seg-block" id="challenge-mode" role="group" data-i18n-aria aria-label="Challenge mode">
             <button type="button" class="seg-btn active" data-mode="same" data-i18n>Same for all</button>
             <button type="button" class="seg-btn" data-mode="one-each" data-i18n>One each</button>
             <button type="button" class="seg-btn" data-mode="one-cat" data-i18n>One discipline</button>
           </div>
         </div>
+
         <!-- Only shown in one-discipline mode: which discipline the whole
              table plays all game. -->
-        <div class="solo-cat" id="solo-cat" hidden>
+        <div class="solo-cat field-block" id="solo-cat" hidden>
           <p class="solo-cat-lead" data-i18n>Tonight's discipline — the category die stays in the box.</p>
           <div class="cat-chips" id="solo-cat-picker" role="group" data-i18n-aria aria-label="Discipline"></div>
         </div>
-        <div class="seg wide" id="tier-picker" role="group" aria-label="Game length">
-          <button type="button" class="seg-btn active" data-tier="short"><span data-i18n>Short</span> <em data-i18n>~30-45 min</em></button>
-          <button type="button" class="seg-btn" data-tier="standard"><span data-i18n>Standard</span> <em data-i18n>~45 min-1.5 h</em></button>
-          <button type="button" class="seg-btn" data-tier="marathon"><span data-i18n>Marathon</span> <em data-i18n>2 h+</em></button>
+
+        <div class="field-block">
+          <p class="field-label" data-i18n>How long you have</p>
+          <div class="seg wide" id="tier-picker" role="group" data-i18n-aria aria-label="Game length">
+            <button type="button" class="seg-btn active" data-tier="short"><span data-i18n>Short</span> <em data-i18n>~30-45 min</em></button>
+            <button type="button" class="seg-btn" data-tier="standard"><span data-i18n>Standard</span> <em data-i18n>~45 min-1.5 h</em></button>
+            <button type="button" class="seg-btn" data-tier="marathon"><span data-i18n>Marathon</span> <em data-i18n>2 h+</em></button>
+          </div>
         </div>
+
         <div id="challenge-cards" class="challenge-cards"></div>
       </div>
 
@@ -219,12 +403,16 @@
 
     </div>
 
+    </div><!-- /setup-wrap -->
+
     <!-- Pinned to the foot of the setup screen: the button stays in reach
          whatever the window height, and reads back what it is about to
          start rather than sitting on its own below the fold. -->
     <div class="start-bar">
-      <p class="start-recap" id="start-recap"></p>
-      <button id="start-btn" class="btn btn-primary btn-start" disabled data-i18n>Start the game</button>
+      <div class="start-bar-inner">
+        <p class="start-recap" id="start-recap" aria-live="polite"></p>
+        <button id="start-btn" class="btn btn-primary btn-start" disabled data-i18n>Start the game</button>
+      </div>
     </div>
   </div>
 </section>

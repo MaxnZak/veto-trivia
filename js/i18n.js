@@ -67,6 +67,61 @@ const I18N = (() => {
   const DICT = { fr: {}, es: {} };
 
   Object.assign(DICT.fr, {
+    'Discipline': 'Discipline',
+    'Escapes': '\u00c9chappatoires',
+    'Date': 'Date',
+    'Disciplines': 'Disciplines',
+    'Participation': 'Participation',
+    /* --- index.html: the redesigned landing page --- */
+    'Difficulty': 'Difficulté',
+    'Hard \u00b7 3 pts': 'Difficile \u00b7 3 pts',
+    'Which cranial nerve is most often affected in idiopathic facial paralysis?':
+      'Quel nerf cr\u00e2nien est le plus souvent atteint dans la paralysie faciale idiopathique\u00a0?',
+    'Trigeminal (CN V)': 'Trijumeau (NC V)',
+    'Facial (CN VII)': 'Facial (NC VII)',
+    'Gather the table': 'R\u00e9unissez la table',
+    'Add everyone playing, set the house rules, pick how long you have.':
+      'Ajoutez tous les joueurs, r\u00e9glez les r\u00e8gles de la maison, choisissez le temps dont vous disposez.',
+    'Throw the dice': 'Lancez les d\u00e9s',
+    'The dice choose the discipline and the difficulty. Answer, steal, argue.':
+      'Les d\u00e9s choisissent la discipline et la difficult\u00e9. R\u00e9pondez, volez, discutez.',
+    'Keep the evidence': 'Gardez la preuve',
+    'Everyone confirms they were there and writes a reflection. Print or keep.':
+      'Chacun confirme sa pr\u00e9sence et r\u00e9dige sa r\u00e9flexion. \u00c0 imprimer ou \u00e0 conserver.',
+    'The game': 'Le jeu',
+    'The evidence': 'La preuve',
+    'The account': 'Le compte',
+    'Monkeys, escapes, streaks and steals — all optional':
+      'Singes, \u00e9chappatoires, s\u00e9ries et vols \u2014 tout est optionnel',
+    'Answer out loud and let the game score it':
+      'R\u00e9pondez \u00e0 voix haute et laissez le jeu vous noter',
+    'One screen, the whole room around it': 'Un seul \u00e9cran, toute la salle autour',
+    'One record per participant, dated and numbered':
+      'Un relev\u00e9 par participant, dat\u00e9 et num\u00e9rot\u00e9',
+    'Self-confirmed attendance, not asserted by the host':
+      'Pr\u00e9sence confirm\u00e9e par chacun, pas affirm\u00e9e par l\u2019organisateur',
+    'Prints to A4, one person per page': 'S\u2019imprime en A4, une personne par page',
+    'One account for the practice, any number of devices':
+      'Un compte pour la clinique, sur autant d\u2019appareils que vous voulez',
+    'Records scoped to your practice and nobody else\u0027s':
+      'Des relev\u00e9s r\u00e9serv\u00e9s \u00e0 votre clinique et \u00e0 aucune autre',
+    'Signing out takes them off the machine':
+      'La d\u00e9connexion les retire de l\u2019appareil',
+    'Duration': 'Dur\u00e9e',
+    'Disciplines': 'Disciplines',
+    'Participation': 'Participation',
+    'Confirmed': 'Confirm\u00e9e',
+    'Reflection': 'R\u00e9flexion',
+    'Roll the dice at lunch. Leave with the paperwork done.':
+      'Lancez les d\u00e9s \u00e0 midi. Repartez avec les papiers faits.',
+
+    /* --- index.html: the setup screen --- */
+    'Optional \u2014 the defaults play well': 'Facultatif \u2014 les r\u00e9glages par d\u00e9faut fonctionnent bien',
+    'Who races what': 'Qui court apr\u00e8s quoi',
+    'How long you have': 'Le temps dont vous disposez',
+    'Nobody at the table yet': 'Personne \u00e0 table pour l\u2019instant',
+    'The table is full': 'La table est compl\u00e8te',
+    'One more player and you can start.': 'Encore un joueur et vous pouvez commencer.',
     /* --- index.html: the landing page --- */
     'Veterinary CPD for the whole practice': 'La formation continue vétérinaire pour toute la clinique',
     'Two dice. Seven disciplines.<br>A CPD record for everyone who played.':
@@ -303,6 +358,61 @@ const I18N = (() => {
   });
 
   Object.assign(DICT.es, {
+    'Discipline': 'Disciplina',
+    'Escapes': 'Escapes',
+    'Date': 'Fecha',
+    'Disciplines': 'Disciplinas',
+    'Participation': 'Participaci\u00f3n',
+    /* --- index.html: the redesigned landing page --- */
+    'Difficulty': 'Dificultad',
+    'Hard \u00b7 3 pts': 'Dif\u00edcil \u00b7 3 pts',
+    'Which cranial nerve is most often affected in idiopathic facial paralysis?':
+      '\u00bfQu\u00e9 par craneal se afecta con m\u00e1s frecuencia en la par\u00e1lisis facial idiop\u00e1tica?',
+    'Trigeminal (CN V)': 'Trig\u00e9mino (PC V)',
+    'Facial (CN VII)': 'Facial (PC VII)',
+    'Gather the table': 'Re\u00fanan la mesa',
+    'Add everyone playing, set the house rules, pick how long you have.':
+      'A\u00f1adan a todos los jugadores, ajusten las reglas de la casa y elijan cu\u00e1nto tiempo tienen.',
+    'Throw the dice': 'Tiren los dados',
+    'The dice choose the discipline and the difficulty. Answer, steal, argue.':
+      'Los dados eligen la disciplina y la dificultad. Respondan, roben, discutan.',
+    'Keep the evidence': 'Gu\u00e1rdense la prueba',
+    'Everyone confirms they were there and writes a reflection. Print or keep.':
+      'Cada persona confirma que estuvo y escribe su reflexi\u00f3n. Imprimir o guardar.',
+    'The game': 'El juego',
+    'The evidence': 'La prueba',
+    'The account': 'La cuenta',
+    'Monkeys, escapes, streaks and steals — all optional':
+      'Monos, escapes, rachas y robos \u2014 todo opcional',
+    'Answer out loud and let the game score it':
+      'Responde en voz alta y deja que el juego lo puntu\u00e9',
+    'One screen, the whole room around it': 'Una sola pantalla, toda la sala alrededor',
+    'One record per participant, dated and numbered':
+      'Un registro por participante, fechado y numerado',
+    'Self-confirmed attendance, not asserted by the host':
+      'Asistencia confirmada por cada persona, no afirmada por quien organiza',
+    'Prints to A4, one person per page': 'Se imprime en A4, una persona por p\u00e1gina',
+    'One account for the practice, any number of devices':
+      'Una cuenta para la cl\u00ednica, en todos los dispositivos que quieran',
+    'Records scoped to your practice and nobody else\u0027s':
+      'Registros limitados a su cl\u00ednica y a ninguna otra',
+    'Signing out takes them off the machine':
+      'Cerrar sesi\u00f3n los retira del equipo',
+    'Duration': 'Duraci\u00f3n',
+    'Disciplines': 'Disciplinas',
+    'Participation': 'Participaci\u00f3n',
+    'Confirmed': 'Confirmada',
+    'Reflection': 'Reflexi\u00f3n',
+    'Roll the dice at lunch. Leave with the paperwork done.':
+      'Tiren los dados a mediod\u00eda. Salgan con el papeleo hecho.',
+
+    /* --- index.html: the setup screen --- */
+    'Optional \u2014 the defaults play well': 'Opcional \u2014 los ajustes por defecto funcionan bien',
+    'Who races what': 'Qui\u00e9n compite por qu\u00e9',
+    'How long you have': 'Cu\u00e1nto tiempo tienen',
+    'Nobody at the table yet': 'A\u00fan no hay nadie en la mesa',
+    'The table is full': 'La mesa est\u00e1 completa',
+    'One more player and you can start.': 'Un jugador m\u00e1s y pueden empezar.',
     /* --- index.html: the landing page --- */
     'Veterinary CPD for the whole practice': 'Formación continua veterinaria para toda la clínica',
     'Two dice. Seven disciplines.<br>A CPD record for everyone who played.':
