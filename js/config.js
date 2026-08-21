@@ -198,3 +198,26 @@ const PLAYER_COLORS = [
 ];
 
 const MAX_PLAYERS = 15;
+
+/* ============================================================
+   PALETTE AND THEME
+
+   Every colour above was picked to glow on a near-black page. On the
+   light theme the same hues have to sit on white, where a neon yellow
+   is simply invisible — so each one has an ink counterpart of the same
+   hue, darkened until it reads as text. ink() is what the renderers
+   call; it is the identity on the dark theme.
+   ============================================================ */
+const INK_LIGHT = {
+  '#ff4d5e': '#c8213a', '#37d67a': '#12924c', '#ff9330': '#a1560d',
+  '#ffd23f': '#8a5a00', '#4d8dff': '#2b5fd0', '#b06cff': '#6d34d6',
+  '#00d9d0': '#06786f', '#ff6fb5': '#c02a76', '#8de04a': '#4a8f16',
+  '#ff8a5c': '#b8501f', '#5ce1e6': '#0b7f88', '#c792ea': '#7a3fb0',
+  '#f7b267': '#96601a', '#7bdff2': '#12707f', '#e56399': '#b03060',
+};
+
+/** The colour to actually paint with, for the theme in force. */
+function ink(hex) {
+  if (typeof THEME === 'undefined' || THEME.get() !== 'light') return hex;
+  return INK_LIGHT[String(hex).toLowerCase()] || hex;
+}

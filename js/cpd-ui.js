@@ -104,9 +104,9 @@ const CPDUI = (() => {
       return `
         <li>
           <button type="button" class="attend-row ${on ? 'on' : ''}" data-confirm="${esc(p.id)}">
-            <span class="attend-tick" style="border-color:${p.color}">${on ? '✓' : ''}</span>
+            <span class="attend-tick" style="border-color:${ink(p.color)}">${on ? '✓' : ''}</span>
             <span class="attend-who">
-              <b style="color:${p.color}">${esc(p.name)}</b>
+              <b style="color:${ink(p.color)}">${esc(p.name)}</b>
               <em>${T('{n} questions faced', { n: faced })}</em>
             </span>
             <span class="attend-state">${on ? T('I took part in this session') : T('Tap to confirm')}</span>
@@ -288,7 +288,7 @@ const CPDUI = (() => {
           ${rec.outcomes.map((o) => {
             const band = Outcomes.band(o.difficulty);
             return `<li>
-              <span class="ro-tag" style="border-color:${CATEGORIES[o.category].color};color:${CATEGORIES[o.category].color}">
+              <span class="ro-tag" style="border-color:${ink(CATEGORIES[o.category].color)};color:${ink(CATEGORIES[o.category].color)}">
                 ${CATEGORIES[o.category].icon} ${esc(T(CATEGORIES[o.category].label))} · ${DIFF_DOT[o.difficulty]} ${esc(band.verb)}
               </span>
               <span class="ro-text">${esc(Outcomes.get(o.category, o.difficulty))}</span>
@@ -555,7 +555,7 @@ const CPDUI = (() => {
         <p class="hint">${esc(Outcomes.preamble())}</p>
         ${CATEGORY_IDS.map((c) => `
           <div class="outcome-block">
-            <h4 style="color:${CATEGORIES[c].color}">${CATEGORIES[c].icon} ${esc(T(CATEGORIES[c].label))}</h4>
+            <h4 style="color:${ink(CATEGORIES[c].color)}">${CATEGORIES[c].icon} ${esc(T(CATEGORIES[c].label))}</h4>
             <ul>
               ${rows.filter((r) => r.category === c).map((r) => `
                 <li><b>${DIFF_DOT[r.difficulty]} ${esc(Outcomes.band(r.difficulty).verb)}</b> — ${esc(r.text)}</li>`).join('')}

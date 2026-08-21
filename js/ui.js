@@ -45,6 +45,35 @@
     el.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { FX.play('click'); I18N.setLang(b.dataset.lang); });
   }
 
+  /* ============================================================
+     THEME — the same button in all three headers. js/theme.js owns
+     the choice and the storage; this only shows which way it is set
+     and passes the press along.
+     ============================================================ */
+  function paintThemeButtons() {
+    const light = THEME.get() === 'light';
+    document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+      // The icon is the theme it switches *to*, which is how every
+      // other toggle on the page reads.
+      b.textContent = light ? '🌙' : '☀️';
+    });
+  }
+
+  function wireThemeButtons() {
+    document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+      b.addEventListener('click', () => { FX.play('click'); THEME.toggle(); });
+    });
+    THEME.onChange(() => {
+      paintThemeButtons();
+      // Discipline and player colours are chosen per theme at render
+      // time (see ink() in js/config.js), so the screen has to be drawn
+      // again for the switch to reach them. relabel() is exactly that
+      // pass — it re-renders without touching any game state.
+      relabel(false);
+    });
+    paintThemeButtons();
+  }
+
   function renderLangSwitches() {
     renderLangSwitch('lang-switch-landing');
     renderLangSwitch('lang-switch-setup');
@@ -288,7 +317,7 @@
   function goalPips(goal) {
     return goal.map((g) => {
       const c = CATEGORIES[g.category];
-      return `<span class="goal-pip" style="color:${c.color};border-color:${c.color}55;background:rgba(${c.glow},.10)">
+      return `<span class="goal-pip" style="color:${ink(c.color)};border-color:${ink(c.color)}55;background:rgba(${c.glow},.10)">
                 ${c.icon} ${g.points}<small>pt</small> ${esc(T(c.short))}</span>`;
     }).join('');
   }
@@ -323,7 +352,7 @@
       const n = DIFFICULTY_IDS.reduce((s, d) => s + stats[id][d], 0);
       const on = id === setup.rules.soloCategory;
       return `<button type="button" class="cat-chip ${on ? 'active' : ''} ${n ? '' : 'empty'}" data-solo-cat="${id}"
-                ${on ? `style="border-color:${c.color};background:rgba(${c.glow},.12);color:${c.color}"` : ''}>
+                ${on ? `style="border-color:${ink(c.color)};background:rgba(${c.glow},.12);color:${ink(c.color)}"` : ''}>
                 <span>${c.icon}</span>${esc(T(c.short))}<em>${n}</em>
               </button>`;
     }).join('');
@@ -349,7 +378,7 @@
           ${challengeBody(c)}
         </button>`).join('')
         + `<p class="hint">${T('Only the difficulty die is thrown — every question of the game is <b style="color:{color}">{cat}</b>. A card still pays its colour, and every point is owed to that one discipline.',
-          { color: cat.color, cat: esc(T(cat.label)) })}</p>`;
+          { color: ink(cat.color), cat: esc(T(cat.label)) })}</p>`;
       validate();
       return;
     }
@@ -541,7 +570,7 @@
     const sep = ' <span class="sep">·</span> ';
     el.innerHTML = [
       T('<b>{n}</b> players', { n: setup.players.length }),
-      `<b>${esc(T(c.name))}</b>${solo ? ` <span style="color:${cat.color}">${cat.icon} ${esc(T(cat.label))}</span>` : ''}`,
+      `<b>${esc(T(c.name))}</b>${solo ? ` <span style="color:${ink(cat.color)}">${cat.icon} ${esc(T(cat.label))}</span>` : ''}`,
       `≈ ${c.est} ${T('questions')}${sep}${estHours(c.est)}`,
     ].join(sep);
   }
@@ -630,7 +659,7 @@
           <div class="turn-intro">
             ${onStreak ? `<div class="streak-banner">${I18N.t('🔥 On a roll — question {n} of {limit}', { n: t.streak, limit: S.rules.streakLimit })}</div>` : ''}
             <p class="turn-kicker">${onStreak ? I18N.t('Still you — you earned another') : I18N.t('Round {n} · it\'s your turn', { n: S.round })}</p>
-            <h2 class="turn-name" style="color:${p.color}">${esc(p.name)}</h2>
+            <h2 class="turn-name" style="color:${ink(p.color)}">${esc(p.name)}</h2>
             <p class="turn-sub">${onStreak
               ? I18N.t('Get this one too and {rest}.', { rest: t.streak < S.rules.streakLimit ? I18N.t('you go again') : I18N.t('you still hand over — {limit} in a row is the cap', { limit: S.rules.streakLimit }) })
               : locked
@@ -653,7 +682,7 @@
           <div class="turn-intro">
             <div class="bonus-banner">🐒 ${I18N.t('Monkey reward — free question')}</div>
             <p class="turn-kicker">${I18N.t('You helped. Now claim your card.')}</p>
-            <h2 class="turn-name" style="color:${p.color}">${esc(p.name)}</h2>
+            <h2 class="turn-name" style="color:${ink(p.color)}">${esc(p.name)}</h2>
             <p class="turn-sub">${Game.soloCategory()
               ? I18N.t('No dice. Pick <b>any</b> difficulty you like.')
               : I18N.t('No dice. Pick <b>any</b> category and <b>any</b> difficulty you like.')}</p>
@@ -687,11 +716,11 @@
             ${CATEGORY_IDS.map((c) => {
               const cat = CATEGORIES[c];
               return `<button class="pick" data-cat="${c}"
-                        style="border-color:${cat.color}55;background:rgba(${cat.glow},.07)"
-                        onmouseover="this.style.borderColor='${cat.color}';this.style.boxShadow='0 10px 30px rgba(${cat.glow},.25)'"
-                        onmouseout="this.style.borderColor='${cat.color}55';this.style.boxShadow='none'">
+                        style="border-color:${ink(cat.color)}55;background:rgba(${cat.glow},.07)"
+                        onmouseover="this.style.borderColor='${ink(cat.color)}';this.style.boxShadow='0 10px 30px rgba(${cat.glow},.25)'"
+                        onmouseout="this.style.borderColor='${ink(cat.color)}55';this.style.boxShadow='none'">
                         <span class="pick-icon">${cat.icon}</span>
-                        <span class="pick-name" style="color:${cat.color}">${esc(I18N.t(cat.label))}</span>
+                        <span class="pick-name" style="color:${ink(cat.color)}">${esc(I18N.t(cat.label))}</span>
                       </button>`;
             }).join('')}
           </div>`;
@@ -709,11 +738,11 @@
         const need = g ? g.points - g.have : 0;
         stage.innerHTML = `
           <h2 class="picker-title">🎯 ${I18N.t('Your choice')}</h2>
-          <p class="picker-sub">${cat.icon} <b style="color:${cat.color}">${esc(I18N.t(cat.label))}</b> —
+          <p class="picker-sub">${cat.icon} <b style="color:${ink(cat.color)}">${esc(I18N.t(cat.label))}</b> —
             ${need > 0
               ? (need > 1
-                ? I18N.t('you need <b style="color:{color}">{n} more points</b> there. How greedy are you?', { color: cat.color, n: need })
-                : I18N.t('you need <b style="color:{color}">{n} more point</b> there. How greedy are you?', { color: cat.color, n: need }))
+                ? I18N.t('you need <b style="color:{color}">{n} more points</b> there. How greedy are you?', { color: ink(cat.color), n: need })
+                : I18N.t('you need <b style="color:{color}">{n} more point</b> there. How greedy are you?', { color: ink(cat.color), n: need }))
               : I18N.t('already banked. Nothing to win here — play it for the sport.')}</p>
           <div class="picker-grid">
             ${DIFFICULTY_IDS.map((d) => {
@@ -721,12 +750,12 @@
               const n = Bank.remaining(t.category, d);
               const finishes = need > 0 && df.points >= need;
               return `<button class="pick ${n === 0 ? 'disabled' : ''}" data-diff="${d}"
-                        style="border-color:${df.color}55;background:rgba(${df.glow},.07)"
-                        onmouseover="this.style.borderColor='${df.color}';this.style.boxShadow='0 10px 30px rgba(${df.glow},.25)'"
-                        onmouseout="this.style.borderColor='${df.color}55';this.style.boxShadow='none'">
+                        style="border-color:${ink(df.color)}55;background:rgba(${df.glow},.07)"
+                        onmouseover="this.style.borderColor='${ink(df.color)}';this.style.boxShadow='0 10px 30px rgba(${df.glow},.25)'"
+                        onmouseout="this.style.borderColor='${ink(df.color)}55';this.style.boxShadow='none'">
                         <span class="pick-icon">${DIFF_DOT[d]}</span>
-                        <span class="pick-name" style="color:${df.color}">${esc(I18N.t(df.label))}</span>
-                        <span class="pick-pts" style="color:${df.color}">+${df.points} pt${df.points > 1 ? 's' : ''}</span>
+                        <span class="pick-name" style="color:${ink(df.color)}">${esc(I18N.t(df.label))}</span>
+                        <span class="pick-pts" style="color:${ink(df.color)}">+${df.points} pt${df.points > 1 ? 's' : ''}</span>
                         <span class="pick-meta">${finishes ? I18N.t('finishes it') + ' · ' : ''}${I18N.t('{n} left', { n })}</span>
                       </button>`;
             }).join('')}
@@ -745,8 +774,8 @@
             <p class="turn-kicker">${I18N.t('{p} draws', { p: esc(p.name) })}</p>
             ${diceRow(t.category, t.difficulty)}
             <p class="turn-sub" style="margin-top:24px">
-              <b style="color:${cat.color}">${cat.icon} ${esc(I18N.t(cat.label))}</b> ·
-              <b style="color:${df.color}">${DIFF_DOT[t.difficulty]} ${esc(I18N.t(df.label))}</b>
+              <b style="color:${ink(cat.color)}">${cat.icon} ${esc(I18N.t(cat.label))}</b> ·
+              <b style="color:${ink(df.color)}">${DIFF_DOT[t.difficulty]} ${esc(I18N.t(df.label))}</b>
             </p>
             <div class="center-actions">
               <button class="btn btn-primary btn-lg" id="draw-btn">${I18N.t('Draw the question')}</button>
@@ -777,10 +806,10 @@
           <p class="picker-sub">${I18N.t('<b>{p}</b> missed it. Who buzzed in first? Get it right and the card is yours.', { p: esc(p.name) })}</p>
           <div class="picker-grid">
             ${others.map((o) => `
-              <button class="pick steal-pick-btn" data-stealer="${o.id}" style="border-color:${o.color}55"
-                      onmouseover="this.style.borderColor='${o.color}';this.style.boxShadow='0 10px 30px ${o.color}33'"
-                      onmouseout="this.style.borderColor='${o.color}55';this.style.boxShadow='none'">
-                <span class="pick-icon" style="color:${o.color}">⚡</span>
+              <button class="pick steal-pick-btn" data-stealer="${o.id}" style="border-color:${ink(o.color)}55"
+                      onmouseover="this.style.borderColor='${ink(o.color)}';this.style.boxShadow='0 10px 30px ${ink(o.color)}33'"
+                      onmouseout="this.style.borderColor='${ink(o.color)}55';this.style.boxShadow='none'">
+                <span class="pick-icon" style="color:${ink(o.color)}">⚡</span>
                 <span class="pick-name">${esc(o.name)}</span>
                 <span class="pick-meta">${Game.totalHave(o)}/${Game.totalNeeded(o)} pts</span>
               </button>`).join('')}
@@ -814,9 +843,9 @@
           <p class="picker-sub">${I18N.t('Who do you want a hint from? If their hint lands, <b>they</b> get a free question afterwards.')}</p>
           <div class="picker-grid">
             ${others.map((o) => `
-              <button class="pick" data-helper="${o.id}" style="border-color:${o.color}55;background:rgba(255,255,255,.03)"
-                      onmouseover="this.style.borderColor='${o.color}'" onmouseout="this.style.borderColor='${o.color}55'">
-                <span class="pick-icon" style="color:${o.color}">👤</span>
+              <button class="pick" data-helper="${o.id}" style="border-color:${ink(o.color)}55;background:var(--raise)"
+                      onmouseover="this.style.borderColor='${ink(o.color)}'" onmouseout="this.style.borderColor='${ink(o.color)}55'">
+                <span class="pick-icon" style="color:${ink(o.color)}">👤</span>
                 <span class="pick-name">${esc(o.name)}</span>
                 <span class="pick-meta">${Game.totalHave(o)}/${Game.totalNeeded(o)} pts</span>
               </button>`).join('')}
@@ -883,10 +912,10 @@
         stage.innerHTML = `
           <div class="verdict wide">
             <div class="verdict-emoji">${emoji}</div>
-            <h2 ${winnerP ? `style="color:${winnerP.color}"` : ''}>${esc(headline)}</h2>
+            <h2 ${winnerP ? `style="color:${ink(winnerP.color)}"` : ''}>${esc(headline)}</h2>
             ${sub ? `<p>${esc(sub)}</p>` : ''}
             ${winnerP ? `
-              <div class="card-won" style="border-color:${cat.color};background:rgba(${cat.glow},.12);color:${cat.color}">
+              <div class="card-won" style="border-color:${ink(cat.color)};background:rgba(${cat.glow},.12);color:${ink(cat.color)}">
                 <span class="cw-icon">${cat.icon}</span>
                 <span class="cw-name">${esc(I18N.t(cat.label))}</span>
                 <span class="cw-diff">${DIFF_DOT[t.difficulty]} ${esc(I18N.t(df.label))}</span>
@@ -914,10 +943,10 @@
     if (value === 'choose') return { icon: '🎯', label: I18N.t('YOUR CHOICE'), sub: I18N.t('pick anything'), color: '#ffd23f' };
     if (kind === 'category') {
       const c = CATEGORIES[value];
-      return { icon: c.icon, label: I18N.t(c.label), sub: '', color: c.color };
+      return { icon: c.icon, label: I18N.t(c.label), sub: '', color: ink(c.color) };
     }
     const d = DIFFICULTIES[value];
-    return { icon: DIFF_DOT[value], label: I18N.t(d.label), sub: '', color: d.color };
+    return { icon: DIFF_DOT[value], label: I18N.t(d.label), sub: '', color: ink(d.color) };
   }
 
   function dieHTML(kind, label, value, isRolling) {
@@ -927,10 +956,10 @@
       isRolling ? 'rolling' : (value != null ? 'settled' : ''),
       value === 'choose' ? 'choose-face' : '',
     ].filter(Boolean).join(' ');
-    return `<div class="${cls}" data-die="${kind}" ${f.color && !isRolling ? `style="border-color:${f.color}66;box-shadow:0 0 34px rgba(0,0,0,.4),0 0 24px ${f.color}22"` : ''}>
+    return `<div class="${cls}" data-die="${kind}" ${f.color && !isRolling ? `style="border-color:${ink(f.color)}66;box-shadow:var(--die-shadow),0 0 24px ${ink(f.color)}22"` : ''}>
       <div class="die-label">${label}</div>
       <div class="die-face">${f.icon}</div>
-      <div class="die-value" ${f.color && !isRolling ? `style="color:${f.color}"` : ''}>${esc(f.label)}${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</div>
+      <div class="die-value" ${f.color && !isRolling ? `style="color:${ink(f.color)}"` : ''}>${esc(f.label)}${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</div>
     </div>`;
   }
 
@@ -940,10 +969,10 @@
       against, and the newest player at the table has to see it. */
   function lockedCatHTML(cat) {
     const c = CATEGORIES[cat];
-    return `<div class="die locked" style="border-color:${c.color}66;box-shadow:0 0 34px rgba(0,0,0,.4),0 0 24px ${c.color}22">
+    return `<div class="die locked" style="border-color:${ink(c.color)}66;box-shadow:var(--die-shadow),0 0 24px ${ink(c.color)}22">
       <div class="die-label">${I18N.t('Tonight · Discipline')}</div>
       <div class="die-face">${c.icon}</div>
-      <div class="die-value" style="color:${c.color}">${esc(I18N.t(c.label))}<small>${I18N.t('no dice')}</small></div>
+      <div class="die-value" style="color:${ink(c.color)}">${esc(I18N.t(c.label))}<small>${I18N.t('no dice')}</small></div>
     </div>`;
   }
 
@@ -980,7 +1009,7 @@
       if (!spinning) {
         el.classList.remove('rolling');
         el.classList.add('settled');
-        if (f.color) el.style.boxShadow = `0 0 34px rgba(0,0,0,.4), 0 0 24px ${f.color}33`;
+        if (f.color) el.style.boxShadow = `var(--die-shadow), 0 0 24px ${ink(f.color)}33`;
       }
     };
 
@@ -1047,9 +1076,9 @@
       <div class="qcard ${stealing ? 'stealing' : ''}">
         <div class="qcard-top">
           <div class="qcard-tags">
-            <span class="tag" style="color:${cat.color};border-color:${cat.color}55;background:rgba(${cat.glow},.10)">${cat.icon} ${esc(T(cat.label))}</span>
-            <span class="tag" style="color:${df.color};border-color:${df.color}55;background:rgba(${df.glow},.10)">${DIFF_DOT[t.difficulty]} ${esc(T(df.label))}</span>
-            <span class="tag" style="color:${onSpot.color};border-color:${onSpot.color}55;background:rgba(255,255,255,.04)">👤 ${esc(onSpot.name)}</span>
+            <span class="tag" style="color:${ink(cat.color)};border-color:${ink(cat.color)}55;background:rgba(${cat.glow},.10)">${cat.icon} ${esc(T(cat.label))}</span>
+            <span class="tag" style="color:${ink(df.color)};border-color:${ink(df.color)}55;background:rgba(${df.glow},.10)">${DIFF_DOT[t.difficulty]} ${esc(T(df.label))}</span>
+            <span class="tag" style="color:${ink(onSpot.color)};border-color:${ink(onSpot.color)}55;background:var(--raise)">👤 ${esc(onSpot.name)}</span>
             ${t.isBonus ? `<span class="tag" style="color:#ffd23f;border-color:#ffd23f55;background:rgba(255,210,63,.1)">🐒 ${T('Monkey reward')}</span>` : ''}
             ${(!t.isBonus && t.streak > 1) ? `<span class="tag" style="color:#ff9330;border-color:#ff933055;background:rgba(255,147,48,.1)">🔥 ${T('Streak {n}/{limit}', { n: t.streak, limit: S.rules.streakLimit })}</span>` : ''}
             ${stealing ? `<span class="tag steal-tag">⚡ ${T('Steal')}</span>` : ''}
@@ -1321,14 +1350,14 @@
     // A closed card is not scored out of the answer, so it does not carry
     // the colour's bar — what it carries instead is the single try.
     const need = closed === 'tf'
-      ? T('{dot} say <b style="color:{color}">true or false</b>', { dot: DIFF_DOT[t.difficulty], color: df.color })
+      ? T('{dot} say <b style="color:{color}">true or false</b>', { dot: DIFF_DOT[t.difficulty], color: ink(df.color) })
       : closed === 'mcq'
-        ? T('{dot} name <b style="color:{color}">one option</b>', { dot: DIFF_DOT[t.difficulty], color: df.color })
-        : T('{dot} needs <b style="color:{color}">{pct}</b> of the answer', { dot: DIFF_DOT[t.difficulty], color: df.color, pct: pct(bar) });
+        ? T('{dot} name <b style="color:{color}">one option</b>', { dot: DIFF_DOT[t.difficulty], color: ink(df.color) })
+        : T('{dot} needs <b style="color:{color}">{pct}</b> of the answer', { dot: DIFF_DOT[t.difficulty], color: ink(df.color), pct: pct(bar) });
 
     const head = `
       <div class="voice-head">
-        <span class="voice-who" style="color:${who.color}">🎤 ${esc(who.name)}</span>
+        <span class="voice-who" style="color:${ink(who.color)}">🎤 ${esc(who.name)}</span>
         <span class="voice-need">${need}</span>
         <span class="voice-tries">${used >= tries ? T('no tries left')
           : tries === 1 ? T('one shot') : T('try {n} of {total}', { n: used + 1, total: tries })}</span>
@@ -1436,7 +1465,7 @@
 
     return `<div class="voice-recap">${runs.map((r) => `
       <div class="vr-run">
-        <span class="vr-who" style="color:${r.who.color}">${r.v.tries.some((a) => a.choice != null) ? '👆' : '🎤'} ${esc(r.who.name)}</span>
+        <span class="vr-who" style="color:${ink(r.who.color)}">${r.v.tries.some((a) => a.choice != null) ? '👆' : '🎤'} ${esc(r.who.name)}</span>
         ${r.v.tries.map((a) => `
           <span class="vr-try ${a.pass ? 'pass' : a.near ? 'near' : 'wrong'}">
             “${esc(a.heard)}” <b>${a.closed ? (a.pass ? '✓' : '✕') : pct(a.score)}</b>
@@ -1772,10 +1801,10 @@
     const isSteal = S.phase === 'steal-answer';
     const streak = (!isSteal && !isBonus && S.turn) ? S.turn.streak : 1;
 
-    $('#side-player').style.borderLeftColor = p.color;
+    $('#side-player').style.borderLeftColor = ink(p.color);
     $('#side-player').innerHTML = `
       <div class="sp-top">
-        <div class="sp-avatar" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</div>
+        <div class="sp-avatar" style="background:${ink(p.color)}">${esc(p.name[0].toUpperCase())}</div>
         <div>
           <div class="sp-name">${esc(p.name)}</div>
           <div class="sp-role">${isSteal ? `⚡ ${T('stealing')}` : isBonus ? `🐒 ${T('free question')}`
@@ -1800,18 +1829,18 @@
         const c = CATEGORIES[g.category];
         return `<div class="goal-line">
           <div class="gl-top">
-            <span class="gl-name" style="color:${c.color}">${c.icon} ${esc(T(c.short))}</span>
+            <span class="gl-name" style="color:${ink(c.color)}">${c.icon} ${esc(T(c.short))}</span>
             <span class="gl-count ${g.done ? 'done' : ''}">${g.have}/${g.points}${g.done ? ' ✓' : ''}</span>
           </div>
           ${g.points > 16
             // A one-discipline target runs to 24 or 44 points, and forty-odd
             // pips in a sidebar is a hairline, not a scoreboard. Past that
             // size it reads better as the bar it has become.
-            ? `<div class="gl-bar"><div class="gl-fill" style="width:${(g.have / g.points) * 100}%;background:${c.color};box-shadow:0 0 10px rgba(${c.glow},.5)"></div></div>`
+            ? `<div class="gl-bar"><div class="gl-fill" style="width:${(g.have / g.points) * 100}%;background:${ink(c.color)};box-shadow:0 0 10px rgba(${c.glow},.5)"></div></div>`
             : `<div class="gl-pips ${g.points > 6 ? 'many' : ''}">
             ${Array.from({ length: g.points }, (_, i) =>
               `<span class="pip ${i < g.have ? 'filled' : ''}" ${i < g.have
-                ? `style="background:${c.color};box-shadow:0 0 10px rgba(${c.glow},.6)"` : ''}></span>`).join('')}
+                ? `style="background:${ink(c.color)};box-shadow:0 0 10px rgba(${c.glow},.6)"` : ''}></span>`).join('')}
           </div>`}
         </div>`;
       }).join('')}`;
@@ -1828,12 +1857,12 @@
     $('#player-rail').innerHTML = S.players.map((p) => {
       const have = Game.totalHave(p), need = Game.totalNeeded(p);
       const pct = need ? (have / need) * 100 : 0;
-      return `<div class="rail-card ${p.id === activeId ? 'active' : ''}" style="color:${p.color}">
+      return `<div class="rail-card ${p.id === activeId ? 'active' : ''}" style="color:${ink(p.color)}">
         <div class="rc-top">
-          <span class="rc-dot" style="background:${p.color}"></span>
+          <span class="rc-dot" style="background:${ink(p.color)}"></span>
           <span class="rc-name">${esc(p.name)}</span>
         </div>
-        <div class="rc-bar"><div class="rc-fill" style="width:${pct}%;background:${p.color}"></div></div>
+        <div class="rc-bar"><div class="rc-fill" style="width:${pct}%;background:${ink(p.color)}"></div></div>
         <div class="rc-meta">
           <span>${have}/${need} pts</span>
           <span class="rc-helps">${'🐒'.repeat(p.monkeys)}${'🪂'.repeat(p.escapes)}</span>
@@ -1848,14 +1877,14 @@
     const w = Game.playerById(S.winner);
     const ch = Game.challengeById(w.challengeId);
     $('#victory-name').textContent = w.name;
-    $('#victory-name').style.color = w.color;
+    $('#victory-name').style.color = ink(w.color);
     $('#victory-challenge').innerHTML = S.round > 1
       ? T('completed <b>{name}</b> in {n} rounds — {c}/{a} correct', { name: esc(ch.name), n: S.round, c: w.correct, a: w.answered })
       : T('completed <b>{name}</b> in {n} round — {c}/{a} correct', { name: esc(ch.name), n: S.round, c: w.correct, a: w.answered });
 
     $('#victory-cards').innerHTML = w.cards.map((c, i) => {
       const cat = CATEGORIES[c.category];
-      return `<div class="vc-card" style="border-color:${cat.color};background:rgba(${cat.glow},.15);animation-delay:${i * 55}ms">
+      return `<div class="vc-card" style="border-color:${ink(cat.color)};background:rgba(${cat.glow},.15);animation-delay:${i * 55}ms">
                 ${cat.icon}<span class="vc-pts">${Game.cardPoints(c)}</span>
               </div>`;
     }).join('');
@@ -1865,7 +1894,7 @@
       <thead><tr><th>${T('Player')}</th><th>${T('Points')}</th><th>${T('Correct')}</th><th>${T('Helps left')}</th></tr></thead>
       <tbody>${ranked.map((p) => `
         <tr class="${p.id === w.id ? 'winner' : ''}">
-          <td><span class="vs-name"><span class="rc-dot" style="background:${p.color}"></span>${esc(p.name)}</span></td>
+          <td><span class="vs-name"><span class="rc-dot" style="background:${ink(p.color)}"></span>${esc(p.name)}</span></td>
           <td>${Game.totalHave(p)}/${Game.totalNeeded(p)}</td>
           <td>${p.correct}/${p.answered}</td>
           <td>${p.monkeys + p.escapes}</td>
@@ -1956,6 +1985,7 @@
   /* ---------------- boot ---------------- */
   applyStaticI18n();
   renderLangSwitches();
+  wireThemeButtons();
   renderLanding();
   wireLanding();
   Corrections.boot();          // this browser's fixes, synchronously

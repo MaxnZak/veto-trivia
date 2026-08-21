@@ -6,6 +6,7 @@
 <title>Veto Trivia — Veterinary Trivia Game</title>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<script src="js/theme.js"></script>
 </head>
 <!-- `booting` until js/ui.js has heard back from /api/auth/me and knows
      which screen this visit starts on. Without it a signed-in practice
@@ -36,6 +37,7 @@
       <span class="landing-brand">🐾 Veto<b>Trivia</b></span>
       <div class="landing-top-actions">
         <div class="lang-switch small" id="lang-switch-landing" role="group" data-i18n-aria aria-label="Language"></div>
+        <button type="button" class="icon-btn theme-btn" id="theme-btn-landing" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
         <button type="button" class="btn btn-ghost subtle" id="landing-signin" data-i18n>Sign in</button>
       </div>
     </header>
@@ -93,6 +95,7 @@
         <button type="button" class="btn btn-ghost subtle" data-auth-btn hidden>👤 Sign in</button>
         <button type="button" class="btn btn-ghost subtle" id="open-dashboard" data-i18n>📋 CPD records</button>
         <div class="lang-switch" id="lang-switch-setup" role="group" data-i18n-aria aria-label="Language"></div>
+        <button type="button" class="icon-btn theme-btn" id="theme-btn-setup" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
       </div>
     </header>
 
@@ -238,6 +241,7 @@
     </div>
     <div class="topbar-right">
       <div class="lang-switch small" id="lang-switch-game" role="group" data-i18n-aria aria-label="Language"></div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn-game" data-theme-btn data-i18n-title title="Light or dark" data-i18n-aria aria-label="Switch between light and dark">🌙</button>
       <button class="icon-btn" id="sound-btn" data-i18n-title title="Sound on/off" data-i18n-aria aria-label="Toggle sound">🔊</button>
       <button class="icon-btn" id="quit-btn" data-i18n-title title="End game" data-i18n-aria aria-label="End game">✕</button>
     </div>
