@@ -105,7 +105,7 @@ const TYPES = {
    tools, the migrations and a .git directory, and none of that should be
    one mistyped path away from being served. */
 const PUBLIC_DIRS = ['js', 'css', 'data/images'];
-const PUBLIC_FILES = new Set(['index.html', 'data/image-urls.txt']);
+const PUBLIC_FILES = new Set(['index.html', 'reset.html', 'data/image-urls.txt']);
 
 /* Files that are inside an allowed directory and still must not be
    served. A denylist inside an allowlist reads like a contradiction, so

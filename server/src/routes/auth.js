@@ -7,10 +7,13 @@
    fix itself.
    ============================================================ */
 
+import { timingSafeEqual, createHash } from 'node:crypto';
+
 import { unscoped } from '../db.js';
 import { hashPassword, verifyPassword } from '../passwords.js';
 import {
-  COOKIE, clearCookieHeader, cookieHeader, createSession, destroySession, readCookie,
+  COOKIE, clearCookieHeader, cookieHeader, createSession, destroyAllForUser,
+  destroySession, readCookie,
 } from '../sessions.js';
 import { bad, clientIp, ok, readJson, throttle } from '../http.js';
 
@@ -144,4 +147,79 @@ export async function logout(req, res) {
 export async function me(req, res, session) {
   if (!session) return ok(res, { user: null });
   return ok(res, { user: publicUser(session) });
+}
+
+/* ============================================================
+   PASSWORD RESET — the owner's way back in.
+
+   Not an emailed reset link: there is no mail provider wired into this
+   service, and a reset page that asks only for an email address and a new
+   password would let anyone who knows the address take over the account.
+   Instead it is gated by a shared secret only the owner holds, kept in the
+   RESET_SECRET environment variable on the server.
+
+   The whole endpoint is inert unless RESET_SECRET is set. With it unset —
+   the default — a request is answered exactly like a route that does not
+   exist, so turning the hatch off is a single variable away and leaves no
+   tell that it was ever here.
+   ============================================================ */
+
+/** Constant-time secret check that also does not leak length: both sides
+    are hashed to a fixed 32 bytes before the comparison. */
+function secretMatches(given, expected) {
+  if (typeof given !== 'string' || typeof expected !== 'string' || !expected) return false;
+  const a = createHash('sha256').update(given).digest();
+  const b = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
+export async function reset(req, res) {
+  const configured = process.env.RESET_SECRET || '';
+  // Disabled by default: with no secret set there is nothing to gate the
+  // reset, so the endpoint is not one. Same answer as an unknown route.
+  if (!configured) return bad(res, 'no such endpoint', 404);
+
+  // Tighter than login: this changes a password rather than checks one, so
+  // a wrong secret should cost more per guess than a wrong password does.
+  if (!throttle(`reset:${clientIp(req)}`, 5, 3600_000)) {
+    return bad(res, 'too many reset attempts, try again later', 429);
+  }
+
+  let body;
+  try { body = await readJson(req); } catch (e) { return bad(res, e.message); }
+
+  const email = String(body.email || '').trim();
+  const secret = String(body.secret || '');
+  const password = String(body.password || '');
+
+  // Check the secret first and answer a bad one exactly like a disabled
+  // endpoint, so a guesser cannot even tell the feature is switched on.
+  if (!secretMatches(secret, configured)) return bad(res, 'no such endpoint', 404);
+
+  if (!EMAIL.test(email)) return bad(res, 'a valid email address is needed');
+
+  let hash;
+  try { hash = await hashPassword(password); } catch (e) { return bad(res, e.message); }
+
+  let row;
+  try {
+    row = await unscoped(async (q) => {
+      const { rows } = await q(
+        'update users set password_hash = $1 where lower(email) = lower($2) returning id, email',
+        [hash, email],
+      );
+      return rows[0];
+    });
+  } catch (err) {
+    console.error('[auth] reset failed:', err.message);
+    return bad(res, 'could not reset the password', 500);
+  }
+
+  if (!row) return bad(res, 'no account has that email address', 404);
+
+  // A password change should not leave old cookies working. Drop every
+  // session for this user so any other device is signed out.
+  await destroyAllForUser(row.id).catch(() => {});
+
+  return ok(res, { ok: true, email: row.email });
 }

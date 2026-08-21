@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vet Rounds — Reset password</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f2" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<script src="js/theme.js"></script>
+<style>
+  /* Standalone recovery page: it deliberately does not pull in the game's
+     UI, only the shared token layer in css/styles.css. Everything below is
+     written against those tokens so it tracks light and dark for free. */
+  body{
+    margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+    background:var(--bg); color:var(--text); font-family:var(--font);
+  }
+  .card{
+    width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow-lg); padding:28px;
+  }
+  .brand{ font-size:22px; margin:0 0 2px; }
+  h1{ font-family:var(--font-display); font-size:20px; margin:0 0 6px; }
+  p.lede{ color:var(--text-dim); font-size:14px; line-height:1.5; margin:0 0 20px; }
+  label{ display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+  input{
+    width:100%; box-sizing:border-box; padding:11px 12px; font:inherit; font-size:15px;
+    color:var(--text); background:var(--bg-2); border:1px solid var(--line-2);
+    border-radius:var(--radius-sm);
+  }
+  input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+  .hint{ color:var(--text-dimmer); font-size:12px; margin:6px 0 0; }
+  button{
+    width:100%; margin-top:22px; padding:12px; font:inherit; font-weight:700; font-size:15px;
+    color:var(--on-accent); background:var(--accent); border:0;
+    border-radius:var(--radius-sm); cursor:pointer;
+  }
+  button:disabled{ opacity:.6; cursor:progress; }
+  .msg{ margin-top:16px; font-size:14px; line-height:1.5; display:none; }
+  .msg.show{ display:block; }
+  .msg.err{ color:var(--bad-text); }
+  .msg.ok{ color:var(--ok-text); }
+  .back{ display:inline-block; margin-top:18px; color:var(--text-dim); font-size:13px; }
+</style>
+</head>
+<body>
+  <form class="card" id="form" novalidate>
+    <div class="brand">🐾</div>
+    <h1>Reset your password</h1>
+    <p class="lede">
+      For the practice owner who has been locked out. You will need the
+      recovery code kept for this site. After a reset, every device is
+      signed out and you log in fresh with the new password.
+    </p>
+
+    <label for="email">Account email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+
+    <label for="password">New password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+    <p class="hint">At least 12 characters.</p>
+
+    <label for="secret">Recovery code</label>
+    <input id="secret" name="secret" type="password" autocomplete="off" required>
+    <p class="hint">The RESET_SECRET set on the server. Not your password.</p>
+
+    <button type="submit" id="submit">Reset password</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <a class="back" href="/">← Back to the game</a>
+  </form>
+
+<script>
+  const form = document.getElementById('form');
+  const msg = document.getElementById('msg');
+  const submit = document.getElementById('submit');
+
+  function show(text, kind){
+    msg.textContent = text;
+    msg.className = 'msg show ' + kind;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    const password = form.password.value;
+    const secret = form.secret.value;
+
+    if (password.length < 12) { show('Password must be at least 12 characters.', 'err'); return; }
+
+    submit.disabled = true;
+    show('Working…', 'ok');
+    try {
+      const res = await fetch('/api/auth/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, secret }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        show('Done — password reset for ' + (data.email || email) + '. You can sign in now.', 'ok');
+        form.password.value = ''; form.secret.value = '';
+      } else {
+        // A wrong recovery code comes back as 404 by design; say something
+        // useful without confirming which field was wrong.
+        show(data.error === 'no such endpoint'
+          ? 'That did not work — check the recovery code and that reset is enabled on the server.'
+          : (data.error || 'Reset failed.'), 'err');
+      }
+    } catch {
+      show('Could not reach the server. Try again.', 'err');
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

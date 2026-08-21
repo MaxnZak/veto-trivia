@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { healthy, pool } from './db.js';
 import { bad, ok, send, serveStatic } from './http.js';
 import { COOKIE, readCookie, resolveSession } from './sessions.js';
-import { login, logout, me, signup } from './routes/auth.js';
+import { login, logout, me, reset, signup } from './routes/auth.js';
 import { bank } from './routes/bank.js';
 import { pull, push } from './routes/sync.js';
 
@@ -40,6 +40,9 @@ const OPEN = {
   'POST /api/auth/signup': signup,
   'POST /api/auth/login': login,
   'POST /api/auth/logout': logout,
+  /* Owner recovery, gated by RESET_SECRET and inert until it is set.
+     Open because a locked-out owner has, by definition, no session. */
+  'POST /api/auth/reset': reset,
 };
 
 const server = http.createServer(async (req, res) => {
