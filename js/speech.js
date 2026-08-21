@@ -36,7 +36,7 @@ const Speech = (() => {
   /** Why it will not work, in a sentence a player can act on. */
   function unavailableReason() {
     if (!Ctor()) return I18N.t('This browser has no speech recognition. Chrome, Edge or Safari can do it — Firefox cannot.');
-    if (!allowed()) return I18N.t('The microphone needs the game served over http://localhost — start it with “Play Veto Trivia.command”.');
+    if (!allowed()) return I18N.t('The microphone needs the game served over http://localhost — start it with “Play The Vet Rounds.command”.');
     return null;
   }
 

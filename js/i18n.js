@@ -140,8 +140,8 @@ const I18N = (() => {
     'Your practice, on its own': 'Votre clinique, et elle seule',
     'Records belong to the practice account and are never mixed with another\'s. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.':
       'Les relevés appartiennent au compte de la clinique et ne sont jamais mêlés à ceux d’une autre. Connectez-vous depuis n’importe quel appareil et vous y retrouvez les mêmes relevés ; déconnectez-vous d’un ordinateur partagé et ils repartent avec vous.',
-    'Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
-      'Veto Trivia atteste la participation à une activité de formation structurée. Il ne s’agit pas d’une qualification accréditée par le RCVS, elle n’est délivrée par aucun organisme de réglementation ou de certification vétérinaire, et elle ne constitue pas à elle seule le respect d’une obligation de formation continue. L’enregistrement des heures — sur la plateforme RCVS 1CPD ou son équivalent dans votre juridiction — reste à la charge de chaque participant.',
+    'The Vet Rounds records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
+      'The Vet Rounds atteste la participation à une activité de formation structurée. Il ne s’agit pas d’une qualification accréditée par le RCVS, elle n’est délivrée par aucun organisme de réglementation ou de certification vétérinaire, et elle ne constitue pas à elle seule le respect d’une obligation de formation continue. L’enregistrement des heures — sur la plateforme RCVS 1CPD ou son équivalent dans votre juridiction — reste à la charge de chaque participant.',
 
     /* --- demo mode --- */
     'Demo': 'Démo',
@@ -261,8 +261,8 @@ const I18N = (() => {
     /* --- js/speech.js --- */
     'This browser has no speech recognition. Chrome, Edge or Safari can do it — Firefox cannot.':
       'Ce navigateur ne reconnaît pas la voix. Chrome, Edge ou Safari le peuvent — pas Firefox.',
-    'The microphone needs the game served over http://localhost — start it with “Play Veto Trivia.command”.':
-      'Le micro exige que le jeu soit servi via http://localhost — démarrez-le avec « Play Veto Trivia.command ».',
+    'The microphone needs the game served over http://localhost — start it with “Play The Vet Rounds.command”.':
+      'Le micro exige que le jeu soit servi via http://localhost — démarrez-le avec « Play The Vet Rounds.command ».',
     'The microphone was blocked. Allow it for this page and try again.': 'Le micro a été bloqué. Autorisez-le pour cette page et réessayez.',
     'No microphone found.': 'Aucun micro détecté.',
     'The microphone stopped: {err}.': 'Le micro s’est arrêté : {err}.',
@@ -431,8 +431,8 @@ const I18N = (() => {
     'Your practice, on its own': 'Su clínica, y solo la suya',
     'Records belong to the practice account and are never mixed with another\'s. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.':
       'Los registros pertenecen a la cuenta de la clínica y nunca se mezclan con los de otra. Inicie sesión desde cualquier dispositivo y encontrará los mismos registros; cierre sesión en un portátil compartido y se van con usted.',
-    'Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
-      'Veto Trivia acredita la participación en una actividad de aprendizaje estructurada. No es una cualificación acreditada por el RCVS, no la otorga ningún organismo regulador ni certificador veterinario, y por sí sola no constituye el cumplimiento de ningún requisito de formación continua. Registrar las horas — en la plataforma RCVS 1CPD o su equivalente en su jurisdicción — sigue siendo responsabilidad de cada participante.',
+    'The Vet Rounds records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
+      'The Vet Rounds acredita la participación en una actividad de aprendizaje estructurada. No es una cualificación acreditada por el RCVS, no la otorga ningún organismo regulador ni certificador veterinario, y por sí sola no constituye el cumplimiento de ningún requisito de formación continua. Registrar las horas — en la plataforma RCVS 1CPD o su equivalente en su jurisdicción — sigue siendo responsabilidad de cada participante.',
 
     /* --- demo mode --- */
     'Demo': 'Demo',
@@ -552,8 +552,8 @@ const I18N = (() => {
     /* --- js/speech.js --- */
     'This browser has no speech recognition. Chrome, Edge or Safari can do it — Firefox cannot.':
       'Este navegador no reconoce la voz. Chrome, Edge o Safari sí pueden — Firefox no.',
-    'The microphone needs the game served over http://localhost — start it with “Play Veto Trivia.command”.':
-      'El micrófono exige que el juego se sirva desde http://localhost — inícialo con «Play Veto Trivia.command».',
+    'The microphone needs the game served over http://localhost — start it with “Play The Vet Rounds.command”.':
+      'El micrófono exige que el juego se sirva desde http://localhost — inícialo con «Play The Vet Rounds.command».',
     'The microphone was blocked. Allow it for this page and try again.': 'Se bloqueó el micrófono. Permítelo para esta página e inténtalo de nuevo.',
     'No microphone found.': 'No se encontró ningún micrófono.',
     'The microphone stopped: {err}.': 'El micrófono se detuvo: {err}.',
@@ -808,8 +808,8 @@ const I18N = (() => {
     'Both a question and an answer are needed.': 'Il faut à la fois une question et une réponse.',
     'Retire this card? It stays in your bank file but is never dealt again.': 'Retirer cette carte ? Elle reste dans votre fichier de banque mais ne sera plus jamais distribuée.',
     '✓ Saved to data/corrections.json': '✓ Enregistrée dans data/corrections.json',
-    'Saved in this browser only — start the game with “Play Veto Trivia.command” to write corrections to disk.':
-      'Enregistrée dans ce navigateur seulement — démarrez le jeu avec « Play Veto Trivia.command » pour écrire les corrections sur le disque.',
+    'Saved in this browser only — start the game with “Play The Vet Rounds.command” to write corrections to disk.':
+      'Enregistrée dans ce navigateur seulement — démarrez le jeu avec « Play The Vet Rounds.command » pour écrire les corrections sur le disque.',
     'stealing': 'vol en cours',
     'free question': 'question gratuite',
     'streak {n}/{limit} · {c}/{a} correct': 'série {n}/{limit} · {c}/{a} correctes',
@@ -984,8 +984,8 @@ const I18N = (() => {
     'Both a question and an answer are needed.': 'Hace falta tanto una pregunta como una respuesta.',
     'Retire this card? It stays in your bank file but is never dealt again.': '¿Retirar esta carta? Se queda en tu archivo de banco pero nunca se volverá a repartir.',
     '✓ Saved to data/corrections.json': '✓ Guardada en data/corrections.json',
-    'Saved in this browser only — start the game with “Play Veto Trivia.command” to write corrections to disk.':
-      'Guardada solo en este navegador — inicia el juego con «Play Veto Trivia.command» para escribir las correcciones en el disco.',
+    'Saved in this browser only — start the game with “Play The Vet Rounds.command” to write corrections to disk.':
+      'Guardada solo en este navegador — inicia el juego con «Play The Vet Rounds.command» para escribir las correcciones en el disco.',
     'stealing': 'robando',
     'free question': 'pregunta gratis',
     'streak {n}/{limit} · {c}/{a} correct': 'racha {n}/{limit} · {c}/{a} correctas',
@@ -1132,8 +1132,8 @@ const I18N = (() => {
     'Personal CPD pack': 'Dossier de formation personnel',
     '{n} sessions · {hours} hours recorded': '{n} séances · {hours} heures enregistrées',
     '✓ Saved to data/cpd-sessions.json': '✓ Enregistré dans data/cpd-sessions.json',
-    'Saved in this browser only — start the game with “Play Veto Trivia.command” to write records to disk.':
-      'Enregistré uniquement dans ce navigateur — lancez le jeu avec « Play Veto Trivia.command » pour écrire les attestations sur le disque.',
+    'Saved in this browser only — start the game with “Play The Vet Rounds.command” to write records to disk.':
+      'Enregistré uniquement dans ce navigateur — lancez le jeu avec « Play The Vet Rounds.command » pour écrire les attestations sur le disque.',
 
     /* --- the bands --- */
     'Recall and recognise': 'Connaître et reconnaître',
@@ -1253,10 +1253,10 @@ const I18N = (() => {
       'La prochaine fois, je demanderai délibérément la {cat} au lieu de l’éviter, et je la prendrai au niveau {band}, pour voir si tout cela a vraiment tenu.',
 
     /* --- the honest footer --- */
-    'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant confirmed their own attendance at the end of play.':
-      'Cette attestation a été générée automatiquement par Veto Trivia à partir des données recueillies pendant la séance nommée ci-dessus. Le participant a confirmé lui-même sa présence à la fin de la partie.',
-    'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.':
-      'Cette attestation a été générée automatiquement par Veto Trivia à partir des données recueillies pendant la séance nommée ci-dessus. Le participant n’a pas confirmé lui-même sa présence à la fin de la partie : la présence indiquée repose donc sur l’organisateur de la séance et non sur le participant.',
+    'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant confirmed their own attendance at the end of play.':
+      'Cette attestation a été générée automatiquement par The Vet Rounds à partir des données recueillies pendant la séance nommée ci-dessus. Le participant a confirmé lui-même sa présence à la fin de la partie.',
+    'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.':
+      'Cette attestation a été générée automatiquement par The Vet Rounds à partir des données recueillies pendant la séance nommée ci-dessus. Le participant n’a pas confirmé lui-même sa présence à la fin de la partie : la présence indiquée repose donc sur l’organisateur de la séance et non sur le participant.',
     'Hours shown are elapsed session time, not an estimate. This is a record of participation in a structured learning activity: it is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement.':
       'Les heures indiquées correspondent au temps de séance réellement écoulé, et non à une estimation. Il s’agit d’une attestation de participation à une activité de formation structurée : ce n’est pas un titre accrédité par le RCVS, elle n’est délivrée par aucun organisme de réglementation ou de certification vétérinaire, et elle ne constitue pas à elle seule une preuve de conformité à une quelconque obligation de formation continue.',
     'Responsibility for logging CPD — in the RCVS 1CPD platform, or the equivalent in your jurisdiction — and for the accuracy of the reflection it contains remains with the participant.':
@@ -1384,8 +1384,8 @@ const I18N = (() => {
     'Personal CPD pack': 'Expediente personal de formación',
     '{n} sessions · {hours} hours recorded': '{n} sesiones · {hours} horas registradas',
     '✓ Saved to data/cpd-sessions.json': '✓ Guardado en data/cpd-sessions.json',
-    'Saved in this browser only — start the game with “Play Veto Trivia.command” to write records to disk.':
-      'Guardado solo en este navegador — inicia el juego con «Play Veto Trivia.command» para escribir los registros en el disco.',
+    'Saved in this browser only — start the game with “Play The Vet Rounds.command” to write records to disk.':
+      'Guardado solo en este navegador — inicia el juego con «Play The Vet Rounds.command» para escribir los registros en el disco.',
 
     /* --- the bands --- */
     'Recall and recognise': 'Recordar y reconocer',
@@ -1505,10 +1505,10 @@ const I18N = (() => {
       'La próxima vez pediré {cat} deliberadamente en lugar de esquivarla, y la tomaré en nivel {band}, para ver si algo de esto ha calado de verdad.',
 
     /* --- the honest footer --- */
-    'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant confirmed their own attendance at the end of play.':
-      'Este registro ha sido generado automáticamente por Veto Trivia a partir de los datos recogidos durante la sesión indicada arriba. El participante confirmó su propia asistencia al final del juego.',
-    'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.':
-      'Este registro ha sido generado automáticamente por Veto Trivia a partir de los datos recogidos durante la sesión indicada arriba. El participante no confirmó su propia asistencia al final del juego, por lo que la asistencia mostrada se apoya en quien dirigió la sesión y no en el participante.',
+    'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant confirmed their own attendance at the end of play.':
+      'Este registro ha sido generado automáticamente por The Vet Rounds a partir de los datos recogidos durante la sesión indicada arriba. El participante confirmó su propia asistencia al final del juego.',
+    'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.':
+      'Este registro ha sido generado automáticamente por The Vet Rounds a partir de los datos recogidos durante la sesión indicada arriba. El participante no confirmó su propia asistencia al final del juego, por lo que la asistencia mostrada se apoya en quien dirigió la sesión y no en el participante.',
     'Hours shown are elapsed session time, not an estimate. This is a record of participation in a structured learning activity: it is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement.':
       'Las horas indicadas corresponden al tiempo de sesión realmente transcurrido, no a una estimación. Es un registro de participación en una actividad formativa estructurada: no es una titulación acreditada por el RCVS, no la otorga ningún organismo regulador o certificador veterinario, y no constituye por sí misma el cumplimiento de ningún requisito de formación continuada.',
     'Responsibility for logging CPD — in the RCVS 1CPD platform, or the equivalent in your jurisdiction — and for the accuracy of the reflection it contains remains with the participant.':

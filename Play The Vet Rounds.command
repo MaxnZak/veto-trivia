@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-#  Veto Trivia — double-click this file to play.
+#  The Vet Rounds — double-click this file to play.
 #  Starts a small local web server in this folder and opens
 #  the game in your browser. Closing the Terminal window (or
 #  pressing Ctrl-C) stops the server again.
@@ -12,7 +12,7 @@ cd "$(dirname "$0")" || exit 1
 
 if [ ! -f "index.html" ]; then
   echo "❌  Can't find index.html next to this script."
-  echo "    Keep 'Play Veto Trivia.command' inside the game folder."
+  echo "    Keep 'Play The Vet Rounds.command' inside the game folder."
   echo
   read -n 1 -s -r -p "Press any key to close…"
   exit 1
@@ -23,14 +23,14 @@ PY=$(command -v python3)
 # No python3? The game runs fine straight from the file system,
 # so just open it directly.
 if [ -z "$PY" ]; then
-  echo "🐾  Opening Veto Trivia…"
+  echo "🐾  Opening The Vet Rounds…"
   open "index.html"
   exit 0
 fi
 
 # Remember our server outside the project folder, keyed by folder path.
 HASH=$(printf '%s' "$PWD" | md5 -q 2>/dev/null || printf '%s' "$PWD" | cksum | cut -d' ' -f1)
-PIDFILE="/tmp/veto-trivia-$HASH.pid"
+PIDFILE="/tmp/the-vet-rounds-$HASH.pid"
 
 # If a previous run was closed in a way that skipped the cleanup, its server
 # may still be holding the port. Shut that one down instead of stacking up
@@ -87,7 +87,7 @@ done
 open "http://localhost:$PORT"
 
 echo
-echo "🐾  Veto Trivia is running at  http://localhost:$PORT"
+echo "🐾  The Vet Rounds is running at  http://localhost:$PORT"
 echo
 echo "    Leave this Terminal window open while you play."
 echo "    Close it (or press Ctrl-C) when you're done."

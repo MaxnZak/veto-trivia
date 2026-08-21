@@ -1657,7 +1657,7 @@
 
   function reportSave(ok) {
     if (ok) toast(T('✓ Saved to data/corrections.json'), 'good');
-    else toast(T('Saved in this browser only — start the game with “Play Veto Trivia.command” to write corrections to disk.'), 'warn');
+    else toast(T('Saved in this browser only — start the game with “Play The Vet Rounds.command” to write corrections to disk.'), 'warn');
   }
 
   function openEditor(id) {

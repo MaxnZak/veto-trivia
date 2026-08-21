@@ -1,5 +1,5 @@
 /* ============================================================
-   VETO TRIVIA SERVER
+   THE VET ROUNDS SERVER
 
    One Railway service serving two things: the game as static files, and
    the API underneath it. Together, on purpose — same origin means the
@@ -93,7 +93,7 @@ server.on('error', (err) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Veto Trivia listening on :${PORT}`);
+  console.log(`The Vet Rounds listening on :${PORT}`);
   healthy()
     .then(() => console.log('database reachable'))
     .catch((e) => console.error('database NOT reachable:', e.message));

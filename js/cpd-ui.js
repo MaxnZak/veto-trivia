@@ -64,7 +64,7 @@ const CPDUI = (() => {
 
   function reportSave(ok) {
     if (ok) toast(T('✓ Saved to data/cpd-sessions.json'), 'good');
-    else toast(T('Saved in this browser only — start the game with “Play Veto Trivia.command” to write records to disk.'), 'warn');
+    else toast(T('Saved in this browser only — start the game with “Play The Vet Rounds.command” to write records to disk.'), 'warn');
   }
 
   /* ============================================================
@@ -196,7 +196,7 @@ const CPDUI = (() => {
   function recordHead(session, rec) {
     return `
       <header class="record-head">
-        <div class="record-brand"><span>🐾</span> Veto<b>Trivia</b></div>
+        <div class="record-brand"><span>🐾</span> The Vet <b>Rounds</b></div>
         <div class="record-stamp">
           <span class="record-stamp-label">${T('Record')}</span>
           <b class="record-id">${esc(rec.recordId)}</b>
@@ -218,7 +218,7 @@ const CPDUI = (() => {
       <table class="record-facts">
         ${row(T('Participant'), `<b>${esc(rec.name)}</b>`)}
         ${row(T('Attendance'), attested)}
-        ${row(T('Activity'), `${T('Veto Trivia')} — ${esc(session.challenge.name)}`)}
+        ${row(T('Activity'), `${T('The Vet Rounds')} — ${esc(session.challenge.name)}`)}
         ${row(T('Type of activity'), T('Structured group learning, facilitated, in practice — question-and-answer format across seven clinical disciplines at four levels of difficulty'))}
         ${row(T('Date'), fmtDay(session.startedAt))}
         ${row(T('Time'), `${fmtTime(session.startedAt)} – ${fmtTime(session.endedAt)}`)}
@@ -401,7 +401,7 @@ const CPDUI = (() => {
 
   function exportCSV(year) {
     const stamp = new Date().toISOString().slice(0, 10);
-    download(year ? `veto-trivia-cpd-${year}.csv` : `veto-trivia-cpd-${stamp}.csv`, CPD.csv(year), 'text/csv');
+    download(year ? `the-vet-rounds-cpd-${year}.csv` : `the-vet-rounds-cpd-${stamp}.csv`, CPD.csv(year), 'text/csv');
   }
 
   /* ============================================================
@@ -583,7 +583,7 @@ const CPDUI = (() => {
       b.onclick = () => {
         beep('click');
         if (b.dataset.export === 'csv') exportCSV(dashYear);
-        else download(`veto-trivia-cpd-${new Date().toISOString().slice(0, 10)}.json`, CPD.toJSON(), 'application/json');
+        else download(`the-vet-rounds-cpd-${new Date().toISOString().slice(0, 10)}.json`, CPD.toJSON(), 'application/json');
       };
     });
   }

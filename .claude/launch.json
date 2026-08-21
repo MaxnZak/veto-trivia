@@ -2,13 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "veto-trivia",
+      "name": "the-vet-rounds",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["tools/serve.py", "4173"],
       "port": 4173
     },
     {
-      "name": "veto-trivia-api",
+      "name": "the-vet-rounds-api",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",

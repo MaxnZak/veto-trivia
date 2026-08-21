@@ -1,6 +1,6 @@
 # Practice accounts — how this is being built
 
-Veto Trivia was a static page: no server, no accounts, CPD records in
+The Vet Rounds was a static page: no server, no accounts, CPD records in
 `localStorage` with an optional POST to a localhost-only helper. Practice
 accounts make it a hosted product. This is the plan for that, written down
 because the order matters more than the code.

@@ -1,4 +1,4 @@
-# Veto Trivia server
+# The Vet Rounds server
 
 One service that serves the game and the API behind it. Same origin on
 purpose: the session cookie needs no CORS allowances and there is no

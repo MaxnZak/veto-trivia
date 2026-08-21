@@ -1,5 +1,5 @@
 /* ============================================================
-   VETO TRIVIA — game configuration
+   THE VET ROUNDS — game configuration
    Change colours, dice faces and challenges here.
    ============================================================ */
 

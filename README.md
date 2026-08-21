@@ -1,11 +1,11 @@
-# 🐾 Veto Trivia
+# 🐾 The Vet Rounds
 
 A shared-screen veterinary trivia game for **2–15 players**. Two dice, seven disciplines,
 one challenge to finish.
 
 ## Run it
 
-**Double-click `Play Veto Trivia.command`.**
+**Double-click `Play The Vet Rounds.command`.**
 
 It starts a small local web server in this folder and opens the game in your browser.
 A Terminal window stays open while you play — leave it there, and close it (or press
@@ -13,7 +13,7 @@ Ctrl-C) when you're done, which stops the server. If a server was ever left runn
 by a crash or a force-quit, the next launch finds it and shuts it down first, so you
 never end up with a pile of them.
 
-Handy: drag `Play Veto Trivia.command` onto your Dock, or right-click it →
+Handy: drag `Play The Vet Rounds.command` onto your Dock, or right-click it →
 *Make Alias* and drop the alias on your Desktop.
 
 Two alternatives, if you ever want them:
@@ -188,7 +188,7 @@ millimètres*, *uno coma seis*, *ninety to a hundred* — and initials count eit
 round, so **HCM** and *hypertrophic cardiomyopathy* are the same answer.
 
 > Needs Chrome, Edge or Safari (Firefox has no speech recognition), and the game served
-> over `http://localhost` — which is what **Play Veto Trivia.command** does. Opened as a
+> over `http://localhost` — which is what **Play The Vet Rounds.command** does. Opened as a
 > file off the disk, the microphone is blocked and the panel says so. Nothing is recorded
 > or sent anywhere: the transcript lives as long as the question is on screen.
 
@@ -574,7 +574,7 @@ without rebuilding deals that one card in English — the same safe direction as
 ## Files
 
 ```
-Play Veto Trivia.command   double-click launcher
+Play The Vet Rounds.command   double-click launcher
 index.html                 markup for the three screens
 css/styles.css             all styling
 js/config.js               categories, colours, dice faces, challenges, defaults  ← tune the game here

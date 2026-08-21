@@ -1,4 +1,4 @@
-# Translation glossary — Veto Trivia
+# Translation glossary — The Vet Rounds
 
 Terminology is locked here so that 1429 cards translated in batches read as
 one bank rather than 1429 independent decisions. **Every batch must follow

@@ -1,5 +1,5 @@
 -- ============================================================
---  VETO TRIVIA — initial schema (Railway Postgres)
+--  THE VET ROUNDS — initial schema (Railway Postgres)
 --
 --  One database, many practices. Isolation between them is row level
 --  security, not application code: a mistake in a route handler cannot

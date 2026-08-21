@@ -437,7 +437,7 @@ function main() {
   const show = args.includes('--show') ? parseInt(args[args.indexOf('--show') + 1], 10) || 10 : 0;
 
   console.log('\n' + '═'.repeat(88));
-  console.log('  VETO TRIVIA — spoken answer scoring');
+  console.log('  THE VET ROUNDS — spoken answer scoring');
   console.log('  bars: ' + DIFFICULTY_IDS.map((d) => `${DIFFICULTIES[d].label} ${pc(need(d))}`).join(' · '));
   console.log('═'.repeat(88));
 

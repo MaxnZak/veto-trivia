@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Veto Trivia's local web server.
+The Vet Rounds' local web server.
 
 Serves the game folder exactly like `python3 -m http.server`, and adds two
 extra routes so the game can write to disk instead of leaving everything in

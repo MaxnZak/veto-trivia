@@ -37,8 +37,8 @@ const CPD = (() => {
       their own name. A record that claims self-attestation for someone
       who never confirmed is the one lie that would undo the whole
       document, so an unconfirmed record says so in its own footer. */
-  const ATTESTED = 'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant confirmed their own attendance at the end of play.';
-  const UNATTESTED = 'This record was generated automatically by Veto Trivia from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.';
+  const ATTESTED = 'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant confirmed their own attendance at the end of play.';
+  const UNATTESTED = 'This record was generated automatically by The Vet Rounds from data captured during the session named above. The participant did not confirm their own attendance at the end of play, so the attendance shown rests on whoever ran the session rather than on the participant.';
 
   const FOOTER = [
     ATTESTED,
@@ -757,7 +757,7 @@ const CPD = (() => {
         rows.push([
           rec.recordId, s.id, isoDay(s.startedAt), isoTime(s.startedAt), isoTime(s.endedAt), s.hours,
           rec.name, rec.confirmedAt ? 'yes' : 'no', rec.confirmedAt ? new Date(rec.confirmedAt).toISOString() : '',
-          `Veto Trivia — ${s.challenge.name}`, rec.faced, rec.correct,
+          `The Vet Rounds — ${s.challenge.name}`, rec.faced, rec.correct,
           Object.keys(rec.byDiscipline).map((c) => CATEGORIES[c].label).join('; '),
           (rec.outcomes || []).length,
           rec.reflection && !/^\s*$/.test(rec.reflection) ? 'yes' : 'no',
