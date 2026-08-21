@@ -178,11 +178,12 @@
     validate();
   }
 
-  /* The cards in the interface language. Only worth fetching against the
-     real bank: the sample has no translations, and asking for a pack
-     while signed out is a request that can only be refused. */
+  /* The cards in the interface language. Worth fetching for the real bank
+     and for the demo's sample bank, both of which have translations; an
+     imported file of somebody's own questions has none. */
   function loadLangPack() {
-    if (Bank.source() !== 'notion') return Promise.resolve(false);
+    const src = Bank.source();
+    if (src !== 'notion' && src !== 'sample') return Promise.resolve(false);
     return Cards.setLang(I18N.lang).then((loaded) => { if (loaded) renderBank(); return loaded; });
   }
 
@@ -192,6 +193,9 @@
     return reloadBank().then(() => {
       afterBankChange();
       showScreen('screen-setup');
+      // The sample bank is translated too, so a demo started in French
+      // deals French cards rather than waiting for a language switch.
+      return loadLangPack();
     });
   }
 

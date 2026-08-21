@@ -117,9 +117,11 @@ const PUBLIC_FILES = new Set(['index.html', 'data/image-urls.txt']);
        browser through GET /api/bank, which requires a session, and
        leaving them under js/ would have made that gate decorative.
 
-   js/questions.sample.js is deliberately absent from this list: the 56
-   placeholder questions are what the signed-out demo deals, and they are
-   worth nothing to anyone. */
+   js/questions.sample.js is deliberately absent from this list, and so
+   are its translations (js/questions.sample.fr.js, .es.js): the 56
+   placeholder questions are what the signed-out demo deals, in whatever
+   language the demo is being read in, and they are worth nothing to
+   anyone. */
 const NEVER = new Set([
   'data/cpd-sessions.json',
   'data/questions.json',

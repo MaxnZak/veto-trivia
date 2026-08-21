@@ -37,7 +37,19 @@ const Cards = (() => {
     es: { src: 'js/questions.es.js', global: 'VETO_QUESTIONS_ES' },
   };
 
-  const packs = {};        // lang -> { id: {q,a,x,k,c,src} }
+  /* The demo bank's own translation. It is a separate pack because it is
+     a separate entitlement: js/questions.sample.js is public — that is the
+     point of a demo — so its translation is public too, fetched as a file
+     even on the hosted site where the real packs are behind a session. The
+     two are merged, and ids cannot collide (sample-NNNN vs cardio-NNNN). */
+  const DEMO_FILES = {
+    fr: { src: 'js/questions.sample.fr.js', global: 'VETO_QUESTIONS_SAMPLE_FR' },
+    es: { src: 'js/questions.sample.es.js', global: 'VETO_QUESTIONS_SAMPLE_ES' },
+  };
+
+  const packs = {};        // lang -> { id: {q,a,x,k,c,src} }, the merged view
+  const demoPacks = {};    // lang -> the public sample pack, fetched once
+  const hasFull = {};      // lang -> did the entitled pack arrive too?
   const tried = {};        // lang -> Promise, so one miss is not retried forever
 
   /* ---- the source fingerprint -------------------------------------
@@ -92,15 +104,17 @@ const Cards = (() => {
       .catch(() => null);
   }
 
-  function fromLocalFile(id) {
+  function fromFile(entry) {
     return new Promise((resolve) => {
       const s = document.createElement('script');
-      s.src = FILES[id].src;
-      s.onload = () => resolve(window[FILES[id].global] || null);
+      s.src = entry.src;
+      s.onload = () => resolve(window[entry.global] || null);
       s.onerror = () => resolve(null);
       document.head.appendChild(s);
     });
   }
+
+  function fromLocalFile(id) { return fromFile(FILES[id]); }
 
   /** Fetch a pack once. Resolves false if there is no pack for that
       language — not built yet, or not ours to have — and the caller
@@ -108,18 +122,28 @@ const Cards = (() => {
       should do and what a signed-out one should do too. */
   function ensure(id) {
     if (id === 'en' || !FILES[id]) return Promise.resolve(false);
-    if (packs[id]) return Promise.resolve(true);
+    if (packs[id] && hasFull[id]) return Promise.resolve(true);
     if (tried[id]) return tried[id];
 
     const hosted = typeof Auth !== 'undefined' && Auth.hosted;
-    tried[id] = (hosted ? fromApi(id) : fromLocalFile(id)).then((pack) => {
+    tried[id] = Promise.all([
+      hosted ? fromApi(id) : fromLocalFile(id),
+      demoPacks[id] ? Promise.resolve(demoPacks[id]) : fromFile(DEMO_FILES[id]),
+    ]).then(([full, demo]) => {
+      if (demo) demoPacks[id] = demo;
+      hasFull[id] = !!full;
+      /* Either half on its own is a usable pack: a signed-out visitor gets
+         the demo cards translated and nothing else, which is exactly the
+         bank they are playing. The entitled pack wins any overlap, though
+         the two banks share no ids. */
+      const pack = (full || demo) ? { ...(demo || {}), ...(full || {}) } : null;
       packs[id] = pack;
-      /* Only a hit is remembered. A miss used to be final — one attempt
-         per language, so a missing file was not asked for again — but now
-         the commonest miss is "asked before signing in", and that one has
-         to be retried or a practice never gets its French back. The cost
-         of being wrong is one request per language switch. */
-      if (!pack) delete tried[id];
+      /* Only the entitled half being here counts as done. A miss used to
+         be final — one attempt per language, so a missing file was not
+         asked for again — but the commonest miss is "asked before signing
+         in", and that one has to be retried or a practice never gets its
+         French back. The cost of being wrong is one request per switch. */
+      if (!full) delete tried[id];
       return !!pack;
     });
     return tried[id];

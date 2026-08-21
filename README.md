@@ -551,6 +551,24 @@ particular that a true/false card must contain `vrai ou faux` / `verdadero o fal
 verbatim: `js/judge.js` matches that phrase literally to give the card its True/False
 buttons.
 
+### The demo bank
+
+The 56 sample questions in `js/questions.sample.js` are translated too, so a visitor who
+switches the demo into French or Spanish gets French or Spanish cards rather than English
+ones. Their packs are separate files — `js/questions.sample.fr.js` and `.es.js` — because
+they are a separate entitlement: the sample bank is public, so its translations are public,
+fetched as plain files even on the hosted site where the real packs sit behind a session.
+`Cards` merges the two, and the ids cannot collide (`sample-0001` vs `cardio-0001`).
+
+The tables live in the build script, since 56 cards do not need a pipeline:
+
+```bash
+python3 tools/build-sample-translations.py             # rebuild both sample packs
+```
+
+It stamps the same `src` fingerprints as the main packs, so editing an English sample card
+without rebuilding deals that one card in English — the same safe direction as above.
+
 ---
 
 ## Files
@@ -561,7 +579,8 @@ index.html                 markup for the three screens
 css/styles.css             all styling
 js/config.js               categories, colours, dice faces, challenges, defaults  ← tune the game here
 js/questions.js            YOUR 1429 questions, generated from Notion — do not hand-edit
-js/questions.sample.js     56 placeholder questions, only used if the above is missing
+js/questions.sample.js     56 placeholder questions — the demo bank, and the fallback
+js/questions.sample.*.js   the demo bank in French and Spanish
 js/corrections.js          your ✎ fixes: storing, merging, saving
 js/bank.js                 import, normalisation, no-repeat dealing
 js/game.js                 the rules engine (no DOM), and what each player faced
