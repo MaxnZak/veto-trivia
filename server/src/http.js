@@ -105,13 +105,29 @@ const TYPES = {
    tools, the migrations and a .git directory, and none of that should be
    one mistyped path away from being served. */
 const PUBLIC_DIRS = ['js', 'css', 'data/images'];
-const PUBLIC_FILES = new Set([
-  'index.html', 'data/questions.json', 'data/corrections.json', 'data/image-urls.txt',
-]);
+const PUBLIC_FILES = new Set(['index.html', 'data/image-urls.txt']);
 
-/* Per-practice CPD records live in the database now. The local file is a
-   development leftover and must never be served, whatever else changes. */
-const NEVER = new Set(['data/cpd-sessions.json']);
+/* Files that are inside an allowed directory and still must not be
+   served. A denylist inside an allowlist reads like a contradiction, so
+   it is worth saying why each one is here:
+
+     - the CPD records are a development leftover; the real ones live in
+       the database and are somebody else's property either way;
+     - the bank and its translations are the product. They reach the
+       browser through GET /api/bank, which requires a session, and
+       leaving them under js/ would have made that gate decorative.
+
+   js/questions.sample.js is deliberately absent from this list: the 56
+   placeholder questions are what the signed-out demo deals, and they are
+   worth nothing to anyone. */
+const NEVER = new Set([
+  'data/cpd-sessions.json',
+  'data/questions.json',
+  'data/corrections.json',
+  'js/questions.js',
+  'js/questions.fr.js',
+  'js/questions.es.js',
+]);
 
 export async function serveStatic(req, res, root) {
   const url = new URL(req.url, 'http://localhost');
@@ -125,7 +141,14 @@ export async function serveStatic(req, res, root) {
   if (normalised.startsWith('..') || path.isAbsolute(normalised)) return false;
 
   const posix = normalised.split(path.sep).join('/');
-  if (NEVER.has(posix)) return false;
+
+  /* Lowercased, because the denylist is compared against a string while
+     the file is opened by the filesystem, and on macOS those two disagree:
+     "js/QUESTIONS.js" misses an exact-match check and then opens
+     js/questions.js quite happily, which handed over the entire bank.
+     Linux hides the bug rather than fixing it — the file simply is not
+     found there — so it must not be left to the deployment target. */
+  if (NEVER.has(posix.toLowerCase())) return false;
   const allowed = PUBLIC_FILES.has(posix)
     || PUBLIC_DIRS.some((d) => posix.startsWith(`${d}/`));
   if (!allowed) return false;

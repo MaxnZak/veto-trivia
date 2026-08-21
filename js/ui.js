@@ -46,8 +46,186 @@
   }
 
   function renderLangSwitches() {
+    renderLangSwitch('lang-switch-landing');
     renderLangSwitch('lang-switch-setup');
     renderLangSwitch('lang-switch-game');
+  }
+
+  /* ============================================================
+     LANDING SCREEN AND DEMO MODE
+
+     Everything here that carries a number is rendered rather than
+     written into index.html, because the numbers are the honest part:
+     how many questions a demo deals against how many the bank holds.
+     ============================================================ */
+
+  /** Counts, said once, in the two places that quote them. */
+  const bankSizes = () => ({
+    demo: Demo.sampleCount(),
+    full: Demo.fullCount().toLocaleString(I18N.lang),
+  });
+
+  function renderLanding() {
+    const n = bankSizes();
+    const lead = $('#landing-lead');
+    if (lead) {
+      lead.innerHTML = T('A trivia game built for the practice, with <b>{full} clinical questions</b> across cardiology, neurology, infectious disease, gastro-intestinal, nephrology, endocrinology and emergency medicine. Play it around one screen at lunch, and finish with a CPD record for every person who took part.', n);
+    }
+    const note = $('#landing-demo-note');
+    if (note) {
+      note.textContent = T('The demo needs no account and deals {demo} sample questions. The full bank and the CPD records come with a practice.', n);
+    }
+  }
+
+  /** Show or hide everything that only exists while a demo is running. */
+  function renderDemo() {
+    const on = Demo.active();
+    const n = bankSizes();
+
+    const strip = $('#demo-strip');
+    if (strip) strip.hidden = !on;
+    const stripText = $('#demo-strip-text');
+    if (stripText) {
+      stripText.innerHTML = T('You are playing the demo: <b>{demo} sample questions</b> instead of the full bank of {full}. It plays exactly like the real thing, and it makes no CPD records.', n);
+    }
+
+    const pill = $('#demo-pill');
+    if (pill) pill.hidden = !on;
+
+    const outro = $('#demo-outro');
+    if (outro) outro.hidden = !on;
+    const outroText = $('#demo-outro-text');
+    if (outroText) {
+      outroText.textContent = T('That game used {demo} sample questions and produced no records. A practice account opens the full bank of {full}, and turns every session from here on into a CPD record for everyone at the table.', n);
+    }
+
+    /* Records are the one thing a demo must not produce. The hours would
+       be real and the learning would not, and a record that cannot say
+       what was studied is worse than no record at all. */
+    const make = $('#make-records');
+    if (make) make.hidden = on;
+  }
+
+  /* Which bank this visit is entitled to, decided in exactly one place.
+
+     It has to be one place. The bank is loaded on the way in, again when
+     a demo starts or ends, again when somebody signs in or out, and
+     again if data/corrections.json turns up — and a plain Bank.load() in
+     one of those dealt the real bank into a running demo, a second after
+     the visitor had pressed Start.
+
+     Everything here is asynchronous now: the real bank arrives over the
+     network rather than in a <script> tag, so every caller waits. */
+  function reloadBank() {
+    if (Demo.active()) return Promise.resolve(Bank.loadSample());
+
+    /* A bank the player imported themselves outranks both — it is their
+       file, and load() finds it without asking anybody. It also leaves
+       the sample in place when there is none, so nothing below renders
+       against an empty bank while a fetch is in flight. */
+    const local = Bank.load();
+    if (local.imported) return Promise.resolve(local);
+
+    const hosted = typeof Auth !== 'undefined' && Auth.hosted;
+    const signedIn = hosted && !!Auth.user;
+
+    // Signed out on the hosted site: the bank is not ours to hand over.
+    if (hosted && !signedIn) return Promise.resolve(local);
+
+    return (hosted ? Bank.loadFromApi() : Bank.loadFromLocalFile())
+      .catch((err) => {
+        /* Not fatal, and not silent. The sample bank keeps the game
+           playable, and the console says why it is the one on the table. */
+        console.warn('[bank] could not load the full bank —', err.message);
+        return Bank.loadSample();
+      });
+  }
+
+  /** Everything that reads the bank, after the bank has changed. */
+  function afterBankChange() {
+    renderDemo();
+    renderBank();
+    renderChallenges();
+    validate();
+  }
+
+  /* The cards in the interface language. Only worth fetching against the
+     real bank: the sample has no translations, and asking for a pack
+     while signed out is a request that can only be refused. */
+  function loadLangPack() {
+    if (Bank.source() !== 'notion') return Promise.resolve(false);
+    return Cards.setLang(I18N.lang).then((loaded) => { if (loaded) renderBank(); return loaded; });
+  }
+
+  /** Deal the sample bank and drop the visitor into setup. */
+  function startDemo() {
+    Demo.start();
+    return reloadBank().then(() => {
+      afterBankChange();
+      showScreen('screen-setup');
+    });
+  }
+
+  /** End the demo and put back whatever this visit is entitled to,
+      without deciding where the visitor goes next — signing in and
+      pressing "Leave the demo" both end it, and they land in different
+      places. */
+  function endDemo() {
+    Demo.stop();
+    return reloadBank().then(afterBankChange);
+  }
+
+  /** The button: end it and go back to the landing page. */
+  function leaveDemo() {
+    return endDemo().then(() => showScreen('screen-landing'));
+  }
+
+  const openSignUp = () => { FX.play('click'); Auth.panel('up'); };
+
+  function wireLanding() {
+    const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener('click', fn); };
+    on('#landing-signin', () => { FX.play('click'); Auth.panel('in'); });
+    on('#landing-signup', openSignUp);
+    on('#landing-demo', () => { FX.play('click'); startDemo(); });
+    on('#demo-signup', openSignUp);
+    on('#demo-outro-signup', openSignUp);
+    on('#demo-exit', () => { FX.play('click'); leaveDemo(); });
+  }
+
+  /* Which screen this visit opens on. Three cases, and the middle one is
+     the whole point of the landing page:
+
+       - no server behind the page (the file system, the local helper):
+         there is no account to have, so the game starts as it always did;
+       - hosted and signed out: the landing page, or the setup screen if
+         a demo from this session is still running;
+       - hosted and signed in: straight to setup, as before.  */
+  function routeFirstScreen() {
+    const hosted = typeof Auth !== 'undefined' && Auth.hosted;
+    const signedIn = hosted && !!Auth.user;
+    const done = () => document.body.classList.remove('booting');
+
+    /* The landing page needs no bank, so it goes up straight away rather
+       than behind a request that would only be refused. */
+    if (hosted && !signedIn && !Demo.active()) {
+      afterBankChange();
+      showScreen('screen-landing');
+      done();
+      return Promise.resolve();
+    }
+
+    if (signedIn && Demo.active()) Demo.stop();   // a practice has the real bank
+
+    /* Everyone else is going to the setup screen, and the setup screen is
+       a lie without its questions — the bank count, the challenge cards
+       and the Start button all read from it. So the splash stays up until
+       it is here. */
+    return reloadBank().then(() => {
+      afterBankChange();
+      showScreen('screen-setup');
+      done();
+      return loadLangPack();
+    });
   }
 
   /* ============================================================
@@ -1759,6 +1937,8 @@
   function relabel(cardsReady) {
     applyStaticI18n();
     renderLangSwitches();
+    renderLanding();
+    renderDemo();
     renderPlayers();
     renderChallenges();
     renderVoiceRule();
@@ -1776,20 +1956,66 @@
   /* ---------------- boot ---------------- */
   applyStaticI18n();
   renderLangSwitches();
+  renderLanding();
+  wireLanding();
   Corrections.boot();          // this browser's fixes, synchronously
-  Bank.load();
+  Bank.load();                 // an imported file, or the sample — never a fetch
   renderPlayers();
   renderChallenges();
   renderBank();
 
-  // A remembered French or Spanish gets its cards on the way in, so the
-  // first game of the session is already in the right language.
-  Cards.setLang(I18N.lang).then((loaded) => { if (loaded) renderBank(); });
+  /* The screen this visit opens on depends on an answer from the server,
+     so it is chosen once that answer is in — and until then index.html's
+     `booting` class keeps every screen off the page. A missing server
+     resolves too: refresh() swallows the failure and reports not hosted. */
+  if (typeof Auth !== 'undefined' && Auth.whenReady) {
+    /* A hung request would otherwise leave the splash up for good, and a
+       blank page is a worse answer than the landing page. Whichever
+       settles first wins; routeFirstScreen reads the state as it stands. */
+    const timeout = new Promise((r) => setTimeout(r, 4000));
+    Promise.race([Auth.whenReady(), timeout])
+      .then(routeFirstScreen, routeFirstScreen)
+      .then(loadLocalCorrections);
+  } else {
+    routeFirstScreen().then(loadLocalCorrections);
+  }
 
-  // …then data/corrections.json, which may hold fixes made elsewhere.
-  Corrections.loadFile().then((changed) => {
-    if (!changed) return;
-    Bank.load();
-    renderBank();
-  });
+  /* Signing in from the landing page is the way in; signing out is the
+     way back to it. A demo in progress ends either way — the questions
+     it was dealing are not the ones a signed-in practice should see, and
+     they are not the ones a signed-out visitor keeps. */
+  if (typeof Auth !== 'undefined' && Auth.onChange) {
+    Auth.onChange((who) => {
+      if (document.body.classList.contains('booting')) return;   // routeFirstScreen has it
+      if (who) {
+        // Signing in is what earns the bank: fetch it, then move.
+        if (Demo.active()) Demo.stop();
+        reloadBank().then(() => {
+          afterBankChange();
+          if ($('#screen-landing').classList.contains('active')) showScreen('screen-setup');
+          return loadLangPack();
+        });
+      } else if (Auth.hosted && !Demo.active()) {
+        /* And signing out is what loses it. The questions go out of
+           memory with the session rather than lingering in a page whose
+           practice has left — the same reasoning that takes the CPD
+           records off a shared laptop. */
+        reloadBank().then(afterBankChange);
+        showScreen('screen-landing');
+      }
+    });
+  }
+
+  /* Fixes from data/corrections.json — the local helper's file, and only
+     it serves them. On the hosted site a correction carries the question
+     text it corrects, so the file is not public and the same records
+     arrive with the bank instead. Asking for it there would be a 404 in
+     every visitor's console, so it is not asked for. */
+  function loadLocalCorrections() {
+    if (typeof Auth !== 'undefined' && Auth.hosted) return Promise.resolve();
+    return Corrections.loadFile().then((changed) => {
+      if (!changed) return undefined;
+      return reloadBank().then(afterBankChange);
+    });
+  }
 })();

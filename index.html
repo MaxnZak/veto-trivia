@@ -7,12 +7,80 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 </head>
-<body>
+<!-- `booting` until js/ui.js has heard back from /api/auth/me and knows
+     which screen this visit starts on. Without it a signed-in practice
+     sees the landing page flash past on every load, and a visitor with
+     no account sees the setup screen they are not entitled to. -->
+<body class="booting">
 
 <canvas id="confetti"></canvas>
 
+<!-- The only thing on screen until the answer arrives. -->
+<div class="boot-splash" aria-hidden="true"><span>🐾</span></div>
+
+
+<!-- ============================== LANDING ==============================
+     The public face of the site: what this is, and the two ways in.
+     Shown to a signed-out visitor on the hosted site only — opened from
+     the file system there is no account to have, and js/ui.js sends
+     those straight to the setup screen.
+     ================================================================== -->
+<section id="screen-landing" class="screen">
+  <div class="landing-scroll">
+   <div class="landing-wrap">
+
+    <header class="landing-top">
+      <!-- Not .mini-brand: that one is the game topbar's, and it is hidden
+           on narrow screens where the topbar has no room for it. The
+           landing page always has room, and always wants its name on it. -->
+      <span class="landing-brand">🐾 Veto<b>Trivia</b></span>
+      <div class="landing-top-actions">
+        <div class="lang-switch small" id="lang-switch-landing" role="group" data-i18n-aria aria-label="Language"></div>
+        <button type="button" class="btn btn-ghost subtle" id="landing-signin" data-i18n>Sign in</button>
+      </div>
+    </header>
+
+    <div class="landing-hero">
+      <p class="landing-kicker" data-i18n>Veterinary CPD for the whole practice</p>
+      <h1 data-i18n-html>Two dice. Seven disciplines.<br>A CPD record for everyone who played.</h1>
+      <p class="landing-lead" id="landing-lead"></p>
+      <div class="landing-cta">
+        <button type="button" class="btn btn-primary btn-lg" id="landing-signup" data-i18n>Create a practice</button>
+        <button type="button" class="btn btn-ghost btn-lg" id="landing-demo" data-i18n>Try a demo game</button>
+      </div>
+      <p class="landing-cta-note" id="landing-demo-note"></p>
+    </div>
+
+    <div class="landing-points">
+      <div class="landing-point">
+        <span class="lp-icon" aria-hidden="true">🎲</span>
+        <h2 data-i18n>A game, not a webinar</h2>
+        <p data-i18n>Two dice pick the discipline and the difficulty. Players race to finish a challenge, steal each other's missed cards and argue about the answers. Half an hour over lunch, or a long evening — you choose the length before you start.</p>
+      </div>
+      <div class="landing-point">
+        <span class="lp-icon" aria-hidden="true">📋</span>
+        <h2 data-i18n>Evidence, made as you play</h2>
+        <p data-i18n>Every session produces one record per person: the date, the elapsed hours, the disciplines covered and a reflection they write in their own words. Each player taps their own name to confirm they were there.</p>
+      </div>
+      <div class="landing-point">
+        <span class="lp-icon" aria-hidden="true">🔒</span>
+        <h2 data-i18n>Your practice, on its own</h2>
+        <p data-i18n>Records belong to the practice account and are never mixed with another's. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.</p>
+      </div>
+    </div>
+
+    <!-- The same words the records themselves carry (js/cpd.js). Saying it
+         here as well means nobody buys this believing it is something it
+         is not. -->
+    <p class="landing-smallprint" data-i18n>Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.</p>
+
+   </div>
+  </div>
+</section>
+
+
 <!-- ============================== SETUP ============================== -->
-<section id="screen-setup" class="screen active">
+<section id="screen-setup" class="screen">
   <div class="setup-wrap">
 
     <header class="brand">
@@ -27,6 +95,18 @@
         <div class="lang-switch" id="lang-switch-setup" role="group" data-i18n-aria aria-label="Language"></div>
       </div>
     </header>
+
+    <!-- Only in demo mode. Says what the visitor is actually holding, in
+         the place they are deciding to press Start — a demo that does not
+         say how much of the bank it is dealing is a misleading demo. -->
+    <div class="demo-strip" id="demo-strip" hidden>
+      <span class="demo-tag" data-i18n>Demo</span>
+      <p id="demo-strip-text"></p>
+      <div class="demo-strip-actions">
+        <button type="button" class="btn btn-primary" id="demo-signup" data-i18n>Create a practice</button>
+        <button type="button" class="btn btn-ghost subtle" id="demo-exit" data-i18n>Leave the demo</button>
+      </div>
+    </div>
 
     <div class="setup-grid">
      <div class="setup-col">
@@ -154,6 +234,7 @@
     <div class="topbar-left">
       <span class="mini-brand">🐾 Veto<b>Trivia</b></span>
       <span class="round-pill">Round <b id="round-no">1</b></span>
+      <span class="demo-pill" id="demo-pill" hidden data-i18n>Demo</span>
     </div>
     <div class="topbar-right">
       <div class="lang-switch small" id="lang-switch-game" role="group" data-i18n-aria aria-label="Language"></div>
@@ -190,6 +271,16 @@
     <p id="victory-challenge" class="victory-challenge">—</p>
     <div id="victory-cards" class="victory-cards"></div>
     <table id="victory-scores" class="victory-scores"></table>
+    <!-- A demo game produces no CPD records, and this is why. Placeholder
+         questions are not a structured learning activity, and a record
+         that says they were is exactly the kind of claim the rest of this
+         product is careful never to make. -->
+    <div class="demo-outro" id="demo-outro" hidden>
+      <h2 data-i18n>That was the demo</h2>
+      <p id="demo-outro-text"></p>
+      <button type="button" class="btn btn-primary btn-lg" id="demo-outro-signup" data-i18n>Create a practice</button>
+    </div>
+
     <div class="victory-actions">
       <button class="btn btn-primary" id="make-records" data-i18n>📋 Create CPD records</button>
       <button class="btn btn-ghost" id="play-again" data-i18n>Play again</button>
@@ -238,10 +329,15 @@
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/questions.sample.js"></script>
-<!-- The real bank, generated from Notion by tools/notion-to-questions.py -->
-<script src="js/questions.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/corrections.js"></script>
 <script src="js/bank.js"></script>
+<!-- js/questions.js is deliberately not loaded here. The real bank comes
+     from GET /api/bank once somebody is signed in — a <script> tag would
+     hand all 1,429 questions to every visitor before they had an account,
+     which is exactly what the endpoint exists to stop. Opened from the
+     file system, where there is no server to ask, js/bank.js injects the
+     file itself. -->
 <!-- The cards in the interface language. The FR/ES packs themselves are
      fetched on demand by this file, not listed here. -->
 <script src="js/qlang.js"></script>

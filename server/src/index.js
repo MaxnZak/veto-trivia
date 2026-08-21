@@ -18,6 +18,7 @@ import { healthy, pool } from './db.js';
 import { bad, ok, send, serveStatic } from './http.js';
 import { COOKIE, readCookie, resolveSession } from './sessions.js';
 import { login, logout, me, signup } from './routes/auth.js';
+import { bank } from './routes/bank.js';
 import { pull, push } from './routes/sync.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -26,7 +27,14 @@ const PORT = Number(process.env.PORT || 4173);
 
 /** Routes needing a signed-in profile. A user with no profile is a broken
     sign-up, not a guest: it gets 403 rather than being quietly let past. */
-const GUARDED = { 'POST /api/sync': push, 'GET /api/sync': pull };
+const GUARDED = {
+  'POST /api/sync': push,
+  'GET /api/sync': pull,
+  /* The bank is guarded for a different reason than the records are:
+     the records are somebody's private property, the bank is ours. Same
+     door either way. */
+  'GET /api/bank': bank,
+};
 
 const OPEN = {
   'POST /api/auth/signup': signup,

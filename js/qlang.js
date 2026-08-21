@@ -80,23 +80,47 @@ const Cards = (() => {
 
   let lang = 'en';
 
-  /** Fetch a pack once. Resolves false if there is no file for that
-      language yet — the caller carries on in English rather than
-      failing, which is what a partly-translated bank should do. */
+  /* A pack is the bank again, in another language, so it is behind the
+     same door: GET /api/bank?lang=fr wants a session. The file under js/
+     is only reachable where there is no server to ask — the file system
+     and the local helper — and the hosted site refuses to serve it. */
+
+  function fromApi(id) {
+    return fetch(`api/bank?lang=${encodeURIComponent(id)}`, { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => (data && data.pack) || null)
+      .catch(() => null);
+  }
+
+  function fromLocalFile(id) {
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = FILES[id].src;
+      s.onload = () => resolve(window[FILES[id].global] || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+  }
+
+  /** Fetch a pack once. Resolves false if there is no pack for that
+      language — not built yet, or not ours to have — and the caller
+      carries on in English, which is what a partly-translated bank
+      should do and what a signed-out one should do too. */
   function ensure(id) {
     if (id === 'en' || !FILES[id]) return Promise.resolve(false);
     if (packs[id]) return Promise.resolve(true);
     if (tried[id]) return tried[id];
 
-    tried[id] = new Promise((resolve) => {
-      const s = document.createElement('script');
-      s.src = FILES[id].src;
-      s.onload = () => {
-        packs[id] = window[FILES[id].global] || null;
-        resolve(!!packs[id]);
-      };
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
+    const hosted = typeof Auth !== 'undefined' && Auth.hosted;
+    tried[id] = (hosted ? fromApi(id) : fromLocalFile(id)).then((pack) => {
+      packs[id] = pack;
+      /* Only a hit is remembered. A miss used to be final — one attempt
+         per language, so a missing file was not asked for again — but now
+         the commonest miss is "asked before signing in", and that one has
+         to be retried or a practice never gets its French back. The cost
+         of being wrong is one request per language switch. */
+      if (!pack) delete tried[id];
+      return !!pack;
     });
     return tried[id];
   }

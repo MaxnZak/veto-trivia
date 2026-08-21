@@ -6,6 +6,15 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["tools/serve.py", "4173"],
       "port": 4173
+    },
+    {
+      "name": "veto-trivia-api",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "DATABASE_URL=postgres://nobody@127.0.0.1:1/none PORT=4310 node server/src/index.js"
+      ],
+      "port": 4310
     }
   ]
 }

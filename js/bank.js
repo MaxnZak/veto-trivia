@@ -245,6 +245,75 @@ const Bank = (() => {
     return { imported: false, count: questions.length, name: sourceName };
   }
 
+  /** The sample bank, whatever else is available — what a demo deals.
+      Deliberately not load()'s job: load() prefers the real bank and then
+      an imported file, and a demo must get neither. */
+  function loadSample() {
+    setQuestions(normalise(window.SAMPLE_QUESTIONS || []).questions, 'sample');
+    return { imported: false, count: questions.length, name: sourceName };
+  }
+
+  /* ---- getting the real bank -------------------------------------
+     It is not in the page any more. On the hosted site it comes from
+     GET /api/bank, which wants a session; opened from the file system
+     or the local helper there is no session to have and no server to
+     ask, so the file is injected the way the <script> tag used to.
+
+     Both paths end in loadList(), and neither is a fallback for the
+     other: js/ui.js picks one based on whether there is a server. */
+
+  /** Load an already-fetched list. Corrections are applied on the way in,
+      so whatever put them in Corrections must do it before calling this. */
+  function loadList(list, name) {
+    setQuestions(normalise(list || []).questions, name || 'notion');
+    return { imported: false, count: questions.length, name: sourceName };
+  }
+
+  /** The hosted path. Rejects on anything but a bank, so the caller can
+      tell "not signed in" from "signed in and empty". */
+  function loadFromApi() {
+    return fetch('api/bank', { credentials: 'same-origin' })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || !Array.isArray(data.questions) || !data.questions.length) {
+          throw new Error('no questions in the reply');
+        }
+        // Fixes made elsewhere arrive with the bank and have to be in
+        // place before the questions are indexed, or the first render
+        // shows the text they correct.
+        if (data.corrections && typeof Corrections !== 'undefined') {
+          Corrections.adopt(data.corrections);
+        }
+        return loadList(data.questions, 'notion');
+      });
+  }
+
+  /** The file-system path: inject js/questions.js and read the global it
+      sets, exactly as index.html used to. On the hosted site the server
+      refuses to serve that file, which is the point — this is only ever
+      reached when there is no server in front of the page. */
+  function loadFromLocalFile() {
+    if (Array.isArray(window.VETO_QUESTIONS) && window.VETO_QUESTIONS.length) {
+      return Promise.resolve(loadList(window.VETO_QUESTIONS, 'notion'));
+    }
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'js/questions.js';
+      s.onload = () => {
+        if (Array.isArray(window.VETO_QUESTIONS) && window.VETO_QUESTIONS.length) {
+          resolve(loadList(window.VETO_QUESTIONS, 'notion'));
+        } else {
+          reject(new Error('js/questions.js set no bank'));
+        }
+      };
+      s.onerror = () => reject(new Error('js/questions.js not available'));
+      document.head.appendChild(s);
+    });
+  }
+
   function load() {
     // An explicitly imported file wins over the built-in bank.
     try {
@@ -396,7 +465,8 @@ const Bank = (() => {
   }
 
   return {
-    load, importFromText, reset, all, source, stats, parseCSV, normalise,
+    load, loadSample, loadList, loadFromApi, loadFromLocalFile,
+    importFromText, reset, all, source, stats, parseCSV, normalise,
     buildDecks, draw, has, remaining,
     applyCorrection, restore, original, byId: byIdGet, staleCorrections,
   };

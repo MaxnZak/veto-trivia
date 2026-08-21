@@ -67,20 +67,29 @@ const Corrections = (() => {
     return store;
   }
 
+  /** Merge in a set of corrections from anywhere — the file below, or the
+      copy that now travels with GET /api/bank. Returns true if this
+      browser learned something it did not already know. */
+  function adopt(disk) {
+    if (!disk || typeof disk !== 'object' || Array.isArray(disk)) return false;
+    const before = JSON.stringify(store);
+    store = merge(store, disk);
+    if (JSON.stringify(store) === before) return false;
+    writeLocal();
+    return true;
+  }
+
   /** Then pick up data/corrections.json, which can hold fixes this browser
       has never seen — another browser, or the file edited by hand.
-      Resolves true if that actually changed anything. */
+      Resolves true if that actually changed anything.
+
+      Only the local helper still answers this: on the hosted site the
+      file is not served, because a correction carries the question text
+      it corrects. There the same records arrive with the bank instead. */
   function loadFile() {
     return fetch(`${FILE}?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((disk) => {
-        if (!disk || typeof disk !== 'object' || Array.isArray(disk)) return false;
-        const before = JSON.stringify(store);
-        store = merge(store, disk);
-        if (JSON.stringify(store) === before) return false;
-        writeLocal();
-        return true;
-      })
+      .then(adopt)
       .catch(() => false);   // opened straight off the file system, or no server
   }
 
@@ -127,5 +136,5 @@ const Corrections = (() => {
 
   function toJSON() { return JSON.stringify(store, null, 1) + '\n'; }
 
-  return { boot, loadFile, record, revert, clearAll, all, get, count, fields, savedToDisk, toJSON };
+  return { boot, adopt, loadFile, record, revert, clearAll, all, get, count, fields, savedToDisk, toJSON };
 })();

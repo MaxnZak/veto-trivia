@@ -67,6 +67,36 @@ const I18N = (() => {
   const DICT = { fr: {}, es: {} };
 
   Object.assign(DICT.fr, {
+    /* --- index.html: the landing page --- */
+    'Veterinary CPD for the whole practice': 'La formation continue vétérinaire pour toute la clinique',
+    'Two dice. Seven disciplines.<br>A CPD record for everyone who played.':
+      'Deux dés. Sept disciplines.<br>Un relevé de formation pour chaque participant.',
+    'A trivia game built for the practice, with <b>{full} clinical questions</b> across cardiology, neurology, infectious disease, gastro-intestinal, nephrology, endocrinology and emergency medicine. Play it around one screen at lunch, and finish with a CPD record for every person who took part.':
+      'Un jeu de questions conçu pour la clinique, avec <b>{full} questions cliniques</b> en cardiologie, neurologie, maladies infectieuses, gastro-entérologie, néphrologie, endocrinologie et médecine d’urgence. Jouez autour d’un seul écran à midi, et repartez avec un relevé de formation pour chaque participant.',
+    'Try a demo game': 'Essayer une partie de démonstration',
+    'The demo needs no account and deals {demo} sample questions. The full bank and the CPD records come with a practice.':
+      'La démonstration ne demande aucun compte et distribue {demo} questions d’exemple. La banque complète et les relevés de formation viennent avec une clinique.',
+    'A game, not a webinar': 'Un jeu, pas un webinaire',
+    'Two dice pick the discipline and the difficulty. Players race to finish a challenge, steal each other\'s missed cards and argue about the answers. Half an hour over lunch, or a long evening — you choose the length before you start.':
+      'Deux dés choisissent la discipline et la difficulté. Les joueurs courent après un défi, se volent les cartes manquées et discutent les réponses. Une demi-heure à midi, ou toute une soirée — vous choisissez la durée avant de commencer.',
+    'Evidence, made as you play': 'Des preuves, produites en jouant',
+    'Every session produces one record per person: the date, the elapsed hours, the disciplines covered and a reflection they write in their own words. Each player taps their own name to confirm they were there.':
+      'Chaque séance produit un relevé par personne : la date, les heures écoulées, les disciplines abordées et une réflexion rédigée dans ses propres mots. Chaque joueur touche son propre nom pour confirmer sa présence.',
+    'Your practice, on its own': 'Votre clinique, et elle seule',
+    'Records belong to the practice account and are never mixed with another\'s. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.':
+      'Les relevés appartiennent au compte de la clinique et ne sont jamais mêlés à ceux d’une autre. Connectez-vous depuis n’importe quel appareil et vous y retrouvez les mêmes relevés ; déconnectez-vous d’un ordinateur partagé et ils repartent avec vous.',
+    'Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
+      'Veto Trivia atteste la participation à une activité de formation structurée. Il ne s’agit pas d’une qualification accréditée par le RCVS, elle n’est délivrée par aucun organisme de réglementation ou de certification vétérinaire, et elle ne constitue pas à elle seule le respect d’une obligation de formation continue. L’enregistrement des heures — sur la plateforme RCVS 1CPD ou son équivalent dans votre juridiction — reste à la charge de chaque participant.',
+
+    /* --- demo mode --- */
+    'Demo': 'Démo',
+    'You are playing the demo: <b>{demo} sample questions</b> instead of the full bank of {full}. It plays exactly like the real thing, and it makes no CPD records.':
+      'Vous jouez la démonstration : <b>{demo} questions d’exemple</b> au lieu de la banque complète de {full}. Elle se joue exactement comme la vraie, et elle ne produit aucun relevé de formation.',
+    'Leave the demo': 'Quitter la démonstration',
+    'That was the demo': 'C’était la démonstration',
+    'That game used {demo} sample questions and produced no records. A practice account opens the full bank of {full}, and turns every session from here on into a CPD record for everyone at the table.':
+      'Cette partie a utilisé {demo} questions d’exemple et n’a produit aucun relevé. Un compte de clinique ouvre la banque complète de {full}, et transforme chaque séance suivante en relevé de formation pour tous les joueurs autour de la table.',
+
     /* --- index.html: static chrome --- */
     'Two dice. Seven disciplines. One challenge to finish.': 'Deux dés. Sept disciplines. Un défi à terminer.',
     'Players': 'Joueurs',
@@ -271,6 +301,36 @@ const I18N = (() => {
   });
 
   Object.assign(DICT.es, {
+    /* --- index.html: the landing page --- */
+    'Veterinary CPD for the whole practice': 'Formación continua veterinaria para toda la clínica',
+    'Two dice. Seven disciplines.<br>A CPD record for everyone who played.':
+      'Dos dados. Siete disciplinas.<br>Un registro de formación para cada participante.',
+    'A trivia game built for the practice, with <b>{full} clinical questions</b> across cardiology, neurology, infectious disease, gastro-intestinal, nephrology, endocrinology and emergency medicine. Play it around one screen at lunch, and finish with a CPD record for every person who took part.':
+      'Un juego de preguntas pensado para la clínica, con <b>{full} preguntas clínicas</b> de cardiología, neurología, enfermedades infecciosas, gastroenterología, nefrología, endocrinología y medicina de urgencias. Jueguen alrededor de una sola pantalla a mediodía y terminen con un registro de formación para cada persona que participó.',
+    'Try a demo game': 'Probar una partida de demostración',
+    'The demo needs no account and deals {demo} sample questions. The full bank and the CPD records come with a practice.':
+      'La demostración no necesita cuenta y reparte {demo} preguntas de muestra. El banco completo y los registros de formación vienen con una clínica.',
+    'A game, not a webinar': 'Un juego, no un seminario web',
+    'Two dice pick the discipline and the difficulty. Players race to finish a challenge, steal each other\'s missed cards and argue about the answers. Half an hour over lunch, or a long evening — you choose the length before you start.':
+      'Dos dados eligen la disciplina y la dificultad. Los jugadores compiten por terminar un reto, se roban las cartas falladas y discuten las respuestas. Media hora a mediodía o una tarde entera: la duración se elige antes de empezar.',
+    'Evidence, made as you play': 'Pruebas, generadas mientras se juega',
+    'Every session produces one record per person: the date, the elapsed hours, the disciplines covered and a reflection they write in their own words. Each player taps their own name to confirm they were there.':
+      'Cada sesión produce un registro por persona: la fecha, las horas transcurridas, las disciplinas tratadas y una reflexión escrita con sus propias palabras. Cada jugador toca su propio nombre para confirmar que estuvo allí.',
+    'Your practice, on its own': 'Su clínica, y solo la suya',
+    'Records belong to the practice account and are never mixed with another\'s. Sign in from any device and the same records are there; sign out on a shared laptop and they leave with you.':
+      'Los registros pertenecen a la cuenta de la clínica y nunca se mezclan con los de otra. Inicie sesión desde cualquier dispositivo y encontrará los mismos registros; cierre sesión en un portátil compartido y se van con usted.',
+    'Veto Trivia records participation in a structured learning activity. It is not an RCVS-accredited qualification, it is not awarded by any veterinary regulator or awarding body, and it does not by itself constitute compliance with any CPD requirement. Logging the hours — in the RCVS 1CPD platform or its equivalent in your jurisdiction — stays with each participant.':
+      'Veto Trivia acredita la participación en una actividad de aprendizaje estructurada. No es una cualificación acreditada por el RCVS, no la otorga ningún organismo regulador ni certificador veterinario, y por sí sola no constituye el cumplimiento de ningún requisito de formación continua. Registrar las horas — en la plataforma RCVS 1CPD o su equivalente en su jurisdicción — sigue siendo responsabilidad de cada participante.',
+
+    /* --- demo mode --- */
+    'Demo': 'Demo',
+    'You are playing the demo: <b>{demo} sample questions</b> instead of the full bank of {full}. It plays exactly like the real thing, and it makes no CPD records.':
+      'Está jugando la demostración: <b>{demo} preguntas de muestra</b> en lugar del banco completo de {full}. Se juega exactamente igual que el real y no genera ningún registro de formación.',
+    'Leave the demo': 'Salir de la demostración',
+    'That was the demo': 'Esa era la demostración',
+    'That game used {demo} sample questions and produced no records. A practice account opens the full bank of {full}, and turns every session from here on into a CPD record for everyone at the table.':
+      'Esa partida usó {demo} preguntas de muestra y no generó ningún registro. Una cuenta de clínica abre el banco completo de {full} y convierte cada sesión a partir de ahora en un registro de formación para todos los de la mesa.',
+
     /* --- index.html: static chrome --- */
     'Two dice. Seven disciplines. One challenge to finish.': 'Dos dados. Siete disciplinas. Un reto por terminar.',
     'Players': 'Jugadores',
