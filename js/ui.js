@@ -282,6 +282,71 @@
     tier: setup.tier,
   });
 
+  /* --- house-rule presets ---
+     The fast path through step 3: one press sets the helps, the streak and
+     the clock at once. `standard` is DEFAULT_RULES, so the setup opens on
+     it; touch any control and currentPreset() reads back 'custom'. Voice
+     and challenge mode are answering choices, not difficulty, so they are
+     deliberately not part of a preset. */
+  const RULE_PRESETS = {
+    relaxed:     { monkeys: 3, escapes: 4, streakLimit: 3, stealOnMiss: true,  timerSeconds: 0 },
+    standard:    { monkeys: 2, escapes: 3, streakLimit: 3, stealOnMiss: true,  timerSeconds: 0 },
+    competitive: { monkeys: 1, escapes: 1, streakLimit: 3, stealOnMiss: true,  timerSeconds: 60 },
+  };
+  const PRESET_KEYS = ['monkeys', 'escapes', 'streakLimit', 'stealOnMiss', 'timerSeconds'];
+
+  const presetLabel = (id) => ({
+    relaxed: T('Relaxed'), standard: T('Standard'),
+    competitive: T('Competitive'), custom: T('Custom'),
+  }[id] || T('Custom'));
+
+  /** Which preset the current rules match, or 'custom' if none. */
+  function currentPreset() {
+    for (const id of Object.keys(RULE_PRESETS)) {
+      if (PRESET_KEYS.every((k) => setup.rules[k] === RULE_PRESETS[id][k])) return id;
+    }
+    return 'custom';
+  }
+
+  /** Push a preset's values into the rules and re-sync every control. */
+  function applyPreset(id) {
+    const p = RULE_PRESETS[id];
+    if (!p) return;
+    PRESET_KEYS.forEach((k) => { setup.rules[k] = p[k]; });
+    syncRuleControls();
+    renderPresets();
+    validate();
+  }
+
+  /** Set the stepper numbers and the on/off segments from the rules —
+      used after a preset is applied, so the tiles reflect the new values. */
+  function syncRuleControls() {
+    ['monkeys', 'escapes', 'streakLimit'].forEach((k) => {
+      const el = $(`#rule-${k}`); if (el) el.textContent = setup.rules[k];
+    });
+    $$('#steal-picker .seg-btn').forEach((x) => x.classList.toggle('active', (x.dataset.steal === '1') === setup.rules.stealOnMiss));
+    $$('#timer-picker .seg-btn').forEach((x) => x.classList.toggle('active', +x.dataset.timer === setup.rules.timerSeconds));
+  }
+
+  /** Light the matching preset (or none) and say what is set. */
+  function renderPresets() {
+    const cur = currentPreset();
+    $$('#preset-picker .preset').forEach((b) => b.classList.toggle('active', b.dataset.preset === cur));
+    const note = $('#preset-note');
+    if (note) {
+      note.textContent = cur === 'custom'
+        ? T('Custom rules — tap a preset to reset, or keep tuning below.')
+        : T('The {preset} preset is set — change any rule below and it becomes Custom.', { preset: presetLabel(cur) });
+    }
+  }
+
+  /** A rule was changed by hand: the preset may no longer match, and the
+      summary bar needs the new state. */
+  function afterRuleChange() {
+    renderPresets();
+    validate();
+  }
+
   function showScreen(id) {
     $$('.screen').forEach((s) => s.classList.remove('active'));
     $(`#${id}`).classList.add('active');
@@ -448,12 +513,19 @@
   /* --- house rules --- */
   const RULE_MIN = { streakLimit: 1 };   // a streak of 1 means one question per turn, as before
 
+  $('#preset-picker').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-preset]'); if (!b) return;
+    FX.play('click');
+    applyPreset(b.dataset.preset);
+  });
+
   $('#panel-rules').addEventListener('click', (e) => {
     const b = e.target.closest('[data-rule]'); if (!b) return;
     const key = b.dataset.rule;
     setup.rules[key] = Math.max(RULE_MIN[key] || 0, Math.min(9, setup.rules[key] + (+b.dataset.delta)));
     $(`#rule-${key}`).textContent = setup.rules[key];
     FX.play('click');
+    afterRuleChange();
   });
 
   $('#steal-picker').addEventListener('click', (e) => {
@@ -461,6 +533,7 @@
     setup.rules.stealOnMiss = b.dataset.steal === '1';
     $$('#steal-picker .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
     FX.play('click');
+    afterRuleChange();
   });
 
   $('#timer-picker').addEventListener('click', (e) => {
@@ -468,6 +541,7 @@
     setup.rules.timerSeconds = +b.dataset.timer;
     $$('#timer-picker .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
     FX.play('click');
+    afterRuleChange();
   });
 
   /* --- say it out loud --- */
@@ -558,37 +632,78 @@
     return DIFFICULTY_IDS.reduce((s, d) => s + stats[setup.rules.soloCategory][d], 0);
   }
 
-  function renderRecap(enough, hasQ, soloEmpty) {
-    const el = $('#start-recap');
-    if (!hasQ) {
-      el.innerHTML = `<span class="warn">${T('No questions in the bank — load a file below.')}</span>`;
-      return;
+  /** One step's node: filled ✓ when done, its number otherwise. */
+  function stepNode(sel, done, n) {
+    const el = $(sel); if (!el) return;
+    el.classList.toggle('done', done);
+    el.textContent = done ? '✓' : n;
+  }
+
+  /** The sticky "Your game" bar, the step nodes and the spine fill — the
+      running recap of the game being built. Reads back either what is
+      still missing or what pressing Start is about to begin. */
+  function renderResume(enough, hasQ, soloEmpty) {
+    const step2ok = hasQ && !soloEmpty;   // a playable challenge is on the table
+
+    // --- the spine: nodes done, and the fill that climbs through them ---
+    stepNode('#node-players', enough, '1');
+    stepNode('#node-challenge', step2ok, '2');
+    const done = (enough ? 1 : 0) + (step2ok ? 1 : 0);
+    const fill = $('#flow-fill');
+    if (fill) fill.style.height = done === 0 ? '6%' : done === 1 ? '52%' : '100%';
+
+    // --- the per-step status pills ---
+    const sp = $('#status-players');
+    if (sp) {
+      if (enough) { sp.className = 'stage-status done'; sp.textContent = T('Ready · {n}', { n: setup.players.length }); }
+      else { sp.className = 'stage-status pending'; sp.textContent = setup.players.length === 1 ? T('One more') : T('Add 2 players'); }
     }
-    if (soloEmpty) {
-      el.innerHTML = `<span class="warn">${T('No {cat} questions in the bank — pick another discipline.',
-        { cat: esc(T(CATEGORIES[setup.rules.soloCategory].label)) })}</span>`;
-      return;
-    }
-    if (!enough) {
-      const missing = 2 - setup.players.length;
-      el.innerHTML = `<span class="warn">${missing === 1
-        ? T('One more player and you can start.')
-        : T('Add at least 2 players to begin.')}</span>`;
-      return;
+    const sc = $('#status-challenge');
+    if (sc) {
+      if (step2ok) { sc.className = 'stage-status done'; sc.textContent = T('Ready'); }
+      else { sc.className = 'stage-status pending'; sc.textContent = hasQ ? T('Empty discipline') : T('No questions'); }
     }
 
-    const solo = isSolo();
-    const oneEach = setup.rules.challengeMode === 'one-each';
-    const c = solo
-      ? soloChallenge(setup.soloId, setup.rules.soloCategory)
-      : Game.challengeById(oneEach ? ONE_EACH_ID : setup.challengeId);
-    const cat = CATEGORIES[setup.rules.soloCategory];
-    const sep = ' <span class="sep">·</span> ';
-    el.innerHTML = [
-      T('<b>{n}</b> players', { n: setup.players.length }),
-      `<b>${esc(T(c.name))}</b>${solo ? ` <span style="color:${ink(cat.color)}">${cat.icon} ${esc(T(cat.label))}</span>` : ''}`,
-      `≈ ${c.est} ${T('questions')}${sep}${estHours(c.est)}`,
-    ].join(sep);
+    // --- the summary bar itself ---
+    const bar = $('#game-summary');
+    if (bar) {
+      const items = [];
+      if (setup.players.length) {
+        const avs = setup.players.slice(0, 5).map((name, i) =>
+          `<span class="gb-av" style="background:${ink(PLAYER_COLORS[i % PLAYER_COLORS.length])}">${esc(name[0].toUpperCase())}</span>`).join('');
+        const more = setup.players.length > 5 ? `<span class="gb-av gb-more">+${setup.players.length - 5}</span>` : '';
+        items.push(`<span class="gb-item"><span class="gi-l">${T('Players')}</span><span class="gb-avs">${avs}${more}</span></span>`);
+      } else {
+        items.push(`<span class="gb-item pending"><span class="gi-l">${T('Players')}</span><span class="gi-v">0</span></span>`);
+      }
+
+      if (step2ok) {
+        const solo = isSolo();
+        const oneEach = setup.rules.challengeMode === 'one-each';
+        const c = solo
+          ? soloChallenge(setup.soloId, setup.rules.soloCategory)
+          : Game.challengeById(oneEach ? ONE_EACH_ID : setup.challengeId);
+        const cat = CATEGORIES[setup.rules.soloCategory];
+        const name = `${esc(T(c.name))}${solo ? ` <span style="color:${ink(cat.color)}">${cat.icon}</span>` : ''}`;
+        items.push(`<span class="gb-item"><span class="gi-l">${T('Challenge')}</span><span class="gi-v">${name}</span></span>`);
+        items.push(`<span class="gb-item"><span class="gi-l">${T('Length')}</span><span class="gi-v">${estHours(c.est)}</span></span>`);
+      }
+
+      items.push(`<span class="gb-item"><span class="gi-l">${T('Rules')}</span><span class="gi-v">${esc(presetLabel(currentPreset()))}</span></span>`);
+
+      if (enough && step2ok) {
+        items.push(`<span class="gb-item ready"><span class="gi-v">✓ ${T('Ready')}</span></span>`);
+      } else {
+        const why = !hasQ ? T('No questions in the bank')
+          : soloEmpty ? T('No {cat} questions — pick another discipline', { cat: esc(T(CATEGORIES[setup.rules.soloCategory].short)) })
+            : setup.players.length === 1 ? T('One more player and you can start') : T('Add at least 2 players');
+        items.push(`<span class="gb-item pending"><span class="gi-v">${why}</span></span>`);
+      }
+      bar.innerHTML = items.join('');
+    }
+
+    const btn = $('#start-btn');
+    if (btn) btn.disabled = !(enough && step2ok);
   }
 
   function validate() {
@@ -596,11 +711,10 @@
     const hasQ = Bank.all().length > 0;
     // A one-discipline game with nothing in that discipline has no game in it.
     const soloEmpty = hasQ && isSolo() && soloBankCount() === 0;
-    $('#start-btn').disabled = !(enough && hasQ && !soloEmpty);
     $('#player-hint').textContent = enough
       ? T('{n} players. Everyone plays around this one screen, taking turns.', { n: setup.players.length })
       : T('Add at least 2 players. Everyone plays around this one screen, taking turns.');
-    renderRecap(enough, hasQ, soloEmpty);
+    renderResume(enough, hasQ, soloEmpty);
   }
 
   $('#start-btn').addEventListener('click', () => {
@@ -1986,6 +2100,7 @@
     renderDemo();
     renderPlayers();
     renderChallenges();
+    renderPresets();
     renderVoiceRule();
     renderBank();
     const S = Game.state();
@@ -2008,6 +2123,7 @@
   Bank.load();                 // an imported file, or the sample — never a fetch
   renderPlayers();
   renderChallenges();
+  renderPresets();
   renderBank();
 
   /* The screen this visit opens on depends on an answer from the server,

@@ -676,16 +676,68 @@ body.booting .boot-splash{ display:flex; }
 .setup-scroll{ height:100%; overflow-y:auto; display:flex; flex-direction:column; }
 .setup-wrap{ width:100%; max-width:1220px; margin:0 auto; padding:var(--s6) var(--s6) var(--s7); flex:1; }
 
-/* ---------------- the app bar ---------------- */
-.appbar{
+/* ---------------- the sticky header: app bar + game summary ----------------
+   The brand row and the running "Your game" recap stick to the top of the
+   setup as one block, so the account controls, the summary of the game
+   being built and the Start button all stay in reach on a long scroll. */
+.setup-header{
   position:sticky; top:0; z-index:20;
   background:var(--bg); background:color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter:blur(16px) saturate(1.3);
   border-bottom:1px solid var(--line);
 }
+.appbar{ border-bottom:1px solid var(--line); }
 .appbar-inner{
   max-width:1220px; margin:0 auto; padding:var(--s3) var(--s6);
   display:flex; align-items:center; gap:var(--s4);
+}
+
+/* ---------------- the game summary bar ---------------- */
+.gamebar-inner{
+  max-width:1220px; margin:0 auto; padding:var(--s3) var(--s6);
+  display:flex; align-items:center; gap:var(--s4);
+}
+.gb-label{
+  flex:none; font-size:var(--fs-label); font-weight:700; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--text-dimmer);
+}
+.gb-items{
+  flex:1; min-width:0; display:flex; align-items:center; gap:var(--s2);
+  flex-wrap:wrap;
+}
+.gb-item{
+  display:flex; align-items:center; gap:7px; padding:5px 12px 5px 10px;
+  border:1px solid var(--line); border-radius:var(--r-pill); background:var(--raise);
+  min-height:34px; white-space:nowrap;
+}
+.gb-item .gi-l{ font-size:var(--fs-label); font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dimmer); }
+.gb-item .gi-v{ font-size:var(--fs-sm); font-weight:700; color:var(--text); }
+.gb-item.ready{ border-color:rgba(var(--accent-rgb),.45); background:rgba(var(--accent-rgb),.10); }
+.gb-item.ready .gi-v{ color:var(--accent); }
+.gb-item.pending{ border-color:rgba(var(--warn-rgb),.4); background:rgba(var(--warn-rgb),.10); }
+.gb-item.pending .gi-v{ color:var(--warn-text); }
+.gb-avs{ display:flex; }
+.gb-avs .gb-av{
+  width:24px; height:24px; border-radius:50%; margin-left:-6px; flex:none;
+  display:grid; place-items:center; font-size:10.5px; font-weight:800; color:var(--on-accent);
+  border:2px solid var(--bg);
+}
+.gb-avs .gb-av:first-child{ margin-left:0; }
+.gb-avs .gb-more{ background:var(--panel-2); color:var(--text-dim); border-color:var(--bg); }
+.gb-sep{ flex:none; width:1px; height:28px; background:var(--line-2); }
+.gamebar .btn-start{ flex:none; padding:11px 22px; }
+
+@media (max-width:640px){
+  /* On a phone the summary chips take one full-width row that scrolls
+     sideways, with Start on its own row beneath — so the pinned header
+     stays a compact two-row band instead of wrapping into half the screen. */
+  .gamebar-inner{ padding:var(--s2) var(--s4); gap:var(--s2); flex-wrap:wrap; }
+  .gb-label{ display:none; }
+  .gb-items{ flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .gb-items::-webkit-scrollbar{ display:none; }
+  .gb-item{ flex:none; }
+  .gb-sep{ display:none; }
+  .gamebar .btn-start{ flex:1 1 100%; }
 }
 .brand{ display:flex; align-items:center; gap:var(--s3); min-width:0; }
 .brand-actions{ margin-left:auto; display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap; justify-content:flex-end; }
@@ -710,6 +762,83 @@ body.booting .boot-splash{ display:flex; }
 .setup-grid{ display:grid; grid-template-columns:minmax(0,0.96fr) minmax(0,1.04fr); gap:var(--s4); align-items:start; }
 .setup-col{ min-width:0; display:flex; flex-direction:column; gap:var(--s4); }
 @media (max-width:1000px){ .setup-grid{ grid-template-columns:minmax(0,1fr); } }
+
+/* ---------------- the stepped flow ----------------
+   One vertical spine down the left, three big numbered nodes hung off it,
+   and a jade fill that climbs as the required steps are satisfied. The
+   gutter on the left is the spine's; every stage hangs its node in it. */
+.setup-flow{ position:relative; padding-left:70px; }
+/* the dim rail the whole way down */
+.setup-flow::before{
+  content:''; position:absolute; left:24px; top:26px; bottom:26px; width:2px;
+  background:var(--line); border-radius:2px;
+}
+/* the progress fill over it — height set inline by js/ui.js */
+.flow-fill{
+  position:absolute; left:24px; top:26px; width:2px; height:0; border-radius:2px;
+  background:linear-gradient(180deg,var(--accent),var(--accent-2));
+  box-shadow:0 0 12px rgba(var(--accent-rgb),.5);
+  transition:height var(--dur-3) var(--ease);
+}
+.setup-step{ position:relative; margin-bottom:var(--s5); }
+.setup-step:last-of-type{ margin-bottom:0; }
+.stage-node{
+  position:absolute; left:-70px; top:-2px; width:50px; height:50px; z-index:2;
+  display:grid; place-items:center; border-radius:50%;
+  font-family:var(--font-display); font-weight:800; font-size:1.2rem;
+  background:var(--solid); color:var(--accent); border:2px solid var(--accent);
+  box-shadow:0 0 0 5px rgba(var(--accent-rgb),.12), 0 10px 26px rgba(var(--accent-rgb),.20);
+  transition:background var(--dur-2), color var(--dur-2), border-color var(--dur-2), box-shadow var(--dur-2);
+}
+.stage-node.done{
+  background:var(--accent); color:var(--on-accent); border-color:var(--accent);
+  box-shadow:0 8px 22px rgba(var(--accent-rgb),.35);
+}
+.stage-node.todo{
+  background:var(--panel-2); color:var(--text-dimmer); border:1px solid var(--line-2);
+  box-shadow:none;
+}
+.stage-head{ display:flex; align-items:center; gap:var(--s3); min-height:50px; margin-bottom:var(--s3); }
+.stage-titles{ min-width:0; }
+.stage-head h2{ font-family:var(--font-display); font-size:var(--fs-h2); font-weight:700; letter-spacing:-.02em; line-height:1.1; }
+.stage-sub{ font-size:var(--fs-xs); color:var(--text-dim); margin-top:2px; }
+.stage-status{
+  margin-left:auto; flex:none; font-size:var(--fs-label); font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase; border-radius:var(--r-pill); padding:5px 12px;
+}
+.stage-status.done{ color:var(--on-accent); background:var(--accent); }
+.stage-status.pending{ color:var(--warn-text); border:1px solid rgba(var(--warn-rgb),.4); background:rgba(var(--warn-rgb),.10); }
+.stage-status.status-opt{ color:var(--text-dimmer); border:1px solid var(--line); }
+/* the node beside the active step gets a soft pulse until it is satisfied */
+.stage-node:not(.done):not(.todo){ animation:nodePulse 2.4s var(--ease) infinite; }
+@keyframes nodePulse{ 0%,100%{ box-shadow:0 0 0 5px rgba(var(--accent-rgb),.12), 0 10px 26px rgba(var(--accent-rgb),.20) } 50%{ box-shadow:0 0 0 8px rgba(var(--accent-rgb),.06), 0 10px 26px rgba(var(--accent-rgb),.20) } }
+@media (prefers-reduced-motion:reduce){ .stage-node{ animation:none !important; } }
+
+@media (max-width:560px){
+  .setup-flow{ padding-left:52px; }
+  .setup-flow::before, .flow-fill{ left:17px; }
+  .stage-node{ left:-52px; top:0; width:38px; height:38px; font-size:1rem; }
+  .stage-head{ min-height:38px; }
+}
+
+/* ---------------- house-rule presets ---------------- */
+.presets{ display:flex; gap:var(--s2); margin-bottom:var(--s2); }
+.preset{
+  flex:1 1 0; min-width:0; text-align:center; cursor:pointer; font-family:inherit;
+  padding:10px 8px; border-radius:var(--r-md);
+  background:var(--sunken); border:1px solid var(--line); color:var(--text);
+  transition:border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.preset:hover{ border-color:var(--line-2); background:var(--sunken-2); }
+.preset b{ display:block; font-family:var(--font-display); font-size:var(--fs-sm); font-weight:700; }
+.preset span{ display:block; font-size:10.5px; color:var(--text-dim); margin-top:1px; line-height:1.3; }
+.preset.active{
+  border-color:var(--accent); background:rgba(var(--accent-rgb),.10);
+  box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35), 0 6px 18px rgba(var(--accent-rgb),.12);
+}
+.preset.active b{ color:var(--accent); }
+.preset-note{ font-size:var(--fs-xs); color:var(--text-dimmer); text-align:center; margin:var(--s2) 0 var(--s4); line-height:1.5; }
+@media (max-width:480px){ .presets{ flex-wrap:wrap; } .preset{ flex:1 1 40%; } }
 
 .panel{
   background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -861,8 +990,13 @@ body.booting .boot-splash{ display:flex; }
 .seg-btn.active em{ opacity:.7; }
 .seg.off{ opacity:.35; pointer-events:none; }
 
-/* ---------------- challenge cards ---------------- */
-.challenge-cards{ display:flex; flex-direction:column; gap:var(--s2); }
+/* ---------------- challenge cards ----------------
+   With the setup on one full-width column now, the pickable cards flow
+   across into as many columns as fit; the explanatory hint and the
+   shown-not-chosen one-each card each span the whole row. */
+.challenge-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:var(--s2); align-items:start; }
+.challenge-cards > .hint{ grid-column:1 / -1; margin-top:0; }
+.challenge-card.static{ grid-column:1 / -1; }
 .challenge-card{
   text-align:left; width:100%; cursor:pointer; padding:var(--s4) var(--s5);
   background:var(--sunken); border:1px solid var(--line); border-radius:var(--r-md);

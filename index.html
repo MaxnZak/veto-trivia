@@ -220,9 +220,12 @@
 <section id="screen-setup" class="screen">
   <div class="setup-scroll">
 
-    <!-- The app bar. Sticky, because on a phone the setup screen is
-         several times taller than the window and the account controls
-         are otherwise unreachable without scrolling back up. -->
+    <!-- The app bar and the game summary stick to the top together. On a
+         phone the setup screen is several times taller than the window;
+         keeping both pinned means the account controls, the running recap
+         of the game being built, and the Start button all stay in reach
+         without scrolling back up. -->
+    <div class="setup-header">
     <header class="appbar">
       <div class="appbar-inner">
         <div class="brand">
@@ -241,6 +244,20 @@
       </div>
     </header>
 
+    <!-- The running recap of the game being built. It rides along the top
+         of the setup and stays visible the whole way down, so the game so
+         far — and the way to start it — is always one glance away. Its
+         contents are rendered by js/ui.js (renderResume). -->
+    <div class="gamebar">
+      <div class="gamebar-inner">
+        <span class="gb-label" data-i18n>Your game</span>
+        <div class="gb-items" id="game-summary" aria-live="polite"></div>
+        <span class="gb-sep" aria-hidden="true"></span>
+        <button id="start-btn" class="btn btn-primary btn-start" disabled data-i18n>Start the game</button>
+      </div>
+    </div>
+    </div><!-- /setup-header -->
+
     <div class="setup-wrap">
 
     <!-- Only in demo mode. Says what the visitor is actually holding, in
@@ -255,30 +272,104 @@
       </div>
     </div>
 
-    <div class="setup-grid">
-     <div class="setup-col">
+    <!-- The three steps, on one guiding line: Gather the table, Choose the
+         game, House rules. The spine and its numbered nodes make the order
+         read at a glance; js/ui.js (renderResume) stamps each node done or
+         still-to-do and drives the progress fill. -->
+    <div class="setup-flow">
+      <span class="flow-fill" id="flow-fill" aria-hidden="true"></span>
 
-      <!-- ---------- Players ---------- -->
-      <div class="panel" id="panel-players">
-        <div class="panel-head">
-          <h2 data-i18n>Players</h2>
-          <span class="counter"><b id="player-count">0</b> / 15</span>
+      <!-- ===== STEP 1 · players ===== -->
+      <section class="setup-step" id="stage-players">
+        <span class="stage-node" id="node-players" aria-hidden="true">1</span>
+        <div class="stage-head">
+          <div class="stage-titles">
+            <h2 data-i18n>Gather the table</h2>
+            <p class="stage-sub" data-i18n>Everyone plays around one screen, taking turns.</p>
+          </div>
+          <span class="stage-status" id="status-players"></span>
         </div>
-        <form id="add-player-form" class="add-row" autocomplete="off">
-          <input id="player-input" type="text" data-i18n-placeholder placeholder="Add a player…" maxlength="18" data-i18n-aria aria-label="Player name">
-          <button type="submit" class="btn btn-primary btn-add" data-i18n-aria aria-label="Add player"><span aria-hidden="true">+</span></button>
-        </form>
-        <ul id="player-list" class="player-list"></ul>
-        <p class="hint" id="player-hint" data-i18n>Add at least 2 players. Everyone plays around this one screen, taking turns.</p>
-      </div>
+        <div class="panel" id="panel-players">
+          <form id="add-player-form" class="add-row" autocomplete="off">
+            <input id="player-input" type="text" data-i18n-placeholder placeholder="Add a player…" maxlength="18" data-i18n-aria aria-label="Player name">
+            <button type="submit" class="btn btn-primary btn-add" data-i18n-aria aria-label="Add player"><span aria-hidden="true">+</span></button>
+          </form>
+          <span id="player-count" hidden></span>
+          <ul id="player-list" class="player-list"></ul>
+          <p class="hint" id="player-hint" data-i18n>Add at least 2 players. Everyone plays around this one screen, taking turns.</p>
+        </div>
+      </section>
 
-      <!-- ---------- House rules ---------- -->
-      <div class="panel" id="panel-rules">
-        <div class="panel-head">
-          <h2 data-i18n>House Rules</h2>
-          <span class="counter subtle-note" data-i18n>Optional — the defaults play well</span>
+      <!-- ===== STEP 2 · the game ===== -->
+      <section class="setup-step" id="stage-challenge">
+        <span class="stage-node" id="node-challenge" aria-hidden="true">2</span>
+        <div class="stage-head">
+          <div class="stage-titles">
+            <h2 data-i18n>Choose your game</h2>
+            <p class="stage-sub" data-i18n>What you're racing to finish, and how long you have.</p>
+          </div>
+          <span class="stage-status" id="status-challenge"></span>
         </div>
-        <div class="rule-grid">
+        <div class="panel" id="panel-challenge">
+
+          <div class="field-block">
+            <p class="field-label" data-i18n>Who races what</p>
+            <div class="seg seg-block" id="challenge-mode" role="group" data-i18n-aria aria-label="Challenge mode">
+              <button type="button" class="seg-btn active" data-mode="same" data-i18n>Same for all</button>
+              <button type="button" class="seg-btn" data-mode="one-each" data-i18n>One each</button>
+              <button type="button" class="seg-btn" data-mode="one-cat" data-i18n>One discipline</button>
+            </div>
+          </div>
+
+          <!-- Only shown in one-discipline mode: which discipline the whole
+               table plays all game. -->
+          <div class="solo-cat field-block" id="solo-cat" hidden>
+            <p class="solo-cat-lead" data-i18n>Tonight's discipline — the category die stays in the box.</p>
+            <div class="cat-chips" id="solo-cat-picker" role="group" data-i18n-aria aria-label="Discipline"></div>
+          </div>
+
+          <div class="field-block">
+            <p class="field-label" data-i18n>How long you have</p>
+            <div class="seg wide" id="tier-picker" role="group" data-i18n-aria aria-label="Game length">
+              <button type="button" class="seg-btn active" data-tier="short"><span data-i18n>Short</span> <em data-i18n>~30-45 min</em></button>
+              <button type="button" class="seg-btn" data-tier="standard"><span data-i18n>Standard</span> <em data-i18n>~45 min-1.5 h</em></button>
+              <button type="button" class="seg-btn" data-tier="marathon"><span data-i18n>Marathon</span> <em data-i18n>2 h+</em></button>
+            </div>
+          </div>
+
+          <p class="field-label" data-i18n>The challenge everyone chases</p>
+          <div id="challenge-cards" class="challenge-cards"></div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 3 · house rules (optional) ===== -->
+      <section class="setup-step setup-step-optional" id="stage-rules">
+        <span class="stage-node todo" id="node-rules" aria-hidden="true">3</span>
+        <div class="stage-head">
+          <div class="stage-titles">
+            <h2 data-i18n>House rules</h2>
+            <p class="stage-sub" data-i18n>Pick a preset, or fine-tune anything below.</p>
+          </div>
+          <span class="stage-status status-opt" data-i18n>Optional</span>
+        </div>
+        <div class="panel" id="panel-rules">
+
+          <!-- The fast path: one press sets the four rules at once. Touch any
+               control below and it becomes "Custom". -->
+          <div class="presets" id="preset-picker" role="group" data-i18n-aria aria-label="House-rule preset">
+            <button type="button" class="preset" data-preset="relaxed">
+              <b data-i18n>Relaxed</b><span data-i18n>more help, no clock</span>
+            </button>
+            <button type="button" class="preset active" data-preset="standard">
+              <b data-i18n>Standard</b><span data-i18n>the balanced default</span>
+            </button>
+            <button type="button" class="preset" data-preset="competitive">
+              <b data-i18n>Competitive</b><span data-i18n>fewer helps, timed</span>
+            </button>
+          </div>
+          <p class="preset-note" id="preset-note" data-i18n>The Standard preset sets the four rules below — change any of them and it becomes Custom.</p>
+
+          <div class="rule-grid">
 
           <div class="rule-card">
             <span class="help-icon monkey" aria-hidden="true">🐒</span>
@@ -345,49 +436,11 @@
 
         </div>
       </div>
+      </section>
 
-     </div><!-- /setup-col -->
-
-     <div class="setup-col">
-      <!-- ---------- Challenge ---------- -->
-      <div class="panel" id="panel-challenge">
-        <div class="panel-head">
-          <h2 data-i18n>The Challenge</h2>
-        </div>
-
-        <div class="field-block">
-          <p class="field-label" data-i18n>Who races what</p>
-          <div class="seg seg-block" id="challenge-mode" role="group" data-i18n-aria aria-label="Challenge mode">
-            <button type="button" class="seg-btn active" data-mode="same" data-i18n>Same for all</button>
-            <button type="button" class="seg-btn" data-mode="one-each" data-i18n>One each</button>
-            <button type="button" class="seg-btn" data-mode="one-cat" data-i18n>One discipline</button>
-          </div>
-        </div>
-
-        <!-- Only shown in one-discipline mode: which discipline the whole
-             table plays all game. -->
-        <div class="solo-cat field-block" id="solo-cat" hidden>
-          <p class="solo-cat-lead" data-i18n>Tonight's discipline — the category die stays in the box.</p>
-          <div class="cat-chips" id="solo-cat-picker" role="group" data-i18n-aria aria-label="Discipline"></div>
-        </div>
-
-        <div class="field-block">
-          <p class="field-label" data-i18n>How long you have</p>
-          <div class="seg wide" id="tier-picker" role="group" data-i18n-aria aria-label="Game length">
-            <button type="button" class="seg-btn active" data-tier="short"><span data-i18n>Short</span> <em data-i18n>~30-45 min</em></button>
-            <button type="button" class="seg-btn" data-tier="standard"><span data-i18n>Standard</span> <em data-i18n>~45 min-1.5 h</em></button>
-            <button type="button" class="seg-btn" data-tier="marathon"><span data-i18n>Marathon</span> <em data-i18n>2 h+</em></button>
-          </div>
-        </div>
-
-        <div id="challenge-cards" class="challenge-cards"></div>
-      </div>
-
-      <!-- ---------- Question bank ----------
-           Folded away by default: the headline count is the only part
-           anyone reads before a game, and the breakdown was costing the
-           setup screen half a column of height it had nothing to do with.
-           ------------------------------------------------------------ -->
+      <!-- The bank sits under the steps, not as one of them: the headline
+           count is the only part read before a game, and it stays folded
+           away with the full breakdown a click behind it. -->
       <details class="panel panel-fold" id="panel-bank">
         <summary class="panel-head fold-head">
           <h2 data-i18n>Question Bank</h2>
@@ -399,21 +452,10 @@
           <div id="bank-grid" class="bank-grid"></div>
         </div>
       </details>
-     </div><!-- /setup-col -->
 
-    </div>
+    </div><!-- /setup-flow -->
 
     </div><!-- /setup-wrap -->
-
-    <!-- Pinned to the foot of the setup screen: the button stays in reach
-         whatever the window height, and reads back what it is about to
-         start rather than sitting on its own below the fold. -->
-    <div class="start-bar">
-      <div class="start-bar-inner">
-        <p class="start-recap" id="start-recap" aria-live="polite"></p>
-        <button id="start-btn" class="btn btn-primary btn-start" disabled data-i18n>Start the game</button>
-      </div>
-    </div>
   </div>
 </section>
 
