@@ -794,8 +794,10 @@ body.booting .boot-splash{ display:flex; }
   background:var(--accent); color:var(--on-accent); border-color:var(--accent);
   box-shadow:0 8px 22px rgba(var(--accent-rgb),.35);
 }
+/* Opaque, so the spine line passes behind the node instead of showing
+   through it — a translucent fill made the number look sliced in two. */
 .stage-node.todo{
-  background:var(--panel-2); color:var(--text-dimmer); border:1px solid var(--line-2);
+  background:var(--solid); color:var(--text-dimmer); border:1px solid var(--line-2);
   box-shadow:none;
 }
 .stage-head{ display:flex; align-items:center; gap:var(--s3); min-height:50px; margin-bottom:var(--s3); }

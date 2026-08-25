@@ -281,7 +281,8 @@ const Game = (() => {
 
   function useMonkey() {
     const p = answerer();
-    if (p.monkeys <= 0 || S.turn.monkeyUsed) return;
+    // A Monkey is a hint from another player — there has to be one.
+    if (p.monkeys <= 0 || S.turn.monkeyUsed || S.players.length <= 1) return;
     S.phase = 'monkey-pick';
     emit();
   }

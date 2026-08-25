@@ -656,7 +656,7 @@
     const sp = $('#status-players');
     if (sp) {
       if (enough) { sp.className = 'stage-status done'; sp.textContent = T('Ready · {n}', { n: setup.players.length }); }
-      else { sp.className = 'stage-status pending'; sp.textContent = setup.players.length === 1 ? T('One more') : T('Add 2 players'); }
+      else { sp.className = 'stage-status pending'; sp.textContent = T('Add a player'); }
     }
     const sc = $('#status-challenge');
     if (sc) {
@@ -696,7 +696,7 @@
       } else {
         const why = !hasQ ? T('No questions in the bank')
           : soloEmpty ? T('No {cat} questions — pick another discipline', { cat: esc(T(CATEGORIES[setup.rules.soloCategory].short)) })
-            : setup.players.length === 1 ? T('One more player and you can start') : T('Add at least 2 players');
+            : T('Add a player to begin');
         items.push(`<span class="gb-item pending"><span class="gi-v">${why}</span></span>`);
       }
       bar.innerHTML = items.join('');
@@ -707,13 +707,17 @@
   }
 
   function validate() {
-    const enough = setup.players.length >= 2;
+    // One player is a valid game — a solo round against the challenge, with
+    // no steals or Monkeys to call (both need someone else at the table).
+    const enough = setup.players.length >= 1;
     const hasQ = Bank.all().length > 0;
     // A one-discipline game with nothing in that discipline has no game in it.
     const soloEmpty = hasQ && isSolo() && soloBankCount() === 0;
-    $('#player-hint').textContent = enough
-      ? T('{n} players. Everyone plays around this one screen, taking turns.', { n: setup.players.length })
-      : T('Add at least 2 players. Everyone plays around this one screen, taking turns.');
+    $('#player-hint').textContent = !enough
+      ? T('Add a player to begin. Everyone plays around this one screen, taking turns.')
+      : setup.players.length === 1
+        ? T('Just you — a solo round. Add more to play around the table.')
+        : T('{n} players. Everyone plays around this one screen, taking turns.', { n: setup.players.length });
     renderResume(enough, hasQ, soloEmpty);
   }
 
@@ -1196,7 +1200,7 @@
          <button class="btn ${missCls}" id="steal-no">✕ ${speaking ? T('Overrule: missed') : T('Missed it too')}</button>`
       : `${revealed ? `<button class="btn ${judgeCls}" id="judge-yes">✓ ${speaking ? T('Overrule: got it') : T('Got it')}</button>` : ''}
          <button class="btn ${missCls}" id="judge-no">✕ ${speaking ? T('Overrule: missed') : (revealed ? T("I was wrong") : T("I don't know"))}</button>
-         ${(holder.monkeys > 0 && !t.monkeyUsed) ? `<button class="btn help-btn" id="monkey-btn">🐒 ${T('Monkey')} <span class="count">${holder.monkeys}</span></button>` : ''}
+         ${(holder.monkeys > 0 && !t.monkeyUsed && S.players.length > 1) ? `<button class="btn help-btn" id="monkey-btn">🐒 ${T('Monkey')} <span class="count">${holder.monkeys}</span></button>` : ''}
          ${holder.escapes > 0 ? `<button class="btn help-btn" id="escape-btn">🪂 ${T('Escape')} <span class="count">${holder.escapes}</span></button>` : ''}
          ${!revealed && S.rules.stealOnMiss
             ? `<button class="btn btn-ghost subtle" id="show-answer" title="${esc(T('Reveals the answer to everyone — no steal after this'))}">👁 ${T('Show answer')}</button>`

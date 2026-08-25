@@ -225,6 +225,12 @@ const I18N = (() => {
     'No {cat} questions — pick another discipline': 'Aucune question de {cat} — choisissez une autre discipline',
     'One more player and you can start': 'Encore un joueur et vous pouvez commencer',
     'Add at least 2 players': 'Ajoutez au moins 2 joueurs',
+    'Add a player': 'Ajoutez un joueur',
+    'Add a player to begin': 'Ajoutez un joueur pour commencer',
+    'Add a player to begin. Everyone plays around this one screen, taking turns.':
+      'Ajoutez un joueur pour commencer. Tout le monde joue à tour de rôle autour de cet écran.',
+    'Just you — a solo round. Add more to play around the table.':
+      'Rien que vous — une partie en solo. Ajoutez-en d’autres pour jouer autour de la table.',
     'All {n} cards are translated.': 'Les {n} cartes sont traduites.',
     '{n} translation(s) are out of date': '{n} traduction(s) ne sont plus à jour',
     'their English has changed since; those cards stay in English until re-translated.': 'leur version anglaise a changé depuis ; ces cartes restent en anglais jusqu’à une nouvelle traduction.',
@@ -549,6 +555,12 @@ const I18N = (() => {
     'No {cat} questions — pick another discipline': 'No hay preguntas de {cat} — elige otra disciplina',
     'One more player and you can start': 'Un jugador más y podéis empezar',
     'Add at least 2 players': 'Añade al menos 2 jugadores',
+    'Add a player': 'Añade un jugador',
+    'Add a player to begin': 'Añade un jugador para empezar',
+    'Add a player to begin. Everyone plays around this one screen, taking turns.':
+      'Añade un jugador para empezar. Todos juegan por turnos alrededor de esta pantalla.',
+    'Just you — a solo round. Add more to play around the table.':
+      'Solo tú — una partida en solitario. Añade más para jugar alrededor de la mesa.',
     'Add at least 2 players to begin.': 'Añade al menos 2 jugadores para empezar.',
     'All {n} cards are translated.': 'Las {n} cartas están traducidas.',
     '{n} translation(s) are out of date': '{n} traducción(es) están desactualizadas',
