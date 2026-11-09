@@ -26,4 +26,7 @@ only erasable syntax is allowed (no enums, no parameter properties).
 - Tests: `pnpm test -- --project server` (needs Docker; starts `vet-rounds-test-db`).
 - Locally against Supabase: `pnpm db:keys` once, `pnpm db:start`, copy `.env.example`
   to `.env`, `pnpm --filter @vet-rounds/server seed:bank`, then `pnpm server`.
+- Administrators of the card bank (SPEC CPT-13) are granted by the operator, never
+  through the API: `pnpm --filter @vet-rounds/server admin:grant <email>` (the person
+  signs in with Google once first; `--revoke` removes the right).
 - Effect reference for this version: `node_modules/effect/ai-docs/`.

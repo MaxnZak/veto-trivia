@@ -1,4 +1,5 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router"
+import { useMe } from "@/api/queries"
 import { LanguageSwitch } from "@/components/language-switch"
 import { useCpdAccount } from "@/cpd/account"
 import { useI18n } from "@/i18n"
@@ -10,6 +11,7 @@ export const Route = createRootRoute({ component: Root })
 function Root() {
   const { t } = useI18n()
   const session = useSession()
+  const me = useMe(!!session)
   useCpdAccount()
   return (
     <div className="min-h-dvh">
@@ -21,6 +23,11 @@ function Root() {
           {session && (
             <Link to="/records" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
               {t("nav.records")}
+            </Link>
+          )}
+          {me.data?.isAdmin && (
+            <Link to="/admin" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
+              {t("admin.title")}
             </Link>
           )}
           <LanguageSwitch />

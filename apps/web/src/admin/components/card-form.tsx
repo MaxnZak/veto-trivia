@@ -1,0 +1,398 @@
+import type { AdminCard } from "@vet-rounds/api"
+import {
+  cardIssues,
+  DIFFICULTIES,
+  DISCIPLINES,
+  draftToCard,
+  MAX_CHOICES,
+  POINTS,
+  type CardDraft,
+  type CardIssueCode,
+  type CardLocale,
+  type CardStatus,
+  type CardType,
+  type Locale,
+} from "@vet-rounds/domain"
+import { Link } from "@tanstack/react-router"
+import { useDeferredValue, useState, type ReactNode } from "react"
+import { ApiError } from "@/api/client"
+import { useCreateCard, useUpdateCard } from "@/api/queries"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useLabels } from "@/game/labels"
+import { useI18n } from "@/i18n"
+import type { MessageKey } from "@/i18n/messages"
+import { cn } from "cn"
+import { addTranslation, aligned, removeTranslation, withType } from "../draft"
+import { nearDuplicates } from "../filters"
+import { CardPreview } from "./card-preview"
+import { OralTest } from "./oral-test"
+
+type Translated = Exclude<Locale, "en">
+const TYPES: ReadonlyArray<CardType> = ["open", "true_false", "mcq"]
+const textarea = "min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-sm"
+
+/**
+ * One form to create and edit a card (SPEC ADM-20..24). The rules are those of
+ * @vet-rounds/domain, the same the server applies; issues show after the first
+ * save attempt, next to their field, and nothing typed is ever lost.
+ */
+export function CardForm({
+  initial,
+  existing,
+  bank,
+  onSaved,
+  onReload,
+}: {
+  readonly initial: CardDraft
+  /** null when creating. */
+  readonly existing: AdminCard | null
+  /** Every card, for duplicates and the oral judge. */
+  readonly bank: ReadonlyArray<AdminCard>
+  readonly onSaved: (saved: AdminCard, andNew: boolean) => void
+  /** Drop this edit and load the version someone else saved (after a conflict). */
+  readonly onReload?: () => void
+}) {
+  const { t } = useI18n()
+  const labels = useLabels()
+  const [draft, setDraft] = useState(initial)
+  const [status, setStatus] = useState<CardStatus>("draft")
+  const [tab, setTab] = useState<Locale>("en")
+  const [tried, setTried] = useState(false)
+  // The version this edit started from: a save over someone else's is refused.
+  const [baseVersion, setBaseVersion] = useState(existing?.version ?? 0)
+  const create = useCreateCard()
+  const update = useUpdateCard(existing?.card.id ?? "")
+  const pending = create.isPending || update.isPending
+  const error = create.error ?? update.error
+
+  const issues = cardIssues(aligned(draft))
+  const shown = tried ? issues : []
+  const issueIn = (lang: Locale, ...codes: Array<CardIssueCode>) => shown.find((i) => i.lang === lang && codes.includes(i.code))
+  const prompt = useDeferredValue(draft.locales.en.prompt)
+  const duplicates = nearDuplicates(prompt, bank, existing?.card.id ?? null)
+  const preview = draftToCard(existing?.card.id ?? "new", aligned(draft))
+
+  const set = (patch: Partial<CardDraft>) => setDraft((d) => ({ ...d, ...patch }))
+  const setLocale = (lang: Locale, patch: Partial<CardLocale>) =>
+    setDraft((d) => {
+      const current = d.locales[lang]
+      return current ? { ...d, locales: { ...d.locales, [lang]: { ...current, ...patch } } } : d
+    })
+
+  const save = (andNew: boolean) => {
+    setTried(true)
+    const ready = aligned(draft)
+    if (cardIssues(ready).length) return
+    if (existing) {
+      update.mutate(
+        { draft: ready, status: existing.status, version: baseVersion },
+        {
+          onSuccess: (s) => {
+            setBaseVersion(s.version)
+            onSaved(s, false)
+          },
+        },
+      )
+    } else {
+      create.mutate({ draft: ready, status }, { onSuccess: (s) => onSaved(s, andNew) })
+    }
+  }
+
+  const serverMessage: MessageKey | null =
+    error instanceof ApiError ? (error.tag === "Conflict" ? "admin.conflict" : error.tag === "CardInvalid" ? "admin.invalid" : "error.generic") : error ? "error.generic" : null
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <form
+        className="flex flex-col gap-6"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(false)
+        }}
+      >
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Field label={t("admin.bank")} id="bank">
+            <select id="bank" className="h-9 rounded-md border bg-transparent px-2" value={draft.bank} onChange={(e) => set({ bank: e.target.value as CardDraft["bank"] })}>
+              <option value="full">{t("admin.bank.full")}</option>
+              <option value="demo">{t("admin.bank.demo")}</option>
+            </select>
+          </Field>
+          <Field label={t("record.discipline")} id="discipline">
+            <select id="discipline" className="h-9 rounded-md border bg-transparent px-2" value={draft.category} onChange={(e) => set({ category: e.target.value as CardDraft["category"] })}>
+              {DISCIPLINES.map((d) => (
+                <option key={d} value={d}>
+                  {labels.discipline(d)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("admin.difficulty")} id="difficulty">
+            <select id="difficulty" className="h-9 rounded-md border bg-transparent px-2" value={draft.difficulty} onChange={(e) => set({ difficulty: e.target.value as CardDraft["difficulty"] })}>
+              {DIFFICULTIES.map((d) => (
+                <option key={d} value={d}>
+                  {labels.difficulty(d)} · +{POINTS[d]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("admin.image")} id="image">
+            <Input id="image" value={draft.image ?? ""} placeholder="images/…" onChange={(e) => set({ image: e.target.value || null })} />
+          </Field>
+        </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">{t("admin.type")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {TYPES.map((type) => (
+              <Button key={type} type="button" size="sm" variant={draft.type === type ? "default" : "outline"} aria-pressed={draft.type === type} onClick={() => setDraft((d) => withType(d, type))}>
+                {t(`admin.type.${type}` as MessageKey)}
+              </Button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-col gap-4">
+          <div className="flex gap-1 border-b" role="tablist" aria-label={t("admin.languages")}>
+            {(["en", "fr", "es"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                role="tab"
+                aria-selected={tab === l}
+                onClick={() => setTab(l)}
+                className={cn("-mb-px border-b-2 px-3 py-2 text-sm", tab === l ? "border-primary font-medium" : "border-transparent text-muted-foreground")}
+              >
+                {t(`admin.lang.${l}` as MessageKey)}
+                {l !== "en" && <span className="ml-1 text-xs text-muted-foreground">· {t(`admin.translation.${draft.translationStatus[l]}` as MessageKey)}</span>}
+                {shown.some((i) => i.lang === l) && <span className="ml-1 text-destructive">●</span>}
+              </button>
+            ))}
+          </div>
+          {tab === "en" ? (
+            <LocaleFields lang="en" draft={draft} setLocale={setLocale} issueIn={issueIn} />
+          ) : draft.locales[tab] ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <Label htmlFor={`status-${tab}`}>{t("admin.translationStatus")}</Label>
+                <select
+                  id={`status-${tab}`}
+                  className="h-9 rounded-md border bg-transparent px-2"
+                  value={draft.translationStatus[tab]}
+                  onChange={(e) => set({ translationStatus: { ...draft.translationStatus, [tab]: e.target.value } as CardDraft["translationStatus"] })}
+                >
+                  {(["reviewed", "machine", "stale"] as const).map((s) => (
+                    <option key={s} value={s}>
+                      {t(`admin.translation.${s}` as MessageKey)}
+                    </option>
+                  ))}
+                </select>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setDraft((d) => removeTranslation(d, tab))}>
+                  {t("admin.removeTranslation")}
+                </Button>
+              </div>
+              <LocaleFields lang={tab} draft={draft} setLocale={setLocale} issueIn={issueIn} />
+            </>
+          ) : (
+            <div className="flex flex-col items-start gap-2 text-sm">
+              <p className="text-muted-foreground">{t("admin.noTranslation")}</p>
+              <Button type="button" variant="outline" onClick={() => setDraft((d) => addTranslation(d, tab as Translated))}>
+                {t(`admin.addTranslation.${tab}` as MessageKey)}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {draft.flags.length > 0 && (
+          <section className="flex flex-col gap-2 text-sm">
+            <h2 className="font-medium">{t("admin.flags")}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {draft.flags.map((f) => (
+                <li key={f} className="flex items-center gap-1 rounded-md border px-2 py-1">
+                  <span className="font-mono text-xs">{f}</span>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => set({ flags: draft.flags.filter((x) => x !== f) })}>
+                    {t("admin.flagResolved")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {tried && issues.length > 0 && (
+          <p role="alert" className="text-sm text-destructive">
+            {t("admin.fixIssues", { n: issues.length })}
+          </p>
+        )}
+        {serverMessage && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
+            <p>{t(serverMessage)}</p>
+            {serverMessage === "admin.conflict" && onReload && (
+              <Button type="button" size="sm" variant="outline" onClick={onReload}>
+                {t("admin.reload")}
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!existing && (
+            <select className="h-9 rounded-md border bg-transparent px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value as CardStatus)} aria-label={t("admin.status")}>
+              <option value="draft">{t("admin.status.draft")}</option>
+              <option value="published">{t("admin.status.published")}</option>
+            </select>
+          )}
+          <Button type="submit" disabled={pending}>
+            {existing ? t("admin.saveChanges") : t("admin.save")}
+          </Button>
+          {!existing && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => save(true)}>
+              {t("admin.saveAndNew")}
+            </Button>
+          )}
+        </div>
+      </form>
+
+      <aside className="flex flex-col gap-4">
+        <CardPreview card={preview} />
+        {duplicates.length > 0 && (
+          <section className="flex flex-col gap-2 rounded-lg border p-4 text-sm" role="status">
+            <h2 className="font-semibold">{t("admin.duplicates")}</h2>
+            <ul className="flex flex-col gap-2">
+              {duplicates.map(({ card, similarity }) => (
+                <li key={card.card.id}>
+                  <Link to="/admin/cards/$id" params={{ id: card.card.id }} className="font-mono text-xs underline">
+                    {card.card.id}
+                  </Link>{" "}
+                  <span className="text-xs text-muted-foreground">({Math.round(similarity * 100)} %)</span>
+                  <p>{card.card.locales.en.prompt}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {draft.type === "open" && <OralTest card={preview} bank={bank} />}
+      </aside>
+    </div>
+  )
+}
+
+function Field({ label, id, children, hint, error }: { readonly label: string; readonly id: string; readonly children: ReactNode; readonly hint?: string; readonly error?: string | undefined }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+/** The texts of one language. Options and the right answer are set in English; translations follow them. */
+function LocaleFields({
+  lang,
+  draft,
+  setLocale,
+  issueIn,
+}: {
+  readonly lang: Locale
+  readonly draft: CardDraft
+  readonly setLocale: (lang: Locale, patch: Partial<CardLocale>) => void
+  readonly issueIn: (lang: Locale, ...codes: Array<CardIssueCode>) => { readonly code: CardIssueCode } | undefined
+}) {
+  const { t } = useI18n()
+  const loc = draft.locales[lang]
+  if (!loc) return null
+  const en = draft.locales.en
+  const message = (...codes: Array<CardIssueCode>) => {
+    const issue = issueIn(lang, ...codes)
+    return issue ? t(`admin.issue.${issue.code}` as MessageKey) : undefined
+  }
+  const id = (field: string) => `${field}-${lang}`
+  const choices = loc.choices ?? []
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Field label={t("game.question")} id={id("prompt")} error={message("promptRequired")}>
+        <textarea id={id("prompt")} className={textarea} value={loc.prompt} aria-invalid={!!message("promptRequired")} onChange={(e) => setLocale(lang, { prompt: e.target.value })} />
+      </Field>
+
+      {draft.type === "true_false" && lang === "en" && (
+        <fieldset className="flex flex-col gap-2 text-sm">
+          <legend className="mb-1 font-medium">{t("admin.verdict")}</legend>
+          <div className="flex gap-4">
+            {[0, 1].map((i) => (
+              <label key={i} className="flex items-center gap-2">
+                <input type="radio" name="verdict" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
+                {t(i === 0 ? "game.true" : "game.false")}
+              </label>
+            ))}
+          </div>
+          {message("verdictRequired") && <p className="text-xs text-destructive">{message("verdictRequired")}</p>}
+        </fieldset>
+      )}
+
+      {draft.type === "mcq" && (
+        <fieldset className="flex flex-col gap-2 text-sm">
+          <legend className="mb-1 font-medium">{t("game.options")}</legend>
+          {choices.map((c, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="w-5 font-mono">{"ABCDE"[i]}.</span>
+              <Input value={c} aria-label={t("admin.option", { letter: "ABCDE"[i] ?? "" })} onChange={(e) => setLocale(lang, { choices: choices.map((x, j) => (j === i ? e.target.value : x)) })} />
+              {lang === "en" ? (
+                <>
+                  <label className="flex items-center gap-1 whitespace-nowrap">
+                    <input type="radio" name="correct" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
+                    {t("admin.correct")}
+                  </label>
+                  {choices.length > 2 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      aria-label={t("admin.removeOption", { letter: "ABCDE"[i] ?? "" })}
+                      onClick={() =>
+                        setLocale("en", {
+                          choices: choices.filter((_, j) => j !== i),
+                          correctIndex: loc.correctIndex === null || loc.correctIndex === i ? null : loc.correctIndex > i ? loc.correctIndex - 1 : loc.correctIndex,
+                        })
+                      }
+                    >
+                      ✕
+                    </Button>
+                  )}
+                </>
+              ) : (
+                i === en.correctIndex && <span className="whitespace-nowrap text-xs text-muted-foreground">✓ {t("admin.correct")}</span>
+              )}
+            </div>
+          ))}
+          {lang === "en" && choices.length < MAX_CHOICES && (
+            <div>
+              <Button type="button" size="sm" variant="outline" onClick={() => setLocale("en", { choices: [...choices, ""] })}>
+                {t("admin.addOption")}
+              </Button>
+            </div>
+          )}
+          {lang !== "en" && <p className="text-xs text-muted-foreground">{t("admin.optionsFollowEnglish")}</p>}
+          {message("choicesCount", "choiceEmpty", "choicesDuplicate", "correctRequired", "choicesMismatch", "correctMismatch") && (
+            <p className="text-xs text-destructive">{message("choicesCount", "choiceEmpty", "choicesDuplicate", "correctRequired", "choicesMismatch", "correctMismatch")}</p>
+          )}
+        </fieldset>
+      )}
+
+      <Field label={t("game.answer")} id={id("answer")} hint={t("admin.answerHint")} error={message("answerRequired")}>
+        <textarea id={id("answer")} className={textarea} value={loc.answer} aria-invalid={!!message("answerRequired")} onChange={(e) => setLocale(lang, { answer: e.target.value })} />
+      </Field>
+      <Field label={t("admin.explanation")} id={id("explanation")}>
+        <textarea id={id("explanation")} className={textarea} value={loc.explanation ?? ""} onChange={(e) => setLocale(lang, { explanation: e.target.value || null })} />
+      </Field>
+      {draft.type === "open" && (
+        <Field label={t("admin.accept")} id={id("accept")} hint={t("admin.acceptHint")}>
+          <Input id={id("accept")} value={loc.accept ?? ""} onChange={(e) => setLocale(lang, { accept: e.target.value || null })} />
+        </Field>
+      )}
+    </div>
+  )
+}

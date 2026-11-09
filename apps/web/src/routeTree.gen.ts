@@ -10,19 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsSessionIdRouteImport } from './routes/records/$sessionId'
+import { Route as AdminCardsIndexRouteImport } from './routes/admin/cards.index'
+import { Route as AdminCardsIdRouteImport } from './routes/admin/cards.$id'
+import { Route as AdminCardsNewRouteImport } from './routes/admin/cards.new'
 import { Route as RecordsPersonKeyRouteImport } from './routes/records/person.$key'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -50,6 +60,11 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
@@ -65,6 +80,21 @@ const RecordsSessionIdRoute = RecordsSessionIdRouteImport.update({
   path: '/records/$sessionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCardsIndexRoute = AdminCardsIndexRouteImport.update({
+  id: '/cards/',
+  path: '/cards/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCardsIdRoute = AdminCardsIdRouteImport.update({
+  id: '/cards/$id',
+  path: '/cards/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCardsNewRoute = AdminCardsNewRouteImport.update({
+  id: '/cards/new',
+  path: '/cards/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const RecordsPersonKeyRoute = RecordsPersonKeyRouteImport.update({
   id: '/records/person/$key',
   path: '/records/person/$key',
@@ -73,6 +103,7 @@ const RecordsPersonKeyRoute = RecordsPersonKeyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
@@ -80,8 +111,12 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/admin/cards/$id': typeof AdminCardsIdRoute
+  '/admin/cards/new': typeof AdminCardsNewRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
+  '/admin/cards/': typeof AdminCardsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,12 +127,17 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/admin': typeof AdminIndexRoute
   '/records': typeof RecordsIndexRoute
+  '/admin/cards/$id': typeof AdminCardsIdRoute
+  '/admin/cards/new': typeof AdminCardsNewRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
+  '/admin/cards': typeof AdminCardsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
@@ -105,13 +145,18 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/admin/cards/$id': typeof AdminCardsIdRoute
+  '/admin/cards/new': typeof AdminCardsNewRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
+  '/admin/cards/': typeof AdminCardsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/game'
     | '/home'
     | '/onboarding'
@@ -119,8 +164,12 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$token'
     | '/records/$sessionId'
+    | '/admin/'
     | '/records/'
+    | '/admin/cards/$id'
+    | '/admin/cards/new'
     | '/records/person/$key'
+    | '/admin/cards/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,11 +180,16 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$token'
     | '/records/$sessionId'
+    | '/admin'
     | '/records'
+    | '/admin/cards/$id'
+    | '/admin/cards/new'
     | '/records/person/$key'
+    | '/admin/cards'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/game'
     | '/home'
     | '/onboarding'
@@ -143,12 +197,17 @@ export interface FileRouteTypes {
     | '/setup'
     | '/join/$token'
     | '/records/$sessionId'
+    | '/admin/'
     | '/records/'
+    | '/admin/cards/$id'
+    | '/admin/cards/new'
     | '/records/person/$key'
+    | '/admin/cards/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   GameRoute: typeof GameRoute
   HomeRoute: typeof HomeRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -167,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game': {
@@ -204,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/join/$token': {
       id: '/join/$token'
       path: '/join/$token'
@@ -225,6 +298,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecordsSessionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/cards/': {
+      id: '/admin/cards/'
+      path: '/cards'
+      fullPath: '/admin/cards/'
+      preLoaderRoute: typeof AdminCardsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cards/$id': {
+      id: '/admin/cards/$id'
+      path: '/cards/$id'
+      fullPath: '/admin/cards/$id'
+      preLoaderRoute: typeof AdminCardsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cards/new': {
+      id: '/admin/cards/new'
+      path: '/cards/new'
+      fullPath: '/admin/cards/new'
+      preLoaderRoute: typeof AdminCardsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/records/person/$key': {
       id: '/records/person/$key'
       path: '/records/person/$key'
@@ -235,8 +329,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCardsIdRoute: typeof AdminCardsIdRoute
+  AdminCardsNewRoute: typeof AdminCardsNewRoute
+  AdminCardsIndexRoute: typeof AdminCardsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCardsIdRoute: AdminCardsIdRoute,
+  AdminCardsNewRoute: AdminCardsNewRoute,
+  AdminCardsIndexRoute: AdminCardsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   GameRoute: GameRoute,
   HomeRoute: HomeRoute,
   OnboardingRoute: OnboardingRoute,

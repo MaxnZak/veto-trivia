@@ -1,4 +1,5 @@
-import type { AcceptInvitation, CreatePractice } from "@vet-rounds/api"
+import type { AcceptInvitation, AdminCard, CreatePractice, SaveCard, UpdateCard } from "@vet-rounds/api"
+import type { CardStatus } from "@vet-rounds/domain"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "./client"
 
@@ -14,6 +15,8 @@ export const keys = {
   invitations: ["practice", "invitations"] as const,
   members: ["practice", "members"] as const,
   preview: (token: string) => ["invitation", token] as const,
+  adminCards: ["admin", "cards"] as const,
+  cardHistory: (id: string) => ["admin", "cards", id, "history"] as const,
 }
 
 export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: () => api((c) => c.me.get()), enabled })
@@ -74,5 +77,54 @@ export const useJoin = () => {
   return useMutation({
     mutationFn: (payload: AcceptInvitation) => api((c) => c.practice.join({ payload })),
     onSuccess: (me) => queryClient.setQueryData(keys.me, me),
+  })
+}
+
+/* ---- the admin space: cards (SPEC §6.4) ---- */
+
+/** Every card, all statuses and both banks: about 1 500, filtered in the browser. */
+export const useAdminCards = (enabled: boolean) => useQuery({ queryKey: keys.adminCards, queryFn: () => api((c) => c.admin.cards()), enabled })
+
+export const useCardHistory = (id: string) => useQuery({ queryKey: keys.cardHistory(id), queryFn: () => api((c) => c.admin.history({ params: { id } })) })
+
+/**
+ * After a save: replace the card in the admin list, refresh its history, and
+ * reload the playing banks so the change is dealt from the next game (SPEC ADM-28).
+ */
+const useCardSaved = () => {
+  const queryClient = useQueryClient()
+  return (saved: AdminCard) => {
+    queryClient.setQueryData<ReadonlyArray<AdminCard>>(keys.adminCards, (list) => {
+      if (!list) return list
+      return list.some((c) => c.card.id === saved.card.id) ? list.map((c) => (c.card.id === saved.card.id ? saved : c)) : [...list, saved]
+    })
+    void queryClient.invalidateQueries({ queryKey: keys.cardHistory(saved.card.id) })
+    void queryClient.invalidateQueries({ queryKey: ["cards"] })
+  }
+}
+
+export const useCreateCard = () => {
+  const saved = useCardSaved()
+  return useMutation({ mutationFn: (payload: SaveCard) => api((c) => c.admin.createCard({ payload })), onSuccess: saved })
+}
+
+export const useUpdateCard = (id: string) => {
+  const saved = useCardSaved()
+  return useMutation({ mutationFn: (payload: UpdateCard) => api((c) => c.admin.updateCard({ params: { id }, payload })), onSuccess: saved })
+}
+
+export const useSetCardStatus = (id: string) => {
+  const saved = useCardSaved()
+  return useMutation({
+    mutationFn: (payload: { readonly status: CardStatus; readonly version: number }) => api((c) => c.admin.setStatus({ params: { id }, payload })),
+    onSuccess: saved,
+  })
+}
+
+export const useRevertCard = (id: string) => {
+  const saved = useCardSaved()
+  return useMutation({
+    mutationFn: (payload: { readonly to: number; readonly version: number }) => api((c) => c.admin.revert({ params: { id }, payload })),
+    onSuccess: saved,
   })
 }

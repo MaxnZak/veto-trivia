@@ -1,0 +1,152 @@
+import type { AdminCard, CardVersion } from "@vet-rounds/api"
+import type { CardStatus } from "@vet-rounds/domain"
+import { useQueryClient } from "@tanstack/react-query"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { useState } from "react"
+import { keys, useAdminCards, useCardHistory, useRevertCard, useSetCardStatus } from "@/api/queries"
+import { CardForm } from "@/admin/components/card-form"
+import { draftOf } from "@/admin/draft"
+import { Button } from "@/components/ui/button"
+import { useCpdFormat } from "@/cpd/format"
+import { useI18n } from "@/i18n"
+import type { MessageKey } from "@/i18n/messages"
+
+export const Route = createFileRoute("/admin/cards/$id")({ component: EditCard })
+
+/** Edit one card: the form, its status, and its history (SPEC ADM-20..28). */
+function EditCard() {
+  const { id } = Route.useParams()
+  const { t } = useI18n()
+  const f = useCpdFormat()
+  const cards = useAdminCards(true)
+  const queryClient = useQueryClient()
+  // Remounting the form loads the card afresh: after a revert, or to take someone else's save.
+  const [formKey, setFormKey] = useState(0)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+
+  if (!cards.data) return <p>{cards.isError ? t("error.generic") : t("common.loading")}</p>
+  const current = cards.data.find((c) => c.card.id === id)
+  if (!current) return <p>{t("admin.notFound")}</p>
+
+  const reload = async () => {
+    await queryClient.invalidateQueries({ queryKey: keys.adminCards })
+    setFormKey((k) => k + 1)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link to="/admin/cards" className="text-sm text-muted-foreground underline">
+        ← {t("admin.cards")}
+      </Link>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="font-mono text-2xl font-semibold">{id}</h1>
+        <p className="text-sm text-muted-foreground">
+          {t("admin.versionLine", { v: current.version, stamp: f.stamp(current.updatedAt), by: current.updatedBy ?? "—" })}
+        </p>
+      </div>
+      <StatusBar card={current} onChange={() => setSavedAt(Date.now())} />
+      {savedAt && (
+        <p role="status" className="text-sm">
+          ✓ {t("admin.saved")}
+        </p>
+      )}
+      <CardForm
+        key={`${id}-${formKey}`}
+        initial={draftOf(current)}
+        existing={current}
+        bank={cards.data}
+        onSaved={() => setSavedAt(Date.now())}
+        onReload={() => void reload()}
+      />
+      <History card={current} onReverted={() => setFormKey((k) => k + 1)} />
+    </div>
+  )
+}
+
+/** Draft, published or retired; retiring asks first and can be undone (SPEC ADM-25). */
+function StatusBar({ card, onChange }: { readonly card: AdminCard; readonly onChange: () => void }) {
+  const { t } = useI18n()
+  const setStatus = useSetCardStatus(card.card.id)
+  const go = (status: CardStatus) => {
+    if (status === "retired" && !window.confirm(t("admin.retireConfirm"))) return
+    setStatus.mutate({ status, version: card.version }, { onSuccess: onChange })
+  }
+  const actions: Array<{ status: CardStatus; label: MessageKey }> =
+    card.status === "draft"
+      ? [{ status: "published", label: "admin.publish" }, { status: "retired", label: "admin.retire" }]
+      : card.status === "published"
+        ? [{ status: "draft", label: "admin.unpublish" }, { status: "retired", label: "admin.retire" }]
+        : [{ status: "published", label: "admin.restore" }]
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
+      <span>
+        {t("admin.status")}: <strong>{t(`admin.status.${card.status}` as MessageKey)}</strong> · {t(`admin.statusHint.${card.status}` as MessageKey)}
+      </span>
+      <span className="ml-auto flex gap-2">
+        {actions.map((a) => (
+          <Button key={a.status} size="sm" variant={a.status === "published" ? "default" : "outline"} disabled={setStatus.isPending} onClick={() => go(a.status)}>
+            {t(a.label)}
+          </Button>
+        ))}
+      </span>
+      {setStatus.isError && (
+        <p role="alert" className="w-full text-destructive">
+          {t("admin.conflict")}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Every earlier version, with its date and author; any can be brought back (SPEC ADM-27). */
+function History({ card, onReverted }: { readonly card: AdminCard; readonly onReverted: () => void }) {
+  const { t } = useI18n()
+  const f = useCpdFormat()
+  const history = useCardHistory(card.card.id)
+  const revert = useRevertCard(card.card.id)
+  const [open, setOpen] = useState<number | null>(null)
+
+  const restore = (v: CardVersion) => {
+    if (!window.confirm(t("admin.revertConfirm", { v: v.version }))) return
+    revert.mutate({ to: v.version, version: card.version }, { onSuccess: onReverted })
+  }
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold">{t("admin.history")}</h2>
+      {history.data?.length === 0 && <p className="text-sm text-muted-foreground">{t("admin.noHistory")}</p>}
+      <ul className="flex flex-col divide-y rounded-md border text-sm">
+        {history.data?.map((v) => (
+          <li key={v.version} className="flex flex-col gap-2 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-medium">v{v.version}</span>
+              <span className="text-muted-foreground">
+                {f.stamp(v.editedAt)} · {v.editedBy ?? "—"} · {t(`admin.status.${v.status}` as MessageKey)}
+              </span>
+              <span className="ml-auto flex gap-2">
+                <Button size="sm" variant="ghost" aria-expanded={open === v.version} onClick={() => setOpen(open === v.version ? null : v.version)}>
+                  {open === v.version ? t("admin.hide") : t("admin.show")}
+                </Button>
+                <Button size="sm" variant="outline" disabled={revert.isPending} onClick={() => restore(v)}>
+                  {t("admin.revert")}
+                </Button>
+              </span>
+            </div>
+            {open === v.version && (
+              <div className="rounded-md bg-muted p-3">
+                <p className="font-medium">{v.card.locales.en.prompt}</p>
+                {v.card.locales.en.choices && <p className="text-muted-foreground">{v.card.locales.en.choices.join(" · ")}</p>}
+                <p>{v.card.locales.en.answer}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {revert.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {t("admin.conflict")}
+        </p>
+      )}
+    </section>
+  )
+}

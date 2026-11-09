@@ -1,4 +1,5 @@
 export * from "./card.ts"
+export * from "./card-edit.ts"
 export * from "./challenge.ts"
 export * from "./cpd.ts"
 export * from "./difficulty.ts"

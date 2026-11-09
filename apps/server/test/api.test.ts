@@ -3,6 +3,7 @@ import { Effect } from "effect"
 import { SqlClient } from "effect/sql"
 import { readFileSync } from "node:fs"
 import { seedCards } from "../src/seed.ts"
+import type { CardDraft } from "@vet-rounds/domain"
 import { clientAs, newUser, otherKey, record, ServerTest, session, token } from "./support.ts"
 
 /*
@@ -239,6 +240,111 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
         yield* owner.api.practice.removeMember({ params: { userId: memberId } })
         assert.isNull((yield* member.me.get()).membership)
         assert.deepStrictEqual((yield* view(owner.api, s.id))?.records.map((r) => r.name), ["Owen", "Mia"])
+      }),
+    )
+  })
+
+  describe("the admin space: cards (SPEC §6.4)", () => {
+    const draft = (prompt: string, over: Partial<CardDraft> = {}): CardDraft => ({
+      bank: "full",
+      category: "endo",
+      difficulty: "orange",
+      type: "open",
+      image: null,
+      locales: {
+        en: { type: "open", prompt, sourceText: "", answer: "Low-dose dexamethasone suppression test.", explanation: null, accept: null, choices: null, correctIndex: null },
+        fr: { type: "open", prompt: `FR ${prompt}`, sourceText: "", answer: "Test de freinage à la dexaméthasone à faible dose.", explanation: null, accept: null, choices: null, correctIndex: null },
+        es: null,
+      },
+      translationStatus: { fr: "reviewed", es: "missing" },
+      flags: [],
+      ...over,
+    })
+
+    /** A signed-in administrator. */
+    const asAdmin = Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient
+      const id = yield* newUser
+      yield* sql`insert into admins (user_id) values (${id})`
+      return yield* clientAs(token(id, { email: "max@vet-rounds.test" }))
+    })
+
+    it.effect("ADM-01 nobody else reaches the admin space, and the database refuses their writes too", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const owner = yield* withPractice("Owen")
+        assert.strictEqual((yield* Effect.flip(owner.api.admin.cards()))._tag, "Forbidden")
+        assert.strictEqual((yield* Effect.flip(owner.api.admin.createCard({ payload: { draft: draft("Which test?"), status: "published" } })))._tag, "Forbidden")
+        const direct = yield* Effect.flip(
+          sql.withTransaction(
+            Effect.gen(function* () {
+              yield* sql`select set_config('app.user_id', ${owner.id}, true)`
+              yield* sql`set local role vet_app`
+              yield* sql`insert into cards (id, bank, content) values ('endo-9999', 'full', '{}'::jsonb)`
+            }),
+          ),
+        )
+        assert.strictEqual(direct._tag, "SqlError")
+      }),
+    )
+
+    it.effect("ADM-25, ADM-28 a new card gets the next id, a draft is never dealt, publishing deals it, retiring stops it", () =>
+      Effect.gen(function* () {
+        const admin = yield* asAdmin
+        const player = yield* withPractice("Petra")
+        const first = yield* admin.admin.createCard({ payload: { draft: draft("Which test confirms hyperadrenocorticism?"), status: "draft" } })
+        const second = yield* admin.admin.createCard({ payload: { draft: draft("Which breed is predisposed?"), status: "draft" } })
+        const n = (id: string) => Number(id.split("-")[1])
+        assert.match(first.card.id, /^endo-\d{4}$/)
+        assert.strictEqual(n(second.card.id), n(first.card.id) + 1)
+        assert.strictEqual(first.card.points, 3)
+        assert.strictEqual(first.updatedBy, "max@vet-rounds.test")
+
+        const dealt = () => Effect.map(player.api.bank.full(), (b) => b.cards.some((c) => c.id === first.card.id))
+        assert.isFalse(yield* dealt())
+        const published = yield* admin.admin.setStatus({ params: { id: first.card.id }, payload: { status: "published", version: first.version } })
+        assert.isTrue(yield* dealt())
+        yield* admin.admin.setStatus({ params: { id: first.card.id }, payload: { status: "retired", version: published.version } })
+        assert.isFalse(yield* dealt())
+        // Retired, not deleted: still listed for administrators.
+        assert.strictEqual((yield* admin.admin.cards()).find((c) => c.card.id === first.card.id)?.status, "retired")
+      }),
+    )
+
+    it.effect("ADM-22 an invalid card is refused with every issue named", () =>
+      Effect.gen(function* () {
+        const admin = yield* asAdmin
+        const bad = draft("", { type: "mcq" })
+        const error = yield* Effect.flip(admin.admin.createCard({ payload: { draft: bad, status: "draft" } }))
+        assert.strictEqual(error._tag, "CardInvalid")
+        if (error._tag === "CardInvalid") assert.includeMembers(error.issues.map((i) => `${i.lang}:${i.code}`), ["en:promptRequired", "en:choicesCount", "en:correctRequired"])
+      }),
+    )
+
+    it.effect("ADM-27, BAN-11 an edit keeps the old version, stales an untouched translation, and can be reverted", () =>
+      Effect.gen(function* () {
+        const admin = yield* asAdmin
+        const created = yield* admin.admin.createCard({ payload: { draft: draft("Which test confirms it?"), status: "published" } })
+        const id = created.card.id
+        const edited = draft("Which test confirms it?")
+        const changed = { ...edited, locales: { ...edited.locales, en: { ...edited.locales.en, answer: "ACTH stimulation test." } } }
+        const saved = yield* admin.admin.updateCard({ params: { id }, payload: { draft: changed, status: "published", version: created.version } })
+        assert.strictEqual(saved.version, created.version + 1)
+        assert.strictEqual(saved.card.translationStatus.fr, "stale")
+
+        // Two admins on one card: the second save, based on the old version, is refused.
+        assert.strictEqual((yield* Effect.flip(admin.admin.updateCard({ params: { id }, payload: { draft: changed, status: "published", version: created.version } })))._tag, "Conflict")
+
+        const history = yield* admin.admin.history({ params: { id } })
+        assert.deepStrictEqual(history.map((v) => v.version), [created.version])
+        assert.strictEqual(history[0]?.card.locales.en.answer, "Low-dose dexamethasone suppression test.")
+        assert.strictEqual(history[0]?.editedBy, "max@vet-rounds.test")
+
+        const reverted = yield* admin.admin.revert({ params: { id }, payload: { to: created.version, version: saved.version } })
+        assert.strictEqual(reverted.version, saved.version + 1)
+        assert.strictEqual(reverted.card.locales.en.answer, "Low-dose dexamethasone suppression test.")
+        assert.strictEqual(reverted.card.translationStatus.fr, "reviewed")
+        assert.deepStrictEqual((yield* admin.admin.history({ params: { id } })).map((v) => v.version), [saved.version, created.version])
       }),
     )
   })

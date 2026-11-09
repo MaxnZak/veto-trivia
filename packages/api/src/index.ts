@@ -1,5 +1,5 @@
 import { HttpApi, OpenApi } from "effect/http-api"
-import { BankGroup, DemoGroup, InvitationGroup, MeGroup, PracticeGroup, SyncGroup, SystemGroup } from "./groups.ts"
+import { AdminGroup, BankGroup, DemoGroup, InvitationGroup, MeGroup, PracticeGroup, SyncGroup, SystemGroup } from "./groups.ts"
 
 export * from "./auth.ts"
 export * from "./errors.ts"
@@ -14,5 +14,6 @@ export class Api extends HttpApi.make("vet-rounds")
   .add(BankGroup)
   .add(DemoGroup)
   .add(SyncGroup)
+  .add(AdminGroup)
   .prefix("/api")
   .annotateMerge(OpenApi.annotations({ title: "The Vet Rounds API" })) {}

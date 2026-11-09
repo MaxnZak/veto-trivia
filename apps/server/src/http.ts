@@ -1,6 +1,7 @@
 import { Api, CurrentUser, Forbidden } from "@vet-rounds/api"
 import { Effect, Layer } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
+import { Admin } from "./features/admin.ts"
 import { Bank } from "./features/bank.ts"
 import { Profiles } from "./features/me.ts"
 import { Practice } from "./features/practice.ts"
@@ -54,6 +55,22 @@ const InvitationHandlers = HttpApiBuilder.group(
   }),
 )
 
+const AdminHandlers = HttpApiBuilder.group(
+  Api,
+  "admin",
+  Effect.fn(function* (handlers) {
+    const admin = yield* Admin
+    return handlers.handleAll({
+      cards: () => Effect.flatMap(CurrentUser, admin.cards),
+      createCard: ({ payload }) => Effect.flatMap(CurrentUser, (user) => admin.create(user, payload)),
+      updateCard: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.update(user, params.id, payload)),
+      setStatus: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.setStatus(user, params.id, payload)),
+      history: ({ params }) => Effect.flatMap(CurrentUser, (user) => admin.history(user, params.id)),
+      revert: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.revert(user, params.id, payload)),
+    })
+  }),
+)
+
 const BankHandlers = HttpApiBuilder.group(
   Api,
   "bank",
@@ -98,7 +115,7 @@ const SyncHandlers = HttpApiBuilder.group(
 )
 
 /** Every handler group, needing a Db and the Authentication middleware. */
-export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, PracticeHandlers, InvitationHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
-  Layer.provide([Practice.layer, Bank.layer, Sync.layer]),
+export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, PracticeHandlers, InvitationHandlers, AdminHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
+  Layer.provide([Practice.layer, Admin.layer, Bank.layer, Sync.layer]),
   Layer.provideMerge(Profiles.layer),
 )

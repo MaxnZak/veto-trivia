@@ -1,8 +1,8 @@
-import { Card, CpdSession } from "@vet-rounds/domain"
+import { BankName, Card, CardDraft, CardStatus, CpdSession } from "@vet-rounds/domain"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import { Authentication } from "./auth.ts"
-import { Conflict, Forbidden, InvitationInvalid, NotFound } from "./errors.ts"
+import { CardInvalid, Conflict, Forbidden, InvitationInvalid, NotFound } from "./errors.ts"
 
 
 /* ---- system ------------------------------------------------------------ */
@@ -129,4 +129,56 @@ export type SyncResponse = typeof SyncResponse.Type
 
 export class SyncGroup extends HttpApiGroup.make("sync")
   .add(HttpApiEndpoint.post("push", "/sync", { payload: SyncPayload, success: SyncResponse, error: Forbidden }))
+  .middleware(Authentication) {}
+
+/* ---- the admin space: the card bank (SPEC §6.4) ---------------------------- */
+
+/** A card as an administrator sees it: its content plus where it stands. */
+export const AdminCard = Schema.Struct({
+  card: Card,
+  bank: BankName,
+  status: CardStatus,
+  /** Bumped on every save; a save based on an older version is refused (two admins, one card). */
+  version: Schema.Int,
+  updatedAt: Schema.Number,
+  updatedBy: Schema.NullOr(Schema.String),
+})
+export type AdminCard = typeof AdminCard.Type
+
+/** One earlier state of a card, kept for good (SPEC ADM-27). */
+export const CardVersion = Schema.Struct({
+  version: Schema.Int,
+  bank: BankName,
+  status: CardStatus,
+  card: Card,
+  editedAt: Schema.Number,
+  editedBy: Schema.NullOr(Schema.String),
+})
+export type CardVersion = typeof CardVersion.Type
+
+export const SaveCard = Schema.Struct({ draft: CardDraft, status: CardStatus })
+export type SaveCard = typeof SaveCard.Type
+
+/** `version` is the one the edit started from. */
+export const UpdateCard = Schema.Struct({ draft: CardDraft, status: CardStatus, version: Schema.Int })
+export type UpdateCard = typeof UpdateCard.Type
+
+export const SetCardStatus = Schema.Struct({ status: CardStatus, version: Schema.Int })
+export const RevertCard = Schema.Struct({ to: Schema.Int, version: Schema.Int })
+
+/** Administrators only, checked on the server and by the database (SPEC ADM-01). No practice data here (ADM-02). */
+export class AdminGroup extends HttpApiGroup.make("admin")
+  .add(
+    HttpApiEndpoint.get("cards", "/admin/cards", { success: Schema.Array(AdminCard), error: Forbidden }),
+    HttpApiEndpoint.post("createCard", "/admin/cards", { payload: SaveCard, success: AdminCard, error: [Forbidden, CardInvalid] }),
+    HttpApiEndpoint.put("updateCard", "/admin/cards/:id", {
+      params: { id: Schema.String },
+      payload: UpdateCard,
+      success: AdminCard,
+      error: [Forbidden, NotFound, Conflict, CardInvalid],
+    }),
+    HttpApiEndpoint.post("setStatus", "/admin/cards/:id/status", { params: { id: Schema.String }, payload: SetCardStatus, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
+    HttpApiEndpoint.get("history", "/admin/cards/:id/history", { params: { id: Schema.String }, success: Schema.Array(CardVersion), error: [Forbidden, NotFound] }),
+    HttpApiEndpoint.post("revert", "/admin/cards/:id/revert", { params: { id: Schema.String }, payload: RevertCard, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
+  )
   .middleware(Authentication) {}

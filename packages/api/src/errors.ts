@@ -16,3 +16,10 @@ export class InvitationInvalid extends Schema.TaggedError<InvitationInvalid>()(
   { reason: Schema.Literals(["unknown", "expired", "revoked"]), message: Schema.String },
   { httpApiStatus: 410 },
 ) {}
+
+/** A card that breaks the rules of SPEC ADM-22; the form shows each issue next to its field. */
+export class CardInvalid extends Schema.TaggedError<CardInvalid>()(
+  "CardInvalid",
+  { message: Schema.String, issues: Schema.Array(Schema.Struct({ lang: Schema.Literals(["en", "fr", "es"]), code: Schema.String })) },
+  { httpApiStatus: 422 },
+) {}

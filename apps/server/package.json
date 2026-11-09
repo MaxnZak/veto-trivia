@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "start": "node src/main.ts",
-    "seed:bank": "node src/scripts/seed-bank.ts"
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "seed:bank": "node --env-file-if-exists=.env src/scripts/seed-bank.ts",
+    "admin:grant": "node --env-file-if-exists=.env src/scripts/grant-admin.ts"
   },
   "dependencies": {
     "@effect/platform-node": "4.1.2",
@@ -14,5 +15,8 @@
     "@vet-rounds/domain": "workspace:*",
     "effect": "4.1.2"
   },
-  "devDependencies": { "@effect/vitest": "4.1.2", "@types/node": "24" }
+  "devDependencies": {
+    "@effect/vitest": "4.1.2",
+    "@types/node": "24"
+  }
 }
