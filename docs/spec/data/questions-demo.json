@@ -1,0 +1,2656 @@
+{
+ "schemaVersion": 1,
+ "extractedFromCommit": "3aac157",
+ "bank": "demo",
+ "stats": {
+  "total": 56,
+  "grid": {
+   "cardio": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "neuro": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "infect": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "git": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "nephro": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "endo": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "emergency": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   }
+  },
+  "types": {
+   "open": 56,
+   "true_false": 0,
+   "mcq": 0
+  },
+  "translations": {
+   "fr": {
+    "reviewed": 0,
+    "machine": 56,
+    "stale": 0,
+    "missing": 0
+   },
+   "es": {
+    "reviewed": 0,
+    "machine": 56,
+    "stale": 0,
+    "missing": 0
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "sample-0001",
+   "category": "cardio",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "In the dog, which heart valve is most commonly affected by myxomatous degeneration?",
+     "sourceText": "In the dog, which heart valve is most commonly affected by myxomatous degeneration?",
+     "answer": "The mitral valve.",
+     "explanation": "Myxomatous mitral valve disease is the single most common acquired cardiac disease of the dog, typically in small breeds.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Chez le chien, quelle valve cardiaque est la plus souvent touchée par la dégénérescence myxomateuse ?",
+     "sourceText": "Chez le chien, quelle valve cardiaque est la plus souvent touchée par la dégénérescence myxomateuse ?",
+     "answer": "La valve mitrale.",
+     "explanation": "La maladie valvulaire mitrale myxomateuse est la cardiopathie acquise la plus fréquente du chien, typiquement chez les petites races.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "En el perro, ¿qué válvula cardíaca se ve afectada con más frecuencia por la degeneración mixomatosa?",
+     "sourceText": "En el perro, ¿qué válvula cardíaca se ve afectada con más frecuencia por la degeneración mixomatosa?",
+     "answer": "La válvula mitral.",
+     "explanation": "La enfermedad valvular mitral mixomatosa es la cardiopatía adquirida más frecuente del perro, típicamente en razas pequeñas.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0002",
+   "category": "cardio",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the normal resting heart rate range for a calm adult cat?",
+     "sourceText": "What is the normal resting heart rate range for a calm adult cat?",
+     "answer": "Roughly 140–220 beats per minute.",
+     "explanation": "In hospital, stress commonly pushes cats to the top of this range or above.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle est la fréquence cardiaque de repos normale chez un chat adulte calme ?",
+     "sourceText": "Quelle est la fréquence cardiaque de repos normale chez un chat adulte calme ?",
+     "answer": "Environ 140 à 220 battements par minute.",
+     "explanation": "En consultation, le stress amène souvent les chats en haut de cette fourchette, voire au-dessus.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es el rango normal de frecuencia cardíaca en reposo de un gato adulto tranquilo?",
+     "sourceText": "¿Cuál es el rango normal de frecuencia cardíaca en reposo de un gato adulto tranquilo?",
+     "answer": "Aproximadamente 140–220 latidos por minuto.",
+     "explanation": "En la clínica, el estrés suele llevar a los gatos al límite alto de este rango o por encima.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0003",
+   "category": "cardio",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which breed is classically associated with the taurine-responsive form of dilated cardiomyopathy?",
+     "sourceText": "Which breed is classically associated with the taurine-responsive form of dilated cardiomyopathy?",
+     "answer": "The American Cocker Spaniel.",
+     "explanation": "Golden Retrievers are also over-represented for taurine-deficient DCM, notably with some diets.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle race est classiquement associée à la forme de cardiomyopathie dilatée répondant à la taurine ?",
+     "sourceText": "Quelle race est classiquement associée à la forme de cardiomyopathie dilatée répondant à la taurine ?",
+     "answer": "le Cocker Américain.",
+     "explanation": "Les Golden Retrievers sont également surreprésentés pour la CMD par carence en taurine, notamment avec certains régimes.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué raza se asocia clásicamente con la forma de miocardiopatía dilatada que responde a la taurina?",
+     "sourceText": "¿Qué raza se asocia clásicamente con la forma de miocardiopatía dilatada que responde a la taurina?",
+     "answer": "el Cocker Spaniel Americano.",
+     "explanation": "Los Golden Retriever también están sobrerrepresentados en la MCD por deficiencia de taurina, sobre todo con ciertas dietas.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0004",
+   "category": "cardio",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "A cat presents with peracute hindlimb paresis, cold extremities and absent femoral pulses. Most likely diagnosis?",
+     "sourceText": "A cat presents with peracute hindlimb paresis, cold extremities and absent femoral pulses. Most likely diagnosis?",
+     "answer": "Feline arterial thromboembolism (\"saddle thrombus\"), usually secondary to cardiomyopathy.",
+     "explanation": "The classic \"5 Ps\": pain, pallor, pulselessness, paresis, poikilothermia.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Un chat présente une parésie des postérieurs suraiguë, des extrémités froides et une absence de pouls fémoraux. Diagnostic le plus probable ?",
+     "sourceText": "Un chat présente une parésie des postérieurs suraiguë, des extrémités froides et une absence de pouls fémoraux. Diagnostic le plus probable ?",
+     "answer": "Thromboembolie artérielle féline (« thrombus en selle »), le plus souvent secondaire à une cardiomyopathie.",
+     "explanation": "Les cinq « P » classiques : douleur (pain), pâleur, absence de pouls, parésie, poïkilothermie.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Un gato presenta paresia sobreaguda de los miembros posteriores, extremidades frías y ausencia de pulso femoral. ¿Diagnóstico más probable?",
+     "sourceText": "Un gato presenta paresia sobreaguda de los miembros posteriores, extremidades frías y ausencia de pulso femoral. ¿Diagnóstico más probable?",
+     "answer": "Tromboembolismo arterial felino («trombo en silla de montar»), habitualmente secundario a una miocardiopatía.",
+     "explanation": "Las cinco «P» clásicas: dolor (pain), palidez, ausencia de pulso, paresia y poiquilotermia.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0005",
+   "category": "cardio",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Describe the progression of ECG changes seen with worsening hyperkalaemia.",
+     "sourceText": "Describe the progression of ECG changes seen with worsening hyperkalaemia.",
+     "answer": "Tall tented T waves → shortened QT → flattened then absent P waves → widened QRS → sine wave and asystole, with bradycardia throughout.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Décrivez la progression des modifications ECG au cours d'une hyperkaliémie qui s'aggrave.",
+     "sourceText": "Décrivez la progression des modifications ECG au cours d'une hyperkaliémie qui s'aggrave.",
+     "answer": "Ondes T amples et pointues → raccourcissement du QT → aplatissement puis disparition des ondes P → élargissement du QRS → aspect sinusoïdal et asystolie, avec bradycardie tout du long.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Describa la progresión de los cambios electrocardiográficos a medida que empeora la hiperpotasemia.",
+     "sourceText": "Describa la progresión de los cambios electrocardiográficos a medida que empeora la hiperpotasemia.",
+     "answer": "Ondas T altas y picudas → acortamiento del QT → aplanamiento y luego desaparición de las ondas P → ensanchamiento del QRS → onda sinusoidal y asistolia, con bradicardia en todo momento.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0006",
+   "category": "cardio",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which drug delays the onset of congestive heart failure in dogs with preclinical stage B2 mitral valve disease?",
+     "sourceText": "Which drug delays the onset of congestive heart failure in dogs with preclinical stage B2 mitral valve disease?",
+     "answer": "Pimobendan.",
+     "explanation": "Shown by the EPIC trial, which extended the preclinical period by roughly 15 months.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel médicament retarde l'apparition de l'insuffisance cardiaque congestive chez les chiens atteints d'une maladie mitrale préclinique de stade B2 ?",
+     "sourceText": "Quel médicament retarde l'apparition de l'insuffisance cardiaque congestive chez les chiens atteints d'une maladie mitrale préclinique de stade B2 ?",
+     "answer": "Le pimobendane.",
+     "explanation": "Démontré par l'étude EPIC, qui a prolongé la période préclinique d'environ 15 mois.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué fármaco retrasa la aparición de la insuficiencia cardíaca congestiva en perros con enfermedad valvular mitral preclínica en estadio B2?",
+     "sourceText": "¿Qué fármaco retrasa la aparición de la insuficiencia cardíaca congestiva en perros con enfermedad valvular mitral preclínica en estadio B2?",
+     "answer": "Pimobendán.",
+     "explanation": "Demostrado por el estudio EPIC, que prolongó el periodo preclínico unos 15 meses.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0007",
+   "category": "cardio",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "By what dual mechanism does pimobendan act?",
+     "sourceText": "By what dual mechanism does pimobendan act?",
+     "answer": "It is an inodilator: a calcium sensitiser of the cardiac myofilaments plus a phosphodiesterase-III inhibitor, giving positive inotropy with vasodilation.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Par quel double mécanisme agit le pimobendane ?",
+     "sourceText": "Par quel double mécanisme agit le pimobendane ?",
+     "answer": "C'est un inodilatateur : sensibilisateur calcique des myofilaments cardiaques et inhibiteur de la phosphodiestérase III, d'où un effet inotrope positif avec vasodilatation.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Mediante qué doble mecanismo actúa el pimobendán?",
+     "sourceText": "¿Mediante qué doble mecanismo actúa el pimobendán?",
+     "answer": "Es un inodilatador: sensibilizador al calcio de los miofilamentos cardíacos e inhibidor de la fosfodiesterasa III, lo que da inotropismo positivo con vasodilatación.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0008",
+   "category": "cardio",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "In Boxer arrhythmogenic right ventricular cardiomyopathy, what Holter findings support starting antiarrhythmic therapy?",
+     "sourceText": "In Boxer arrhythmogenic right ventricular cardiomyopathy, what Holter findings support starting antiarrhythmic therapy?",
+     "answer": "More than ~1000 VPCs per 24 hours, and/or complexity such as couplets, triplets, runs of VT or R-on-T, especially with syncope.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Dans la cardiomyopathie ventriculaire droite arythmogène du Boxer, quels résultats de Holter justifient de débuter un traitement antiarythmique ?",
+     "sourceText": "Dans la cardiomyopathie ventriculaire droite arythmogène du Boxer, quels résultats de Holter justifient de débuter un traitement antiarythmique ?",
+     "answer": "Plus d'environ 1000 ESV par 24 heures, et/ou une complexité telle que doublets, triplets, salves de TV ou phénomène R/T, surtout en cas de syncope.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "En la miocardiopatía arritmogénica del ventrículo derecho del Bóxer, ¿qué hallazgos en el Holter apoyan iniciar tratamiento antiarrítmico?",
+     "sourceText": "En la miocardiopatía arritmogénica del ventrículo derecho del Bóxer, ¿qué hallazgos en el Holter apoyan iniciar tratamiento antiarrítmico?",
+     "answer": "Más de unas 1000 EVP en 24 horas, y/o complejidad como dobletes, tripletes, rachas de TV o fenómeno R sobre T, especialmente si hay síncope.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0009",
+   "category": "neuro",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which cranial nerve carries the efferent (motor) arm of the pupillary light reflex?",
+     "sourceText": "Which cranial nerve carries the efferent (motor) arm of the pupillary light reflex?",
+     "answer": "Cranial nerve III, the oculomotor nerve.",
+     "explanation": "The afferent arm is CN II, the optic nerve.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel nerf crânien porte la voie efférente (motrice) du réflexe photomoteur ?",
+     "sourceText": "Quel nerf crânien porte la voie efférente (motrice) du réflexe photomoteur ?",
+     "answer": "Le nerf crânien III, le nerf oculomoteur.",
+     "explanation": "La voie afférente est le NC II, le nerf optique.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué par craneal conduce la vía eferente (motora) del reflejo fotomotor?",
+     "sourceText": "¿Qué par craneal conduce la vía eferente (motora) del reflejo fotomotor?",
+     "answer": "El par craneal III, el nervio oculomotor.",
+     "explanation": "La vía aferente es el par craneal II, el nervio óptico.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0010",
+   "category": "neuro",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "A head tilt, nystagmus and ataxia together define which syndrome?",
+     "sourceText": "A head tilt, nystagmus and ataxia together define which syndrome?",
+     "answer": "Vestibular syndrome.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Un port de tête penché, un nystagmus et une ataxie définissent ensemble quel syndrome ?",
+     "sourceText": "Un port de tête penché, un nystagmus et une ataxie définissent ensemble quel syndrome ?",
+     "answer": "Le syndrome vestibulaire.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "La inclinación de la cabeza, el nistagmo y la ataxia definen en conjunto ¿qué síndrome?",
+     "sourceText": "La inclinación de la cabeza, el nistagmo y la ataxia definen en conjunto ¿qué síndrome?",
+     "answer": "El síndrome vestibular.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0011",
+   "category": "neuro",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "In a dog with a C6–T2 spinal lesion, what reflex pattern do you expect in the fore- and hindlimbs?",
+     "sourceText": "In a dog with a C6–T2 spinal lesion, what reflex pattern do you expect in the fore- and hindlimbs?",
+     "answer": "Lower motor neuron signs (reduced or absent reflexes, marked muscle atrophy) in the forelimbs, with upper motor neuron signs in the hindlimbs.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Chez un chien porteur d'une lésion médullaire C6–T2, quel profil de réflexes attendez-vous aux antérieurs et aux postérieurs ?",
+     "sourceText": "Chez un chien porteur d'une lésion médullaire C6–T2, quel profil de réflexes attendez-vous aux antérieurs et aux postérieurs ?",
+     "answer": "Des signes de motoneurone périphérique (réflexes diminués ou abolis, amyotrophie marquée) aux antérieurs, avec des signes de motoneurone central aux postérieurs.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "En un perro con una lesión medular C6–T2, ¿qué patrón de reflejos espera en los miembros anteriores y posteriores?",
+     "sourceText": "En un perro con una lesión medular C6–T2, ¿qué patrón de reflejos espera en los miembros anteriores y posteriores?",
+     "answer": "Signos de motoneurona inferior (reflejos disminuidos o ausentes, atrofia muscular marcada) en los anteriores, con signos de motoneurona superior en los posteriores.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0012",
+   "category": "neuro",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which breed is strongly predisposed to Chiari-like malformation and syringomyelia?",
+     "sourceText": "Which breed is strongly predisposed to Chiari-like malformation and syringomyelia?",
+     "answer": "The Cavalier King Charles Spaniel.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle race est fortement prédisposée à la malformation de type Chiari et à la syringomyélie ?",
+     "sourceText": "Quelle race est fortement prédisposée à la malformation de type Chiari et à la syringomyélie ?",
+     "answer": "le Cavalier King Charles Spaniel.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué raza está fuertemente predispuesta a la malformación tipo Chiari y a la siringomielia?",
+     "sourceText": "¿Qué raza está fuertemente predispuesta a la malformación tipo Chiari y a la siringomielia?",
+     "answer": "el Cavalier King Charles Spaniel.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0013",
+   "category": "neuro",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the Schiff-Sherrington posture, and where does it localise the lesion?",
+     "sourceText": "What is the Schiff-Sherrington posture, and where does it localise the lesion?",
+     "answer": "Extensor rigidity of the forelimbs with paraplegia and normal forelimb movement. It indicates an acute severe T3–L3 lesion, from loss of ascending inhibition by the border cells.",
+     "explanation": "It is a sign of severity, not of prognosis — forelimb function itself is normal.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Qu'est-ce que la posture de Schiff-Sherrington, et où situe-t-elle la lésion ?",
+     "sourceText": "Qu'est-ce que la posture de Schiff-Sherrington, et où situe-t-elle la lésion ?",
+     "answer": "Une rigidité en extension des antérieurs avec paraplégie et mouvements normaux des antérieurs. Elle indique une lésion T3–L3 aiguë et sévère, par perte de l'inhibition ascendante des cellules de bordure.",
+     "explanation": "C'est un signe de sévérité, pas de pronostic — la fonction des antérieurs est elle-même normale.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué es la postura de Schiff-Sherrington y dónde localiza la lesión?",
+     "sourceText": "¿Qué es la postura de Schiff-Sherrington y dónde localiza la lesión?",
+     "answer": "Rigidez en extensión de los miembros anteriores con paraplejía y movimiento normal de los anteriores. Indica una lesión T3–L3 aguda y grave, por pérdida de la inhibición ascendente de las células del borde.",
+     "explanation": "Es un signo de gravedad, no de pronóstico: la función de los anteriores es en sí misma normal.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0014",
+   "category": "neuro",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Name the first-line drug for canine status epilepticus and the routes by which it can be given.",
+     "sourceText": "Name the first-line drug for canine status epilepticus and the routes by which it can be given.",
+     "answer": "A benzodiazepine — diazepam or midazolam — given IV, intranasally, intramuscularly (midazolam) or per rectum (diazepam).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Citez le médicament de première intention de l'état de mal épileptique du chien et les voies d'administration possibles.",
+     "sourceText": "Citez le médicament de première intention de l'état de mal épileptique du chien et les voies d'administration possibles.",
+     "answer": "Une benzodiazépine — diazépam ou midazolam — par voie IV, intranasale, intramusculaire (midazolam) ou intrarectale (diazépam).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Nombre el fármaco de primera línea para el estatus epiléptico canino y las vías por las que puede administrarse.",
+     "sourceText": "Nombre el fármaco de primera línea para el estatus epiléptico canino y las vías por las que puede administrarse.",
+     "answer": "Una benzodiacepina — diazepam o midazolam — por vía IV, intranasal, intramuscular (midazolam) o rectal (diazepam).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0015",
+   "category": "neuro",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Explain paradoxical vestibular syndrome: where is the lesion and how do you recognise it?",
+     "sourceText": "Explain paradoxical vestibular syndrome: where is the lesion and how do you recognise it?",
+     "answer": "A central lesion of the flocculonodular lobe of the cerebellum or the caudal cerebellar peduncle. The head tilt and fast phase point away from the lesion, but proprioceptive deficits are ipsilateral to it — proprioception tells you the true side.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Expliquez le syndrome vestibulaire paradoxal : où est la lésion et comment le reconnaître ?",
+     "sourceText": "Expliquez le syndrome vestibulaire paradoxal : où est la lésion et comment le reconnaître ?",
+     "answer": "Une lésion centrale du lobe flocculonodulaire du cervelet ou du pédoncule cérébelleux caudal. Le port de tête penché et la phase rapide sont dirigés à l'opposé de la lésion, mais les déficits proprioceptifs sont du même côté qu'elle — c'est la proprioception qui indique le vrai côté.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Explique el síndrome vestibular paradójico: ¿dónde está la lesión y cómo se reconoce?",
+     "sourceText": "Explique el síndrome vestibular paradójico: ¿dónde está la lesión y cómo se reconoce?",
+     "answer": "Una lesión central del lóbulo floculonodular del cerebelo o del pedúnculo cerebeloso caudal. La inclinación de la cabeza y la fase rápida se dirigen al lado contrario de la lesión, pero los déficits propioceptivos son ipsilaterales a ella: la propiocepción indica el lado verdadero.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0016",
+   "category": "neuro",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the anticonvulsant mechanism of potassium bromide?",
+     "sourceText": "What is the anticonvulsant mechanism of potassium bromide?",
+     "answer": "Bromide substitutes for chloride at the GABA-A-gated chloride channel; being smaller it passes more readily, hyperpolarising the neuron and raising seizure threshold.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel est le mécanisme anticonvulsivant du bromure de potassium ?",
+     "sourceText": "Quel est le mécanisme anticonvulsivant du bromure de potassium ?",
+     "answer": "Le bromure se substitue au chlorure au niveau du canal chlorure du récepteur GABA-A ; plus petit, il passe plus facilement, hyperpolarise le neurone et élève le seuil épileptogène.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es el mecanismo anticonvulsivante del bromuro potásico?",
+     "sourceText": "¿Cuál es el mecanismo anticonvulsivante del bromuro potásico?",
+     "answer": "El bromuro sustituye al cloruro en el canal de cloro dependiente del receptor GABA-A; al ser más pequeño lo atraviesa con mayor facilidad, hiperpolarizando la neurona y elevando el umbral convulsivo.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0017",
+   "category": "infect",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which bacterium is the principal cause of canine infectious tracheobronchitis?",
+     "sourceText": "Which bacterium is the principal cause of canine infectious tracheobronchitis?",
+     "answer": "Bordetella bronchiseptica, typically alongside canine parainfluenza virus.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle bactérie est la cause principale de la trachéobronchite infectieuse canine ?",
+     "sourceText": "Quelle bactérie est la cause principale de la trachéobronchite infectieuse canine ?",
+     "answer": "Bordetella bronchiseptica, généralement associée au virus parainfluenza canin.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué bacteria es la causa principal de la traqueobronquitis infecciosa canina?",
+     "sourceText": "¿Qué bacteria es la causa principal de la traqueobronquitis infecciosa canina?",
+     "answer": "Bordetella bronchiseptica, habitualmente junto al virus de la parainfluenza canina.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0018",
+   "category": "infect",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the causative agent of feline infectious peritonitis?",
+     "sourceText": "What is the causative agent of feline infectious peritonitis?",
+     "answer": "Feline coronavirus — specifically a mutated, macrophage-tropic biotype (FIPV) arising within an individual cat.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel est l'agent causal de la péritonite infectieuse féline ?",
+     "sourceText": "Quel est l'agent causal de la péritonite infectieuse féline ?",
+     "answer": "Le coronavirus félin — précisément un biotype muté à tropisme macrophagique (FIPV) apparaissant au sein d'un chat donné.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es el agente causal de la peritonitis infecciosa felina?",
+     "sourceText": "¿Cuál es el agente causal de la peritonitis infecciosa felina?",
+     "answer": "El coronavirus felino — concretamente un biotipo mutado con tropismo por macrófagos (FIPV) que surge dentro de un gato concreto.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0019",
+   "category": "infect",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which tick genus transmits Borrelia burgdorferi to dogs?",
+     "sourceText": "Which tick genus transmits Borrelia burgdorferi to dogs?",
+     "answer": "Ixodes species — I. scapularis and I. pacificus in North America, I. ricinus in Europe.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel genre de tique transmet Borrelia burgdorferi au chien ?",
+     "sourceText": "Quel genre de tique transmet Borrelia burgdorferi au chien ?",
+     "answer": "Les tiques du genre Ixodes — I. scapularis et I. pacificus en Amérique du Nord, I. ricinus en Europe.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué género de garrapata transmite Borrelia burgdorferi al perro?",
+     "sourceText": "¿Qué género de garrapata transmite Borrelia burgdorferi al perro?",
+     "answer": "Las del género Ixodes — I. scapularis e I. pacificus en Norteamérica, I. ricinus en Europa.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0020",
+   "category": "infect",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which zoonotic spirochaete is shed in urine and causes acute kidney injury with hepatic disease in dogs?",
+     "sourceText": "Which zoonotic spirochaete is shed in urine and causes acute kidney injury with hepatic disease in dogs?",
+     "answer": "Leptospira species.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel spirochète zoonotique est excrété dans les urines et provoque une insuffisance rénale aiguë avec atteinte hépatique chez le chien ?",
+     "sourceText": "Quel spirochète zoonotique est excrété dans les urines et provoque une insuffisance rénale aiguë avec atteinte hépatique chez le chien ?",
+     "answer": "Les leptospires (Leptospira spp.).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué espiroqueta zoonótica se elimina por la orina y causa daño renal agudo con enfermedad hepática en el perro?",
+     "sourceText": "¿Qué espiroqueta zoonótica se elimina por la orina y causa daño renal agudo con enfermedad hepática en el perro?",
+     "answer": "Las leptospiras (Leptospira spp.).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0021",
+   "category": "infect",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which antiviral transformed the prognosis of FIP, and how does it work?",
+     "sourceText": "Which antiviral transformed the prognosis of FIP, and how does it work?",
+     "answer": "GS-441524 (the active metabolite of remdesivir), a nucleoside analogue that inhibits the viral RNA-dependent RNA polymerase.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel antiviral a transformé le pronostic de la PIF, et comment agit-il ?",
+     "sourceText": "Quel antiviral a transformé le pronostic de la PIF, et comment agit-il ?",
+     "answer": "Le GS-441524 (métabolite actif du remdésivir), un analogue nucléosidique qui inhibe l'ARN polymérase ARN-dépendante virale.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué antiviral transformó el pronóstico de la PIF y cómo actúa?",
+     "sourceText": "¿Qué antiviral transformó el pronóstico de la PIF y cómo actúa?",
+     "answer": "El GS-441524 (metabolito activo del remdesivir), un análogo de nucleósido que inhibe la ARN polimerasa dependiente de ARN vírica.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0022",
+   "category": "infect",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the classic laboratory triad of chronic canine monocytic ehrlichiosis?",
+     "sourceText": "What is the classic laboratory triad of chronic canine monocytic ehrlichiosis?",
+     "answer": "Thrombocytopenia (often pancytopenia), hyperglobulinaemia — usually a monoclonal gammopathy — and a bleeding tendency.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle est la triade biologique classique de l'ehrlichiose monocytaire canine chronique ?",
+     "sourceText": "Quelle est la triade biologique classique de l'ehrlichiose monocytaire canine chronique ?",
+     "answer": "Thrombopénie (souvent pancytopénie), hyperglobulinémie — habituellement une gammapathie monoclonale — et une tendance hémorragique.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es la tríada laboratorial clásica de la ehrlichiosis monocítica canina crónica?",
+     "sourceText": "¿Cuál es la tríada laboratorial clásica de la ehrlichiosis monocítica canina crónica?",
+     "answer": "Trombocitopenia (a menudo pancitopenia), hiperglobulinemia — normalmente una gammapatía monoclonal — y tendencia hemorrágica.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0023",
+   "category": "infect",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Why can a positive feline coronavirus antibody titre never confirm FIP?",
+     "sourceText": "Why can a positive feline coronavirus antibody titre never confirm FIP?",
+     "answer": "Because enteric FCoV exposure is near-ubiquitous in multi-cat households and serology cannot distinguish the benign enteric biotype from the mutated FIP biotype. A titre only reflects exposure.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Pourquoi un titre d'anticorps anti-coronavirus félin positif ne peut-il jamais confirmer une PIF ?",
+     "sourceText": "Pourquoi un titre d'anticorps anti-coronavirus félin positif ne peut-il jamais confirmer une PIF ?",
+     "answer": "Parce que l'exposition au FCoV entérique est quasi universelle dans les foyers à plusieurs chats et que la sérologie ne distingue pas le biotype entérique bénin du biotype muté de la PIF. Un titre ne reflète qu'une exposition.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Por qué un título positivo de anticuerpos frente al coronavirus felino nunca puede confirmar una PIF?",
+     "sourceText": "¿Por qué un título positivo de anticuerpos frente al coronavirus felino nunca puede confirmar una PIF?",
+     "answer": "Porque la exposición al FCoV entérico es casi universal en hogares con varios gatos y la serología no distingue el biotipo entérico benigno del biotipo mutado de la PIF. Un título solo refleja exposición.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0024",
+   "category": "infect",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which test on an effusion is considered most specific for FIP?",
+     "sourceText": "Which test on an effusion is considered most specific for FIP?",
+     "answer": "Immunocytochemistry or immunofluorescence demonstrating FCoV antigen inside macrophages of the effusion; RT-PCR on effusion is also highly supportive. Rivalta is only a cheap screening test.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel examen réalisé sur un épanchement est considéré comme le plus spécifique de la PIF ?",
+     "sourceText": "Quel examen réalisé sur un épanchement est considéré comme le plus spécifique de la PIF ?",
+     "answer": "L'immunocytochimie ou l'immunofluorescence mettant en évidence l'antigène FCoV à l'intérieur des macrophages de l'épanchement ; la RT-PCR sur l'épanchement est également très évocatrice. Le test de Rivalta n'est qu'un dépistage bon marché.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué prueba sobre un derrame se considera la más específica para la PIF?",
+     "sourceText": "¿Qué prueba sobre un derrame se considera la más específica para la PIF?",
+     "answer": "La inmunocitoquímica o la inmunofluorescencia que demuestran antígeno de FCoV dentro de los macrófagos del derrame; la RT-PCR del derrame también es muy orientativa. El Rivalta es solo una prueba de cribado barata.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0025",
+   "category": "git",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Maropitant is an antagonist at which receptor?",
+     "sourceText": "Maropitant is an antagonist at which receptor?",
+     "answer": "The neurokinin-1 (NK-1) receptor, blocking substance P.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Le maropitant est un antagoniste de quel récepteur ?",
+     "sourceText": "Le maropitant est un antagoniste de quel récepteur ?",
+     "answer": "Le récepteur à la neurokinine-1 (NK-1), bloquant la substance P.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "El maropitant es un antagonista de ¿qué receptor?",
+     "sourceText": "El maropitant es un antagonista de ¿qué receptor?",
+     "answer": "El receptor de neuroquinina-1 (NK-1), bloqueando la sustancia P.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0026",
+   "category": "git",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which clinical features distinguish regurgitation from vomiting?",
+     "sourceText": "Which clinical features distinguish regurgitation from vomiting?",
+     "answer": "Regurgitation is passive with no prodromal nausea or abdominal effort, and typically produces undigested, tubular food with a neutral pH.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quels signes cliniques distinguent la régurgitation du vomissement ?",
+     "sourceText": "Quels signes cliniques distinguent la régurgitation du vomissement ?",
+     "answer": "La régurgitation est passive, sans nausée prodromique ni effort abdominal, et ramène typiquement des aliments non digérés, de forme tubulaire et de pH neutre.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué rasgos clínicos distinguen la regurgitación del vómito?",
+     "sourceText": "¿Qué rasgos clínicos distinguen la regurgitación del vómito?",
+     "answer": "La regurgitación es pasiva, sin náusea prodrómica ni esfuerzo abdominal, y suele expulsar alimento no digerido, de forma tubular y con pH neutro.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0027",
+   "category": "git",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Name three recognised risk factors for gastric dilatation-volvulus in the dog.",
+     "sourceText": "Name three recognised risk factors for gastric dilatation-volvulus in the dog.",
+     "answer": "Deep narrow chest conformation, a first-degree relative with GDV, raised food bowl, rapid eating, once-daily feeding, older age and a fearful temperament (any three).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Citez trois facteurs de risque reconnus du syndrome dilatation-torsion de l'estomac chez le chien.",
+     "sourceText": "Citez trois facteurs de risque reconnus du syndrome dilatation-torsion de l'estomac chez le chien.",
+     "answer": "Thorax profond et étroit, apparenté au premier degré atteint de SDTE, gamelle surélevée, prise alimentaire rapide, repas unique quotidien, âge avancé et tempérament craintif (trois au choix).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Nombre tres factores de riesgo reconocidos de la dilatación-vólvulo gástrico en el perro.",
+     "sourceText": "Nombre tres factores de riesgo reconocidos de la dilatación-vólvulo gástrico en el perro.",
+     "answer": "Tórax profundo y estrecho, un familiar de primer grado con DVG, comedero elevado, comer rápido, una sola comida al día, edad avanzada y temperamento miedoso (tres cualesquiera).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0028",
+   "category": "git",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which radiographic sign on a right lateral abdominal view is diagnostic of GDV?",
+     "sourceText": "Which radiographic sign on a right lateral abdominal view is diagnostic of GDV?",
+     "answer": "The \"double bubble\" or Popeye-arm sign — gas-filled pylorus displaced dorsally and cranially, separated from the fundus by a soft tissue band.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel signe radiographique sur une vue abdominale en décubitus latéral droit est pathognomonique du SDTE ?",
+     "sourceText": "Quel signe radiographique sur une vue abdominale en décubitus latéral droit est pathognomonique du SDTE ?",
+     "answer": "Le signe de la « double bulle » ou du bras de Popeye — pylore rempli de gaz déplacé dorsalement et cranialement, séparé du fundus par une bande de tissu mou.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué signo radiográfico en la proyección abdominal lateral derecha es diagnóstico de DVG?",
+     "sourceText": "¿Qué signo radiográfico en la proyección abdominal lateral derecha es diagnóstico de DVG?",
+     "answer": "El signo de la «doble burbuja» o del brazo de Popeye: píloro lleno de gas desplazado dorsal y cranealmente, separado del fundus por una banda de tejido blando.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0029",
+   "category": "git",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the first-line management of suspected food-responsive chronic enteropathy in the dog?",
+     "sourceText": "What is the first-line management of suspected food-responsive chronic enteropathy in the dog?",
+     "answer": "A strict elimination diet trial with a hydrolysed or novel single-protein diet for 2–4 weeks, before reaching for immunosuppression.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle est la prise en charge de première intention d'une entéropathie chronique suspectée d'être alimentaire chez le chien ?",
+     "sourceText": "Quelle est la prise en charge de première intention d'une entéropathie chronique suspectée d'être alimentaire chez le chien ?",
+     "answer": "Un essai diététique d'éviction strict avec un aliment hydrolysé ou à protéine unique nouvelle pendant 2 à 4 semaines, avant d'envisager une immunosuppression.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es el manejo de primera línea de una enteropatía crónica canina con sospecha de respuesta al alimento?",
+     "sourceText": "¿Cuál es el manejo de primera línea de una enteropatía crónica canina con sospecha de respuesta al alimento?",
+     "answer": "Una prueba estricta de dieta de eliminación con un alimento hidrolizado o de proteína única novedosa durante 2 a 4 semanas, antes de recurrir a la inmunosupresión.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0030",
+   "category": "git",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which blood test has the best sensitivity and specificity for canine pancreatitis?",
+     "sourceText": "Which blood test has the best sensitivity and specificity for canine pancreatitis?",
+     "answer": "Canine pancreatic lipase immunoreactivity (Spec cPL / cPLI), interpreted alongside ultrasound and clinical signs.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel examen sanguin offre la meilleure sensibilité et spécificité pour la pancréatite canine ?",
+     "sourceText": "Quel examen sanguin offre la meilleure sensibilité et spécificité pour la pancréatite canine ?",
+     "answer": "La lipase pancréatique canine immunoréactive (Spec cPL / cPLI), interprétée avec l'échographie et les signes cliniques.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué análisis de sangre tiene la mejor sensibilidad y especificidad para la pancreatitis canina?",
+     "sourceText": "¿Qué análisis de sangre tiene la mejor sensibilidad y especificidad para la pancreatitis canina?",
+     "answer": "La lipasa pancreática canina inmunorreactiva (Spec cPL / cPLI), interpretada junto con la ecografía y los signos clínicos.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0031",
+   "category": "git",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Outline the pathophysiology of hepatic encephalopathy in a dog with a portosystemic shunt.",
+     "sourceText": "Outline the pathophysiology of hepatic encephalopathy in a dog with a portosystemic shunt.",
+     "answer": "Portal blood bypasses hepatic detoxification, so ammonia and other neurotoxins reach the brain. Astrocytes convert ammonia to glutamine, causing osmotic swelling, altered glutamate and GABA-ergic neurotransmission, and increased endogenous benzodiazepine-like tone.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Décrivez la physiopathologie de l'encéphalose hépatique chez un chien porteur d'un shunt porto-systémique.",
+     "sourceText": "Décrivez la physiopathologie de l'encéphalose hépatique chez un chien porteur d'un shunt porto-systémique.",
+     "answer": "Le sang portal contourne la détoxification hépatique, si bien que l'ammoniaque et d'autres neurotoxines atteignent le cerveau. Les astrocytes transforment l'ammoniaque en glutamine, d'où un gonflement osmotique, une altération de la neurotransmission glutamatergique et GABAergique, et une augmentation du tonus benzodiazépine-like endogène.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Exponga la fisiopatología de la encefalopatía hepática en un perro con shunt portosistémico.",
+     "sourceText": "Exponga la fisiopatología de la encefalopatía hepática en un perro con shunt portosistémico.",
+     "answer": "La sangre portal evita la detoxificación hepática, de modo que el amoníaco y otras neurotoxinas llegan al cerebro. Los astrocitos convierten el amoníaco en glutamina, causando edema osmótico, alteración de la neurotransmisión glutamatérgica y GABAérgica, y un aumento del tono endógeno tipo benzodiacepina.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0032",
+   "category": "git",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Give the biochemical signature of protein-losing enteropathy and two predisposed breeds.",
+     "sourceText": "Give the biochemical signature of protein-losing enteropathy and two predisposed breeds.",
+     "answer": "Panhypoproteinaemia (albumin AND globulin low), often with hypocholesterolaemia and ionised hypocalcaemia. Yorkshire Terrier and Soft-Coated Wheaten Terrier are classic; also Rottweiler and Norwegian Lundehund.",
+     "explanation": "Low albumin with normal globulin points instead to liver or kidney loss.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Donnez la signature biochimique de l'entéropathie exsudative et deux races prédisposées.",
+     "sourceText": "Donnez la signature biochimique de l'entéropathie exsudative et deux races prédisposées.",
+     "answer": "Panhypoprotéinémie (albumine ET globulines basses), souvent avec hypocholestérolémie et hypocalcémie ionisée. Le Yorkshire Terrier et le Wheaten Terrier à poil doux sont classiques ; également le Rottweiler et le Lundehund norvégien.",
+     "explanation": "Une albumine basse avec des globulines normales oriente plutôt vers une perte hépatique ou rénale.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Indique la firma bioquímica de la enteropatía con pérdida de proteínas y dos razas predispuestas.",
+     "sourceText": "Indique la firma bioquímica de la enteropatía con pérdida de proteínas y dos razas predispuestas.",
+     "answer": "Panhipoproteinemia (albúmina Y globulinas bajas), a menudo con hipocolesterolemia e hipocalcemia ionizada. El Yorkshire Terrier y el Wheaten Terrier de pelo suave son clásicos; también el Rottweiler y el Lundehund noruego.",
+     "explanation": "Una albúmina baja con globulinas normales orienta más bien a una pérdida hepática o renal.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0033",
+   "category": "nephro",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What urine specific gravity range defines isosthenuria?",
+     "sourceText": "What urine specific gravity range defines isosthenuria?",
+     "answer": "1.008 to 1.012 — urine of the same osmolality as plasma.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle plage de densité urinaire définit l'isosthénurie ?",
+     "sourceText": "Quelle plage de densité urinaire définit l'isosthénurie ?",
+     "answer": "De 1,008 à 1,012 — une urine de même osmolalité que le plasma.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué rango de densidad urinaria define la isostenuria?",
+     "sourceText": "¿Qué rango de densidad urinaria define la isostenuria?",
+     "answer": "De 1,008 a 1,012: orina con la misma osmolalidad que el plasma.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0034",
+   "category": "nephro",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which international system is used to stage chronic kidney disease in dogs and cats?",
+     "sourceText": "Which international system is used to stage chronic kidney disease in dogs and cats?",
+     "answer": "The IRIS staging system (International Renal Interest Society), based on fasted creatinine and SDMA, then sub-staged by proteinuria and blood pressure.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel système international sert à classer la maladie rénale chronique du chien et du chat ?",
+     "sourceText": "Quel système international sert à classer la maladie rénale chronique du chien et du chat ?",
+     "answer": "La classification IRIS (International Renal Interest Society), fondée sur la créatinine à jeun et la SDMA, puis sous-classée selon la protéinurie et la pression artérielle.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué sistema internacional se usa para estadificar la enfermedad renal crónica en perros y gatos?",
+     "sourceText": "¿Qué sistema internacional se usa para estadificar la enfermedad renal crónica en perros y gatos?",
+     "answer": "El sistema de estadificación IRIS (International Renal Interest Society), basado en la creatinina en ayunas y la SDMA, y subestadificado después por proteinuria y presión arterial.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0035",
+   "category": "nephro",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which biomarker rises earlier than creatinine in chronic kidney disease?",
+     "sourceText": "Which biomarker rises earlier than creatinine in chronic kidney disease?",
+     "answer": "SDMA (symmetric dimethylarginine), which can rise with around 25–40% loss of GFR and is not affected by muscle mass.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel biomarqueur s'élève plus précocement que la créatinine dans la maladie rénale chronique ?",
+     "sourceText": "Quel biomarqueur s'élève plus précocement que la créatinine dans la maladie rénale chronique ?",
+     "answer": "La SDMA (diméthylarginine symétrique), qui peut s'élever dès 25 à 40 % de perte de DFG et n'est pas influencée par la masse musculaire.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué biomarcador se eleva antes que la creatinina en la enfermedad renal crónica?",
+     "sourceText": "¿Qué biomarcador se eleva antes que la creatinina en la enfermedad renal crónica?",
+     "answer": "La SDMA (dimetilarginina simétrica), que puede elevarse con una pérdida del 25–40 % del FG y no se ve afectada por la masa muscular.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0036",
+   "category": "nephro",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Give the most common cause of post-renal azotaemia in a male cat.",
+     "sourceText": "Give the most common cause of post-renal azotaemia in a male cat.",
+     "answer": "Urethral obstruction — by a urethral plug, urolith, or functional obstruction as part of feline lower urinary tract disease.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Donnez la cause la plus fréquente d'azotémie post-rénale chez un chat mâle.",
+     "sourceText": "Donnez la cause la plus fréquente d'azotémie post-rénale chez un chat mâle.",
+     "answer": "L'obstruction urétrale — par un bouchon urétral, un urolithe, ou une obstruction fonctionnelle dans le cadre de la maladie du bas appareil urinaire félin.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Indique la causa más frecuente de azotemia posrenal en un gato macho.",
+     "sourceText": "Indique la causa más frecuente de azotemia posrenal en un gato macho.",
+     "answer": "La obstrucción uretral: por un tapón uretral, un urolito o una obstrucción funcional dentro de la enfermedad del tracto urinario inferior felino.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0037",
+   "category": "nephro",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "On what two parameters are the IRIS acute kidney injury grades based?",
+     "sourceText": "On what two parameters are the IRIS acute kidney injury grades based?",
+     "answer": "Serum creatinine concentration, and urine production / the need for renal replacement therapy.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Sur quels deux paramètres reposent les grades IRIS de l'insuffisance rénale aiguë ?",
+     "sourceText": "Sur quels deux paramètres reposent les grades IRIS de l'insuffisance rénale aiguë ?",
+     "answer": "La créatininémie, et la production d'urine / le recours à l'épuration extra-rénale.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿En qué dos parámetros se basan los grados IRIS del daño renal agudo?",
+     "sourceText": "¿En qué dos parámetros se basan los grados IRIS del daño renal agudo?",
+     "answer": "La concentración de creatinina sérica y la producción de orina / la necesidad de terapia de reemplazo renal.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0038",
+   "category": "nephro",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which antihypertensive is first-line for systemic hypertension in the cat?",
+     "sourceText": "Which antihypertensive is first-line for systemic hypertension in the cat?",
+     "answer": "Amlodipine, a calcium channel blocker.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel antihypertenseur est de première intention dans l'hypertension artérielle systémique du chat ?",
+     "sourceText": "Quel antihypertenseur est de première intention dans l'hypertension artérielle systémique du chat ?",
+     "answer": "L'amlodipine, un inhibiteur calcique.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué antihipertensivo es de primera línea para la hipertensión sistémica del gato?",
+     "sourceText": "¿Qué antihipertensivo es de primera línea para la hipertensión sistémica del gato?",
+     "answer": "Amlodipino, un bloqueante de los canales de calcio.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0039",
+   "category": "nephro",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Explain why proteinuria is both a marker and a driver of CKD progression.",
+     "sourceText": "Explain why proteinuria is both a marker and a driver of CKD progression.",
+     "answer": "Filtered protein is reabsorbed by proximal tubular cells, activating NF-κB and complement, driving cytokine release, interstitial inflammation and ultimately tubulointerstitial fibrosis — the lesion that best predicts loss of function.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Expliquez pourquoi la protéinurie est à la fois un marqueur et un moteur de la progression de la MRC.",
+     "sourceText": "Expliquez pourquoi la protéinurie est à la fois un marqueur et un moteur de la progression de la MRC.",
+     "answer": "Les protéines filtrées sont réabsorbées par les cellules tubulaires proximales, activant NF-κB et le complément, entraînant une libération de cytokines, une inflammation interstitielle et, à terme, une fibrose tubulo-interstitielle — la lésion qui prédit le mieux la perte de fonction.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Explique por qué la proteinuria es a la vez marcador y motor de la progresión de la ERC.",
+     "sourceText": "Explique por qué la proteinuria es a la vez marcador y motor de la progresión de la ERC.",
+     "answer": "La proteína filtrada se reabsorbe en las células del túbulo proximal, activando NF-κB y el complemento, lo que provoca liberación de citoquinas, inflamación intersticial y finalmente fibrosis tubulointersticial: la lesión que mejor predice la pérdida de función.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0040",
+   "category": "nephro",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "At what UPC would IRIS have you start an ACE inhibitor in a non-azotaemic dog?",
+     "sourceText": "At what UPC would IRIS have you start an ACE inhibitor in a non-azotaemic dog?",
+     "answer": "A UPC persistently above 2.0 in the non-azotaemic dog; the threshold falls to above 0.5 once the dog is azotaemic (above 0.4 in the cat).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "À partir de quel RPCU l'IRIS recommande-t-il de débuter un inhibiteur de l'enzyme de conversion chez un chien non azotémique ?",
+     "sourceText": "À partir de quel RPCU l'IRIS recommande-t-il de débuter un inhibiteur de l'enzyme de conversion chez un chien non azotémique ?",
+     "answer": "Un RPCU durablement supérieur à 2,0 chez le chien non azotémique ; le seuil descend au-dessus de 0,5 dès que le chien est azotémique (au-dessus de 0,4 chez le chat).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Con qué valor de UPC recomienda IRIS iniciar un IECA en un perro no azotémico?",
+     "sourceText": "¿Con qué valor de UPC recomienda IRIS iniciar un IECA en un perro no azotémico?",
+     "answer": "Un UPC mantenido por encima de 2,0 en el perro no azotémico; el umbral baja a más de 0,5 en cuanto el perro es azotémico (más de 0,4 en el gato).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0041",
+   "category": "endo",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which hormone is deficient in canine diabetes mellitus?",
+     "sourceText": "Which hormone is deficient in canine diabetes mellitus?",
+     "answer": "Insulin — canine diabetes is almost always insulin-dependent at diagnosis.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle hormone fait défaut dans le diabète sucré canin ?",
+     "sourceText": "Quelle hormone fait défaut dans le diabète sucré canin ?",
+     "answer": "L'insuline — le diabète canin est presque toujours insulino-dépendant au diagnostic.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué hormona es deficitaria en la diabetes mellitus canina?",
+     "sourceText": "¿Qué hormona es deficitaria en la diabetes mellitus canina?",
+     "answer": "La insulina: la diabetes canina es casi siempre insulinodependiente en el momento del diagnóstico.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0042",
+   "category": "endo",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the usual underlying lesion in feline hyperthyroidism?",
+     "sourceText": "What is the usual underlying lesion in feline hyperthyroidism?",
+     "answer": "Benign adenomatous hyperplasia or a functional thyroid adenoma, bilateral in around 70% of cats. Carcinoma accounts for under 2%.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle est la lésion sous-jacente habituelle de l'hyperthyroïdie féline ?",
+     "sourceText": "Quelle est la lésion sous-jacente habituelle de l'hyperthyroïdie féline ?",
+     "answer": "Une hyperplasie adénomateuse bénigne ou un adénome thyroïdien fonctionnel, bilatéral chez environ 70 % des chats. Le carcinome représente moins de 2 % des cas.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es la lesión subyacente habitual en el hipertiroidismo felino?",
+     "sourceText": "¿Cuál es la lesión subyacente habitual en el hipertiroidismo felino?",
+     "answer": "Una hiperplasia adenomatosa benigna o un adenoma tiroideo funcional, bilateral en torno al 70 % de los gatos. El carcinoma supone menos del 2 %.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0043",
+   "category": "endo",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which test confirms hypoadrenocorticism, and which is used to rule it out?",
+     "sourceText": "Which test confirms hypoadrenocorticism, and which is used to rule it out?",
+     "answer": "The ACTH stimulation test confirms it. A basal cortisol above ~55 nmol/L (2 µg/dL) effectively rules it out.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel test confirme l'hypocorticisme, et lequel sert à l'exclure ?",
+     "sourceText": "Quel test confirme l'hypocorticisme, et lequel sert à l'exclure ?",
+     "answer": "Le test de stimulation à l'ACTH le confirme. Un cortisol basal supérieur à environ 55 nmol/L (2 µg/dL) permet de l'exclure en pratique.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué prueba confirma el hipoadrenocorticismo y cuál se usa para descartarlo?",
+     "sourceText": "¿Qué prueba confirma el hipoadrenocorticismo y cuál se usa para descartarlo?",
+     "answer": "La prueba de estimulación con ACTH lo confirma. Un cortisol basal por encima de unos 55 nmol/L (2 µg/dL) lo descarta en la práctica.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0044",
+   "category": "endo",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What sodium:potassium ratio raises suspicion of Addison's disease?",
+     "sourceText": "What sodium:potassium ratio raises suspicion of Addison's disease?",
+     "answer": "A ratio below 27, and classically below 23.",
+     "explanation": "Beware: whipworms, severe GI disease and effusions can mimic this ratio.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quel rapport sodium/potassium fait suspecter une maladie d'Addison ?",
+     "sourceText": "Quel rapport sodium/potassium fait suspecter une maladie d'Addison ?",
+     "answer": "Un rapport inférieur à 27, et classiquement inférieur à 23.",
+     "explanation": "Attention : trichures, affections digestives sévères et épanchements peuvent mimer ce rapport.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué cociente sodio:potasio hace sospechar enfermedad de Addison?",
+     "sourceText": "¿Qué cociente sodio:potasio hace sospechar enfermedad de Addison?",
+     "answer": "Un cociente por debajo de 27, y clásicamente por debajo de 23.",
+     "explanation": "Cuidado: los tricocéfalos, la enfermedad digestiva grave y los derrames pueden imitar este cociente.",
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0045",
+   "category": "endo",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "How does the low-dose dexamethasone suppression test distinguish pituitary- from adrenal-dependent hyperadrenocorticism?",
+     "sourceText": "How does the low-dose dexamethasone suppression test distinguish pituitary- from adrenal-dependent hyperadrenocorticism?",
+     "answer": "Pituitary-dependent disease often shows suppression at 4 hours (below 50% of baseline or below the laboratory cut-off) with escape by 8 hours. Adrenal-dependent disease shows no suppression at either point — but absence of suppression does not exclude PDH.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Comment le test de freination à la dexaméthasone faible dose distingue-t-il un hypercorticisme hypophysaire d'un hypercorticisme surrénalien ?",
+     "sourceText": "Comment le test de freination à la dexaméthasone faible dose distingue-t-il un hypercorticisme hypophysaire d'un hypercorticisme surrénalien ?",
+     "answer": "La forme hypophyso-dépendante montre souvent une freination à 4 heures (moins de 50 % de la valeur de base ou sous le seuil du laboratoire) avec échappement à 8 heures. La forme surrénalienne ne montre de freination à aucun des deux temps — mais l'absence de freination n'exclut pas une forme hypophysaire.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cómo distingue la prueba de supresión con dosis baja de dexametasona el hiperadrenocorticismo hipofisario del adrenal?",
+     "sourceText": "¿Cómo distingue la prueba de supresión con dosis baja de dexametasona el hiperadrenocorticismo hipofisario del adrenal?",
+     "answer": "La forma hipofisodependiente muestra a menudo supresión a las 4 horas (por debajo del 50 % del valor basal o del punto de corte del laboratorio) con escape a las 8 horas. La forma adrenal no muestra supresión en ninguno de los dos momentos, pero la ausencia de supresión no excluye un origen hipofisario.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0046",
+   "category": "endo",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Which insulins are first-line in the diabetic cat, and why?",
+     "sourceText": "Which insulins are first-line in the diabetic cat, and why?",
+     "answer": "Protamine zinc insulin or insulin glargine — their longer duration of action gives better glycaemic control and higher diabetic remission rates than lente insulins.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelles insulines sont de première intention chez le chat diabétique, et pourquoi ?",
+     "sourceText": "Quelles insulines sont de première intention chez le chat diabétique, et pourquoi ?",
+     "answer": "L'insuline zinc-protamine ou l'insuline glargine — leur durée d'action plus longue donne un meilleur contrôle glycémique et des taux de rémission diabétique supérieurs à ceux des insulines lentes.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué insulinas son de primera línea en el gato diabético y por qué?",
+     "sourceText": "¿Qué insulinas son de primera línea en el gato diabético y por qué?",
+     "answer": "La insulina zinc-protamina o la insulina glargina: su mayor duración de acción da mejor control glucémico y mayores tasas de remisión diabética que las insulinas lentas.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0047",
+   "category": "endo",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "How do the SGLT2 inhibitors licensed for feline diabetes work, and what is their signature risk?",
+     "sourceText": "How do the SGLT2 inhibitors licensed for feline diabetes work, and what is their signature risk?",
+     "answer": "They block sodium-glucose co-transporter 2 in the proximal tubule, forcing glucose out in the urine independently of insulin. The key risk is euglycaemic diabetic ketoacidosis, so they are only for cats with adequate residual beta-cell function and no ketones.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Comment agissent les inhibiteurs de SGLT2 autorisés dans le diabète félin, et quel est leur risque caractéristique ?",
+     "sourceText": "Comment agissent les inhibiteurs de SGLT2 autorisés dans le diabète félin, et quel est leur risque caractéristique ?",
+     "answer": "Ils bloquent le co-transporteur sodium-glucose 2 du tube proximal, forçant l'élimination urinaire du glucose indépendamment de l'insuline. Le risque majeur est l'acidocétose diabétique euglycémique : ils sont réservés aux chats gardant une fonction bêta-cellulaire résiduelle suffisante et sans cétones.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cómo actúan los inhibidores de SGLT2 autorizados para la diabetes felina y cuál es su riesgo característico?",
+     "sourceText": "¿Cómo actúan los inhibidores de SGLT2 autorizados para la diabetes felina y cuál es su riesgo característico?",
+     "answer": "Bloquean el cotransportador sodio-glucosa 2 del túbulo proximal, forzando la salida de glucosa por la orina con independencia de la insulina. El riesgo clave es la cetoacidosis diabética euglucémica, por lo que solo son para gatos con función residual de células beta suficiente y sin cetonas.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0048",
+   "category": "endo",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Why does hypothyroidism produce both a non-regenerative anaemia and hypercholesterolaemia?",
+     "sourceText": "Why does hypothyroidism produce both a non-regenerative anaemia and hypercholesterolaemia?",
+     "answer": "Thyroid hormone drives erythropoiesis and oxygen demand, so its loss lowers erythropoietin stimulation, giving a mild normocytic normochromic anaemia. It also upregulates hepatic LDL receptors and lipoprotein lipase, so deficiency reduces lipid clearance and cholesterol rises.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Pourquoi l'hypothyroïdie provoque-t-elle à la fois une anémie non régénérative et une hypercholestérolémie ?",
+     "sourceText": "Pourquoi l'hypothyroïdie provoque-t-elle à la fois une anémie non régénérative et une hypercholestérolémie ?",
+     "answer": "L'hormone thyroïdienne stimule l'érythropoïèse et la demande en oxygène ; sa perte réduit donc la stimulation par l'érythropoïétine, d'où une anémie normocytaire normochrome modérée. Elle augmente aussi l'expression des récepteurs hépatiques aux LDL et de la lipoprotéine lipase : sa carence diminue l'épuration des lipides et le cholestérol s'élève.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Por qué el hipotiroidismo produce a la vez una anemia no regenerativa e hipercolesterolemia?",
+     "sourceText": "¿Por qué el hipotiroidismo produce a la vez una anemia no regenerativa e hipercolesterolemia?",
+     "answer": "La hormona tiroidea impulsa la eritropoyesis y la demanda de oxígeno, de modo que su pérdida reduce el estímulo de la eritropoyetina, dando una anemia normocítica normocrómica leve. También aumenta los receptores hepáticos de LDL y la lipoproteína lipasa, así que su déficit reduce el aclaramiento lipídico y el colesterol sube.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0049",
+   "category": "emergency",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the classic \"shock dose\" of isotonic crystalloid in the dog, and how should it be given?",
+     "sourceText": "What is the classic \"shock dose\" of isotonic crystalloid in the dog, and how should it be given?",
+     "answer": "Approximately 80–90 mL/kg, but given in quarter boluses (about 20 mL/kg) over 15 minutes with reassessment between each.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelle est la « dose de choc » classique de cristalloïde isotonique chez le chien, et comment l'administrer ?",
+     "sourceText": "Quelle est la « dose de choc » classique de cristalloïde isotonique chez le chien, et comment l'administrer ?",
+     "answer": "Environ 80 à 90 mL/kg, mais donnés par bolus d'un quart (environ 20 mL/kg) sur 15 minutes, avec réévaluation entre chaque.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es la «dosis de shock» clásica de cristaloide isotónico en el perro y cómo debe administrarse?",
+     "sourceText": "¿Cuál es la «dosis de shock» clásica de cristaloide isotónico en el perro y cómo debe administrarse?",
+     "answer": "Aproximadamente 80–90 mL/kg, pero administrados en bolos de un cuarto (unos 20 mL/kg) durante 15 minutos, reevaluando entre cada uno.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0050",
+   "category": "emergency",
+   "difficulty": "green",
+   "points": 1,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What do the letters A, B, C stand for in emergency triage?",
+     "sourceText": "What do the letters A, B, C stand for in emergency triage?",
+     "answer": "Airway, Breathing, Circulation.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Que signifient les lettres A, B, C dans le triage d'urgence ?",
+     "sourceText": "Que signifient les lettres A, B, C dans le triage d'urgence ?",
+     "answer": "Airway (voies aériennes), Breathing (ventilation), Circulation.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Qué significan las letras A, B, C en el triaje de urgencias?",
+     "sourceText": "¿Qué significan las letras A, B, C en el triaje de urgencias?",
+     "answer": "Airway (vía aérea), Breathing (ventilación), Circulation (circulación).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0051",
+   "category": "emergency",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Per the RECOVER guidelines, what compression rate and depth are recommended for CPR?",
+     "sourceText": "Per the RECOVER guidelines, what compression rate and depth are recommended for CPR?",
+     "answer": "100–120 compressions per minute, compressing one third to one half of the chest width, with full recoil and 2-minute uninterrupted cycles.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Selon les recommandations RECOVER, quelles fréquence et profondeur de compression sont préconisées pour la RCP ?",
+     "sourceText": "Selon les recommandations RECOVER, quelles fréquence et profondeur de compression sont préconisées pour la RCP ?",
+     "answer": "100 à 120 compressions par minute, en comprimant d'un tiers à une moitié de la largeur du thorax, avec relâchement complet et cycles ininterrompus de 2 minutes.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Según las guías RECOVER, ¿qué frecuencia y profundidad de compresión se recomiendan en la RCP?",
+     "sourceText": "Según las guías RECOVER, ¿qué frecuencia y profundidad de compresión se recomiendan en la RCP?",
+     "answer": "100–120 compresiones por minuto, comprimiendo entre un tercio y la mitad de la anchura del tórax, con retroceso completo y ciclos ininterrumpidos de 2 minutos.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0052",
+   "category": "emergency",
+   "difficulty": "yellow",
+   "points": 2,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Name the four standard views of an AFAST scan.",
+     "sourceText": "Name the four standard views of an AFAST scan.",
+     "answer": "Diaphragmatico-hepatic, spleno-renal, cysto-colic and hepato-renal.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Citez les quatre fenêtres standard d'une échographie AFAST.",
+     "sourceText": "Citez les quatre fenêtres standard d'une échographie AFAST.",
+     "answer": "Diaphragmato-hépatique, spléno-rénale, cysto-colique et hépato-rénale.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Nombre las cuatro ventanas estándar de una ecografía AFAST.",
+     "sourceText": "Nombre las cuatro ventanas estándar de una ecografía AFAST.",
+     "answer": "Diafragmático-hepática, espleno-renal, cisto-cólica y hepato-renal.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0053",
+   "category": "emergency",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "What is the RECOVER dose and timing of adrenaline for asystole or PEA?",
+     "sourceText": "What is the RECOVER dose and timing of adrenaline for asystole or PEA?",
+     "answer": "Low-dose adrenaline, 0.01 mg/kg IV or IO, given every other 2-minute BLS cycle (i.e. roughly every 4 minutes).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Quelles sont la dose et la cadence RECOVER de l'adrénaline en cas d'asystolie ou d'AESP ?",
+     "sourceText": "Quelles sont la dose et la cadence RECOVER de l'adrénaline en cas d'asystolie ou d'AESP ?",
+     "answer": "Adrénaline à faible dose, 0,01 mg/kg IV ou IO, administrée un cycle de RCP de base sur deux (soit environ toutes les 4 minutes).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cuál es la dosis y la pauta RECOVER de adrenalina para asistolia o AESP?",
+     "sourceText": "¿Cuál es la dosis y la pauta RECOVER de adrenalina para asistolia o AESP?",
+     "answer": "Adrenalina a dosis baja, 0,01 mg/kg IV o IO, administrada en ciclos alternos de SVB de 2 minutos (es decir, cada 4 minutos aproximadamente).",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0054",
+   "category": "emergency",
+   "difficulty": "orange",
+   "points": 3,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "How do you treat life-threatening hyperkalaemia in an obstructed cat?",
+     "sourceText": "How do you treat life-threatening hyperkalaemia in an obstructed cat?",
+     "answer": "10% calcium gluconate 0.5–1.5 mL/kg IV slowly with ECG monitoring to protect the myocardium (it does not lower potassium), then drive potassium intracellularly with dextrose ± regular insulin, and relieve the obstruction.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Comment traitez-vous une hyperkaliémie menaçant le pronostic vital chez un chat obstrué ?",
+     "sourceText": "Comment traitez-vous une hyperkaliémie menaçant le pronostic vital chez un chat obstrué ?",
+     "answer": "Gluconate de calcium 10 % à 0,5–1,5 mL/kg IV lentement sous contrôle ECG pour protéger le myocarde (cela ne fait pas baisser la kaliémie), puis faire entrer le potassium dans les cellules avec du glucose ± de l'insuline rapide, et lever l'obstruction.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "¿Cómo trata una hiperpotasemia potencialmente mortal en un gato obstruido?",
+     "sourceText": "¿Cómo trata una hiperpotasemia potencialmente mortal en un gato obstruido?",
+     "answer": "Gluconato cálcico al 10 % a 0,5–1,5 mL/kg IV lento con monitorización ECG para proteger el miocardio (no baja el potasio), después introducir el potasio en las células con dextrosa ± insulina regular, y resolver la obstrucción.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0055",
+   "category": "emergency",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Define the shock index and give its cut-off in the dog.",
+     "sourceText": "Define the shock index and give its cut-off in the dog.",
+     "answer": "Heart rate divided by systolic blood pressure. A value above 1.0 is consistent with haemorrhagic shock and predicts the need for transfusion.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Définissez l'index de choc et donnez son seuil chez le chien.",
+     "sourceText": "Définissez l'index de choc et donnez son seuil chez le chien.",
+     "answer": "La fréquence cardiaque divisée par la pression artérielle systolique. Une valeur supérieure à 1,0 est compatible avec un choc hémorragique et prédit le besoin de transfusion.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Defina el índice de shock e indique su punto de corte en el perro.",
+     "sourceText": "Defina el índice de shock e indique su punto de corte en el perro.",
+     "answer": "La frecuencia cardíaca dividida por la presión arterial sistólica. Un valor superior a 1,0 es compatible con shock hemorrágico y predice la necesidad de transfusión.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  },
+  {
+   "id": "sample-0056",
+   "category": "emergency",
+   "difficulty": "red",
+   "points": 4,
+   "type": "open",
+   "image": null,
+   "locales": {
+    "en": {
+     "type": "open",
+     "prompt": "Describe reperfusion injury after resolution of feline aortic thromboembolism, and what you must monitor.",
+     "sourceText": "Describe reperfusion injury after resolution of feline aortic thromboembolism, and what you must monitor.",
+     "answer": "Reperfused ischaemic muscle washes potassium, hydrogen ions, myoglobin and reactive oxygen species into the circulation, risking fatal hyperkalaemic arrhythmia, acidosis and pigment-induced AKI. Monitor ECG, potassium, acid-base status, lactate and renal values closely for 24–72 hours.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "fr": {
+     "type": "open",
+     "prompt": "Décrivez le syndrome de reperfusion après résolution d'une thromboembolie aortique féline, et ce qu'il faut surveiller.",
+     "sourceText": "Décrivez le syndrome de reperfusion après résolution d'une thromboembolie aortique féline, et ce qu'il faut surveiller.",
+     "answer": "Le muscle ischémique reperfusé déverse dans la circulation potassium, ions hydrogène, myoglobine et espèces réactives de l'oxygène, avec un risque d'arythmie hyperkaliémique fatale, d'acidose et d'IRA pigmentaire. Surveillez de près l'ECG, la kaliémie, l'équilibre acido-basique, les lactates et les valeurs rénales pendant 24 à 72 heures.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    },
+    "es": {
+     "type": "open",
+     "prompt": "Describa el síndrome de reperfusión tras la resolución de un tromboembolismo aórtico felino y qué debe monitorizar.",
+     "sourceText": "Describa el síndrome de reperfusión tras la resolución de un tromboembolismo aórtico felino y qué debe monitorizar.",
+     "answer": "El músculo isquémico reperfundido vierte a la circulación potasio, hidrogeniones, mioglobina y especies reactivas de oxígeno, con riesgo de arritmia hiperpotasémica mortal, acidosis y daño renal agudo por pigmento. Vigile de cerca el ECG, el potasio, el equilibrio ácido-base, el lactato y los valores renales durante 24 a 72 horas.",
+     "explanation": null,
+     "accept": null,
+     "choices": null,
+     "correctIndex": null
+    }
+   },
+   "translationStatus": {
+    "fr": "machine",
+    "es": "machine"
+   },
+   "correction": null,
+   "flags": []
+  }
+ ]
+}

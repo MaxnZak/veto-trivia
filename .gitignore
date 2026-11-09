@@ -1,19 +1,6 @@
-# Python environment for tools/ — thousands of files, rebuilt in one command:
-#   python3 -m venv .venv && .venv/bin/pip install anthropic
-.venv/
-__pycache__/
-*.pyc
-
-# Never commit an API key. If one ever lands in a commit, revoke it in the
-# console — removing the commit is not enough, anyone who cloned still has it.
-.env
-*.key
-
-.DS_Store
-
-# Real CPD records: named players and their performance. Kept local — the
-# app recreates this file as sessions are played.
-data/cpd-sessions.json
-
-# Node dependencies for server/ — restored by `npm install`.
 node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
