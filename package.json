@@ -17,7 +17,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "server": "pnpm --filter @vet-rounds/server start"
+    "server": "pnpm --filter @vet-rounds/server start",
+    "web": "pnpm --filter @vet-rounds/web dev"
   },
   "devDependencies": {
     "@effect/language-service": "0.87.5",
@@ -25,6 +26,7 @@
     "@types/node": "^24.19.2",
     "dependency-cruiser": "18.7.2",
     "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "supabase": "3.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",

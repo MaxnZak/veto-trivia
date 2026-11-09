@@ -22,6 +22,7 @@ rewrite from scratch; the previous app lives on `main` for reference only.
 | `pnpm test:watch` | Tests in watch mode |
 | `pnpm db:start` / `db:stop` / `db:reset` | Local Supabase stack (Docker) |
 | `pnpm server` | Start the API (see `apps/server/AGENTS.md`) |
+| `pnpm web` | Start the web app on http://localhost:5173 (see `apps/web/AGENTS.md`) |
 
 ## Layout
 
@@ -33,7 +34,7 @@ rewrite from scratch; the previous app lives on `main` for reference only.
 | `packages/cpd` | CPD records, reflection drafts, dashboard figures | `domain` |
 | `packages/api` | The HTTP contract (Effect HttpApi) | `domain` |
 | `apps/server` | Effect v4 backend, Postgres via Supabase | `domain`, `api`, `cpd`, `judge` |
-| `apps/web` (later) | React + Vite UI | `domain`, `api`, `engine`, `judge`, `cpd` |
+| `apps/web` | React + Vite app (TanStack Router and Query, Tailwind, shadcn) | `domain`, `api`, `engine`, `judge`, `cpd` |
 | `supabase/` | Database migrations and local Supabase config | — |
 
 Boundaries are enforced by `.dependency-cruiser.cjs`. If a check fails, move the

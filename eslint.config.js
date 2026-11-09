@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import reactHooks from "eslint-plugin-react-hooks"
 import tseslint from "typescript-eslint"
 
 /*
@@ -6,7 +7,7 @@ import tseslint from "typescript-eslint"
  * it" conventions (see AGENTS.md); each restriction says what to use instead.
  */
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "docs/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "docs/**", "**/routeTree.gen.ts", "supabase/**"] },
   js.configs.recommended,
   { files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs", globals: { module: "writable", require: "readonly" } } },
   ...tseslint.configs.strict,
@@ -41,6 +42,29 @@ export default tseslint.config(
         { name: "window", message: "Pure packages never touch the DOM." },
         { name: "document", message: "Pure packages never touch the DOM." },
       ],
+    },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-syntax": [
+        "error",
+        { selector: "TSEnumDeclaration", message: "Use Schema.Literals (or a const array of literals) instead of an enum." },
+        {
+          selector: "MemberExpression[object.name='supabase'][property.name=/^(from|rpc|channel|storage|realtime|functions)$/]",
+          message: "Supabase is for signing in only: read and write data through the API (TECH-SPEC §5.4).",
+        },
+      ],
+    },
+  },
+  {
+    // Effect stays inside the API client; components use React and TanStack Query (TECH-SPEC §6.2).
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/api/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["effect", "effect/*"], message: "Effect is only used inside src/api. Call the hooks in src/api/queries.ts." }] }],
     },
   },
 )

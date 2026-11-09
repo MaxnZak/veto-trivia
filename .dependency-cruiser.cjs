@@ -44,6 +44,13 @@ module.exports = {
       },
     })),
     {
+      name: "supabase-only-for-sign-in",
+      comment: "Only apps/web/src/lib/supabase.ts may import supabase-js: Supabase is for signing in (TECH-SPEC §5.4).",
+      severity: "error",
+      from: { pathNot: "^apps/web/src/lib/supabase\\.ts$" },
+      to: { path: "@supabase/supabase-js" },
+    },
+    {
       name: "pure-packages-no-node",
       comment: "domain, engine, judge and cpd run in the browser: no Node built-ins.",
       severity: "error",
@@ -53,9 +60,11 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)(test|dist)/" },
+    // Our own tests and build output only: npm packages also live in dist/ folders and must stay visible.
+    exclude: { path: "^(apps|packages)/[^/]+/(test|dist)/" },
     tsPreCompilationDeps: true,
-    tsConfig: { fileName: "tsconfig.base.json" },
+    // apps/web declares the "@/" alias; it extends the base config, so it resolves every package.
+    tsConfig: { fileName: "apps/web/tsconfig.json" },
     combinedDependencies: true,
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "default"] },
   },
