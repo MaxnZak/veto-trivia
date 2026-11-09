@@ -22,7 +22,7 @@ export default tseslint.config(
   },
   {
     // The rules of the game must stay pure and deterministic.
-    files: ["packages/engine/src/**", "packages/domain/src/**"],
+    files: ["packages/{domain,engine,judge,cpd}/src/**"],
     rules: {
       "no-restricted-properties": [
         "error",
@@ -36,10 +36,10 @@ export default tseslint.config(
       ],
       "no-restricted-globals": [
         "error",
-        { name: "fetch", message: "domain and engine never touch the network." },
-        { name: "localStorage", message: "domain and engine never touch storage." },
-        { name: "window", message: "domain and engine never touch the DOM." },
-        { name: "document", message: "domain and engine never touch the DOM." },
+        { name: "fetch", message: "Pure packages never touch the network." },
+        { name: "localStorage", message: "Pure packages never touch storage." },
+        { name: "window", message: "Pure packages never touch the DOM." },
+        { name: "document", message: "Pure packages never touch the DOM." },
       ],
     },
   },

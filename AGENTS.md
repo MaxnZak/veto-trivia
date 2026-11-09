@@ -27,6 +27,8 @@ rewrite from scratch; the previous app lives on `main` for reference only.
 |---|---|---|
 | `packages/domain` | Data shapes (Effect Schema) and game constants | `effect` only |
 | `packages/engine` | Every rule of the game, as pure functions | `domain` |
+| `packages/judge` | Scores spoken or typed answers | `domain` |
+| `packages/cpd` | CPD records, reflection drafts, dashboard figures | `domain` |
 | `apps/web` (later) | React + Vite UI | `domain`, `api`, `engine`, `judge`, `cpd` |
 | `apps/server` (later) | Effect v4 backend | `domain`, `api`, `cpd`, `judge` |
 
@@ -40,7 +42,7 @@ code to the right package rather than relaxing the rule.
 - **Data shapes are Effect Schemas** in `domain`. Derive the type with `typeof X.Type`; never redeclare a shape by hand.
 - **Imports use the `.ts` extension** and `import { type X }` for types.
 - **One way to do things.** Before adding a library or a pattern, check whether the repo already has one.
-- **Pure core.** `domain` and `engine` never read the clock, `Math.random`, storage, the DOM or the network: time and randomness come in through `Context`.
+- **Pure core.** `domain`, `engine`, `judge` and `cpd` never read the clock, `Math.random`, storage, the DOM or the network: time and randomness come in through `Context`.
 - **Tests name the requirement** they cover: `it("JEU-23 a wrong pick on a true/false is not up for grabs", …)`.
 
 ## Git

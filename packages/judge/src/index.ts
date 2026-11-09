@@ -1,0 +1,5 @@
+export { judgePick, judgeTap, type PickResult } from "./pick.ts"
+export { barFor, matchChoice, NEAR_RATIO, score, type JudgedText, type ScoreOptions, type ScoreResult } from "./score.ts"
+export { EMPTY_INDEX, makeIndex, termsOf, type ScoreIndex } from "./terms.ts"
+export { detect, flatten } from "./text.ts"
+export { matchTrueFalse } from "./verdict.ts"

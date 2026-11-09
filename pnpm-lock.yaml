@@ -191,6 +191,19 @@ importers:
         specifier: 5.1.0
         version: 5.1.0(@types/node@24.19.2)(vite@8.3.6(@types/node@24.19.2))
 
+  packages/cpd:
+    dependencies:
+      '@vet-rounds/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@vet-rounds/engine':
+        specifier: workspace:*
+        version: link:../engine
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
+
   packages/domain:
     dependencies:
       effect:
@@ -202,6 +215,16 @@ importers:
       '@vet-rounds/domain':
         specifier: workspace:*
         version: link:../domain
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
+
+  packages/judge:
+    dependencies:
+      '@vet-rounds/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
       effect:
         specifier: 4.1.2
         version: 4.1.2
