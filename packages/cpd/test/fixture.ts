@@ -1,7 +1,8 @@
 import { DEFAULT_RULES, DIFFICULTIES, DISCIPLINES, POINTS, type CardRef, type Difficulty, type Discipline, type GameState, type HistoryEntry, type Role } from "@vet-rounds/domain"
 import { makeBank, seeded, startGame } from "@vet-rounds/engine"
 
-export const START = Date.UTC(2026, 10, 9, 19, 2)
+/** 19:02 in Paris, 18:02 UTC. */
+export const START = Date.UTC(2026, 10, 9, 18, 2)
 const MIN = 60_000
 
 const cards: Array<CardRef> = DISCIPLINES.flatMap((discipline) => DIFFICULTIES.map((difficulty) => ({ id: `${discipline}-${difficulty}`, discipline, difficulty, type: "open" as const, optionCount: null })))

@@ -5,6 +5,7 @@ import demo from "../../../docs/spec/data/questions-demo.json" with { type: "jso
 import config from "../../../docs/spec/data/game-config.json" with { type: "json" }
 import {
   CHALLENGES,
+  defaultTimeZone,
   Card,
   DEFAULT_RULES,
   HouseRules,
@@ -72,6 +73,12 @@ describe("rules and challenges", () => {
     expect(() => decode({ ...DEFAULT_RULES, monkeys: 10 })).toThrow()
     expect(() => decode({ ...DEFAULT_RULES, streakLimit: 0 })).toThrow()
     expect(() => decode({ ...DEFAULT_RULES, timerSeconds: 45 })).toThrow()
+  })
+})
+
+describe("practices", () => {
+  it("CPD-57 a practice's default time zone follows its country, UTC otherwise", () => {
+    expect([defaultTimeZone("FR"), defaultTimeZone("gb"), defaultTimeZone("ES"), defaultTimeZone("JP")]).toEqual(["Europe/Paris", "Europe/London", "Europe/Madrid", "UTC"])
   })
 })
 

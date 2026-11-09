@@ -1,5 +1,6 @@
 import type { CpdRecord, CpdSession, Locale } from "@vet-rounds/domain"
 import { t } from "./messages.ts"
+import { zoned } from "./zoned.ts"
 
 /* The practice manager's view (SPEC §7.7) and the honest footer (§7.8). */
 
@@ -18,16 +19,24 @@ export interface PersonSummary {
   readonly lastAttended: number
 }
 
-const yearOf = (at: number) => new Date(at).getUTCFullYear()
-const inYear = (s: CpdSession, year: number | null) => year === null || yearOf(s.startedAt) === year
+/** Which sessions to include, and the practice's clock to read them on. */
+export interface Period {
+  /** The practice's IANA time zone, e.g. "Europe/Paris". */
+  readonly timeZone: string
+  /** A calendar year in that zone, or null for every year. */
+  readonly year?: number | null
+}
+
+const inYear = (s: CpdSession, period: Period) => period.year == null || zoned(s.startedAt, period.timeZone).year === period.year
 
 /** Every calendar year with a session, newest first (SPEC CPD-51). */
-export const years = (sessions: ReadonlyArray<CpdSession>): Array<number> => [...new Set(sessions.map((s) => yearOf(s.startedAt)))].sort((a, b) => b - a)
+export const years = (sessions: ReadonlyArray<CpdSession>, timeZone: string): Array<number> =>
+  [...new Set(sessions.map((s) => zoned(s.startedAt, timeZone).year))].sort((a, b) => b - a)
 
 /** Hours per person, sorted by hours then name (SPEC CPD-52). */
-export const people = (sessions: ReadonlyArray<CpdSession>, year: number | null = null): Array<PersonSummary> => {
+export const people = (sessions: ReadonlyArray<CpdSession>, period: Period): Array<PersonSummary> => {
   const map = new Map<string, PersonSummary & { readonly outcomeKeys: Set<string> }>()
-  const ordered = [...sessions].filter((s) => inYear(s, year)).sort((a, b) => a.startedAt - b.startedAt)
+  const ordered = [...sessions].filter((s) => inYear(s, period)).sort((a, b) => a.startedAt - b.startedAt)
   for (const s of ordered) {
     for (const r of s.records) {
       const prev = map.get(r.key)
@@ -78,13 +87,18 @@ const cell = (v: string | number): string => {
 const iso = (at: number) => new Date(at).toISOString()
 const DISCIPLINE_LABEL = { cardio: "Cardiology", neuro: "Neurology", infect: "Infectious Disease", git: "Gastro-Intestinal", nephro: "Nephrology", endo: "Endocrinology", emergency: "Emergency" } as const
 
-/** One row per participant per session, CRLF, columns of SPEC CPD-57. Times are UTC. */
-export const toCsv = (sessions: ReadonlyArray<CpdSession>, year: number | null = null): string => {
+/**
+ * One row per participant per session, CRLF, columns of SPEC CPD-57.
+ * Date, Start and End are read on the practice's clock; "Confirmed at" and
+ * "Record issued" are full ISO timestamps in UTC, unambiguous for an auditor.
+ */
+export const toCsv = (sessions: ReadonlyArray<CpdSession>, period: Period): string => {
   const rows: Array<ReadonlyArray<string | number>> = [CSV_HEAD]
-  for (const s of [...sessions].filter((x) => inYear(x, year)).sort((a, b) => b.startedAt - a.startedAt)) {
+  for (const s of [...sessions].filter((x) => inYear(x, period)).sort((a, b) => b.startedAt - a.startedAt)) {
     for (const r of s.records) {
+      const start = zoned(s.startedAt, period.timeZone)
       rows.push([
-        r.recordId, s.id, iso(s.startedAt).slice(0, 10), iso(s.startedAt).slice(11, 16), iso(s.endedAt).slice(11, 16), s.hours,
+        r.recordId, s.id, start.date, start.time, zoned(s.endedAt, period.timeZone).time, s.hours,
         r.name, r.confirmedAt === null ? "no" : "yes", r.confirmedAt === null ? "" : iso(r.confirmedAt),
         `The Vet Rounds — ${s.challenge.name}`, r.faced, r.correct,
         r.byDiscipline.map((d) => DISCIPLINE_LABEL[d.discipline]).join("; "), r.outcomes.length,

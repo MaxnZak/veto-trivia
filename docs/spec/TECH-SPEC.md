@@ -189,7 +189,7 @@ Ce qui est exclu côté front : les `Layer`, les fibres, `effect-atom`, et tout 
 |---|---|---|
 | `auth.users` | Géré par Supabase Auth | — |
 | `admins` | Identifiants des comptes administrateurs | Non |
-| `practices` | Nom, pays | Oui |
+| `practices` | Nom, pays, fuseau horaire IANA (déduit du pays, modifiable) : les dates et heures des exports sont lues dessus | Oui |
 | `memberships` | Utilisateur (`auth.users.id`), clinique, rôle `owner` / `member`, clé personne | Oui |
 | `invitations` | Clinique, jeton haché, expiration, révocation | Oui |
 | `cards` | Identifiant stable, banque (`full` / `demo`), discipline, difficulté, type, statut, version courante | Non |

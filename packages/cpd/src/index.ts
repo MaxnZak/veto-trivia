@@ -1,6 +1,7 @@
-export { footer, people, recordsOf, toCsv, years, type PersonSummary } from "./dashboard.ts"
+export { footer, people, recordsOf, toCsv, years, type Period, type PersonSummary } from "./dashboard.ts"
 export { DATE_LOCALE, formatDay, t, type MessageKey } from "./messages.ts"
 export { bandVerb, OUTCOME_COUNT, outcomesCovered, outcomesPreamble, outcomeText } from "./outcomes.ts"
 export { buildSession, editReflection, hoursOf, mergeRecord, type BuildInput, type CardText } from "./record.ts"
 export { reflectionDraft, type ReflectionInput } from "./reflection.ts"
 export { inline, topicOf } from "./topic.ts"
+export { zoned, type ZonedTime } from "./zoned.ts"

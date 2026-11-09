@@ -134,14 +134,14 @@ describe("dashboard", () => {
   const s2025 = { ...build(), id: "VT-20250301-AAAAAA", startedAt: Date.UTC(2025, 2, 1), endedAt: Date.UTC(2025, 2, 1) + 60 * MIN, hours: 1 }
 
   it("CPD-51 lists the years with a session, newest first", () => {
-    expect(years([s2025, s2026])).toEqual([2026, 2025])
+    expect(years([s2025, s2026], "Europe/Paris")).toEqual([2026, 2025])
   })
 
   it("CPD-50/52 sums person-hours, sorts by hours then name, and flags unconfirmed records", () => {
-    const all = people([s2025, s2026])
+    const all = people([s2025, s2026], { timeZone: "Europe/Paris" })
     expect(all.map((p) => [p.name, p.hours, p.sessions])).toEqual([["Camille Roussel", 2.5, 2], ["Inès", 2.5, 2], ["Yann Le Goff", 2.5, 2]])
     expect(all.find((p) => p.name === "Camille Roussel")?.unconfirmed).toBe(0)
-    expect(people([s2025, s2026], 2025).every((p) => p.hours === 1)).toBe(true)
+    expect(people([s2025, s2026], { timeZone: "Europe/Paris", year: 2025 }).every((p) => p.hours === 1)).toBe(true)
   })
 
   it("CPD-56 gathers one person's records, newest first", () => {
@@ -149,12 +149,25 @@ describe("dashboard", () => {
   })
 
   it("CPD-57 exports one CSV row per participant per session, CRLF, quoted when needed", () => {
-    const csv = toCsv([s2026])
+    const csv = toCsv([s2026], { timeZone: "Europe/Paris" })
     const lines = csv.split("\r\n")
     expect(lines[0]).toBe("Record ID,Session ID,Date,Start,End,Hours,Participant,Attendance confirmed,Confirmed at,Activity,Questions faced,Answered correctly,Disciplines covered,Learning outcomes engaged,Reflection recorded,Record issued")
     expect(lines).toHaveLength(5) // header, 3 rows, trailing empty
     expect(lines[1]).toContain("Camille Roussel,yes,")
     expect(lines[1]).toContain("Cardiology; Nephrology; Emergency")
-    expect(toCsv([s2026], 2025).split("\r\n")).toHaveLength(2)
+    expect(toCsv([s2026], { timeZone: "Europe/Paris", year: 2025 }).split("\r\n")).toHaveLength(2)
+  })
+
+  it("CPD-57 writes date and times on the practice's clock, whatever the device", () => {
+    // The session starts at 19:02 in Paris (18:02 UTC) and ends 92 minutes later.
+    const row = (tz: string) => toCsv([s2026], { timeZone: tz }).split("\r\n")[1]?.split(",").slice(2, 5)
+    expect(row("Europe/Paris")).toEqual(["2026-11-09", "19:02", "20:34"])
+    expect(row("Europe/London")).toEqual(["2026-11-09", "18:02", "19:34"])
+  })
+
+  it("CPD-51 a session late on 31 December belongs to the year on the practice's clock", () => {
+    const nye = { ...s2026, startedAt: Date.UTC(2025, 11, 31, 23, 30) } // 00:30 on 1 January in Paris
+    expect(years([nye], "Europe/Paris")).toEqual([2026])
+    expect(years([nye], "Europe/London")).toEqual([2025])
   })
 })
