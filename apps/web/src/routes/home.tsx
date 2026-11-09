@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router"
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
 import { useBank, useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -30,6 +30,9 @@ function Home() {
           {membership.displayName} · {t(membership.role === "owner" ? "home.role.owner" : "home.role.member")}
         </p>
         <p className="text-muted-foreground">{bank.data ? t("home.bank", { n: bank.data.cards.length }) : t("common.loading")}</p>
+        <Button asChild>
+          <Link to="/setup">{t("home.play")}</Link>
+        </Button>
         <Button variant="outline" onClick={() => void signOut()}>
           {t("home.signOut")}
         </Button>

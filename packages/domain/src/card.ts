@@ -68,3 +68,9 @@ export const toCardRef = (card: Card): CardRef => ({
   type: card.type,
   optionCount: card.type === "true_false" ? 2 : (card.locales.en.choices?.length ?? null),
 })
+
+/** Read back cards saved by the web app (offline copy), or null if damaged or outdated. */
+export const decodeCards = (input: unknown): ReadonlyArray<Card> | null => {
+  const result = Schema.decodeUnknownOption(Schema.Array(Card))(input)
+  return result._tag === "Some" ? result.value : null
+}

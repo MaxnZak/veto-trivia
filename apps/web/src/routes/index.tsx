@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router"
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
 import { useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
@@ -21,8 +21,10 @@ function Landing() {
       <h1 className="text-3xl font-bold">{t("landing.tagline")}</h1>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => void signInWithGoogle()}>{t("landing.signIn")}</Button>
-        <Button variant="outline" disabled>
-          {t("landing.demo")}
+        <Button variant="outline" asChild>
+          <Link to="/setup" search={{ demo: true }}>
+            {t("landing.demo")}
+          </Link>
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{t("landing.disclaimer")}</p>

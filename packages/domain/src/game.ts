@@ -172,3 +172,12 @@ export const GameState = Schema.Struct({
   log: Schema.Array(GameEvent),
 })
 export type GameState = typeof GameState.Type
+
+/**
+ * Read back a saved game, or null when it is missing, from an older version or
+ * damaged. Lets the web app resume after a reload without importing Effect.
+ */
+export const decodeGameState = (input: unknown): GameState | null => {
+  const result = Schema.decodeUnknownOption(GameState)(input)
+  return result._tag === "Some" ? result.value : null
+}
