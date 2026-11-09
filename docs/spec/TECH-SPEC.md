@@ -26,6 +26,8 @@
 | Langues | **Anglais** langue principale et source (interface et cartes), **français** important, **espagnol** secondaire. Les trois sont livrés en V1 |
 | Suivi des tâches et CI | **GitHub** (issues, Actions) |
 | Scripts du monorepo | **pnpm workspaces seul** ; Turborepo seulement si les builds deviennent lents |
+| TypeScript | **6.0** : la 7 est sortie, mais `typescript-eslint` ne la supporte pas encore (< 6.1). À revoir quand ce sera le cas |
+| Tests | **Vitest 5**, un projet par paquet ; chaque test cite l'identifiant de l'exigence |
 | Gestionnaire de paquets et runtime | **pnpm + Node** |
 | Connexion | Google uniquement (spec D7), via Supabase Auth |
 | Mode local | Abandonné (spec D3) : application hébergée, installable (PWA) |
