@@ -1,5 +1,5 @@
 import { HttpApi, OpenApi } from "effect/http-api"
-import { BankGroup, DemoGroup, MeGroup, SyncGroup, SystemGroup } from "./groups.ts"
+import { BankGroup, DemoGroup, InvitationGroup, MeGroup, PracticeGroup, SyncGroup, SystemGroup } from "./groups.ts"
 
 export * from "./auth.ts"
 export * from "./errors.ts"
@@ -9,6 +9,8 @@ export * from "./groups.ts"
 export class Api extends HttpApi.make("vet-rounds")
   .add(SystemGroup)
   .add(MeGroup)
+  .add(PracticeGroup)
+  .add(InvitationGroup)
   .add(BankGroup)
   .add(DemoGroup)
   .add(SyncGroup)

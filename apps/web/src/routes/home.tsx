@@ -38,6 +38,11 @@ function Home() {
         <Button variant="outline" asChild>
           <Link to="/records">{t("nav.records")}</Link>
         </Button>
+        {membership.role === "owner" && (
+          <Button variant="outline" asChild>
+            <Link to="/practice">{t("nav.practice")}</Link>
+          </Button>
+        )}
         <Button variant="ghost" onClick={() => window.confirm(t("home.signOutConfirm")) && void signOutSafely(queryClient)}>
           {t("home.signOut")}
         </Button>

@@ -153,4 +153,93 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
       }),
     )
   })
+
+  describe("invitations and members (SPEC CPT-11, CPT-16..18)", () => {
+    /** The owner makes a link; returns its token. */
+    const link = (owner: { api: Effect.Success<ReturnType<typeof clientAs>> }) => Effect.map(owner.api.practice.invite(), (i) => i.token)
+
+    it.effect("CPT-11, CPT-16 a link names the practice before sign-in, and makes whoever opens it a member", () =>
+      Effect.gen(function* () {
+        const owner = yield* withPractice("Owen")
+        const invitation = yield* owner.api.practice.invite()
+        assert.isTrue(invitation.expiresAt - invitation.createdAt > 6.9 * 24 * 3600_000)
+        assert.deepStrictEqual((yield* owner.api.practice.invitations()).map((i) => i.id), [invitation.id])
+
+        const anonymous = yield* clientAs(null)
+        assert.strictEqual((yield* anonymous.invitation.preview({ params: { token: invitation.token } })).practiceName, "Owen's practice")
+
+        const newcomer = yield* clientAs(token(yield* newUser))
+        const me = yield* newcomer.practice.join({ payload: { token: invitation.token, displayName: " Mia " } })
+        assert.deepStrictEqual([me.membership?.practiceName, me.membership?.role, me.membership?.displayName], ["Owen's practice", "member", "Mia"])
+        assert.deepStrictEqual((yield* owner.api.practice.members()).map((m) => [m.displayName, m.role]), [["Owen", "owner"], ["Mia", "member"]])
+        // A member has the full bank but none of the owner's tools (CPT-19).
+        yield* newcomer.bank.full()
+        assert.strictEqual((yield* Effect.flip(newcomer.practice.invite()))._tag, "Forbidden")
+        assert.strictEqual((yield* Effect.flip(newcomer.practice.members()))._tag, "Forbidden")
+      }),
+    )
+
+    it.effect("CPT-17 a revoked, expired or unknown link says why and changes nothing", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const owner = yield* withPractice("Owen")
+        const anonymous = yield* clientAs(null)
+        const newcomer = yield* clientAs(token(yield* newUser))
+        const reasonOf = (t: string) => Effect.map(Effect.flip(anonymous.invitation.preview({ params: { token: t } })), (e) => (e._tag === "InvitationInvalid" ? e.reason : e._tag))
+        const joinReason = (t: string) => Effect.map(Effect.flip(newcomer.practice.join({ payload: { token: t, displayName: "Mia" } })), (e) => (e._tag === "InvitationInvalid" ? e.reason : e._tag))
+
+        const revoked = yield* owner.api.practice.invite()
+        yield* owner.api.practice.revoke({ params: { id: revoked.id } })
+        assert.strictEqual(yield* reasonOf(revoked.token), "revoked")
+        assert.strictEqual(yield* joinReason(revoked.token), "revoked")
+        assert.deepStrictEqual(yield* owner.api.practice.invitations(), [])
+
+        const expired = yield* owner.api.practice.invite()
+        yield* sql`update invitations set expires_at = now() - interval '1 minute' where id = ${expired.id}`
+        assert.strictEqual(yield* reasonOf(expired.token), "expired")
+        assert.strictEqual(yield* joinReason(expired.token), "expired")
+
+        assert.strictEqual(yield* reasonOf("no-such-link"), "unknown")
+        assert.strictEqual(yield* joinReason("no-such-link"), "unknown")
+        assert.isNull((yield* newcomer.me.get()).membership)
+      }),
+    )
+
+    it.effect("CPT-17 someone already in a practice, or a name already on the practice's records, is refused", () =>
+      Effect.gen(function* () {
+        const owner = yield* withPractice("Owen")
+        const other = yield* withPractice("Olga")
+        const t = yield* link(owner)
+        assert.strictEqual((yield* Effect.flip(other.api.practice.join({ payload: { token: t, displayName: "Olga" } })))._tag, "Conflict")
+        assert.strictEqual((yield* other.api.me.get()).membership?.practiceName, "Olga's practice")
+
+        const namesake = yield* clientAs(token(yield* newUser))
+        assert.strictEqual((yield* Effect.flip(namesake.practice.join({ payload: { token: t, displayName: "owen" } })))._tag, "Conflict")
+        assert.isNull((yield* namesake.me.get()).membership)
+      }),
+    )
+
+    it.effect("CPT-18 the owner removes a member, whose records stay with the practice; nobody reaches another practice", () =>
+      Effect.gen(function* () {
+        const owner = yield* withPractice("Owen")
+        const memberId = yield* newUser
+        const member = yield* clientAs(token(memberId))
+        yield* member.practice.join({ payload: { token: yield* link(owner), displayName: "Mia" } })
+        const s = session(["Owen", "Mia"])
+        yield* member.sync.push({ payload: { sessions: [s] } })
+
+        // The owner cannot remove themselves; a stranger's owner cannot touch this practice.
+        assert.strictEqual((yield* Effect.flip(owner.api.practice.removeMember({ params: { userId: owner.id } })))._tag, "NotFound")
+        const stranger = yield* withPractice("Sven")
+        assert.strictEqual((yield* Effect.flip(stranger.api.practice.removeMember({ params: { userId: memberId } })))._tag, "NotFound")
+        const invitation = yield* owner.api.practice.invite()
+        assert.strictEqual((yield* Effect.flip(stranger.api.practice.revoke({ params: { id: invitation.id } })))._tag, "NotFound")
+        assert.deepStrictEqual(yield* stranger.api.practice.invitations(), [])
+
+        yield* owner.api.practice.removeMember({ params: { userId: memberId } })
+        assert.isNull((yield* member.me.get()).membership)
+        assert.deepStrictEqual((yield* view(owner.api, s.id))?.records.map((r) => r.name), ["Owen", "Mia"])
+      }),
+    )
+  })
 })

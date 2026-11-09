@@ -35,9 +35,12 @@ const runtime = ManagedRuntime.make(ClientLive)
 /** A failure the API declared (Unauthorized, Forbidden, NotFound, Conflict…) or a network problem. */
 export class ApiError extends Error {
   readonly tag: string
-  constructor(tag: string, message: string) {
+  /** Why, when the error says (e.g. an InvitationInvalid is "expired", "revoked" or "unknown"). */
+  readonly reason: string | null
+  constructor(tag: string, message: string, reason: string | null = null) {
     super(message)
     this.tag = tag
+    this.reason = reason
   }
 }
 
@@ -48,7 +51,8 @@ export const api = async <A, E>(call: (client: HttpApiClient.ForApi<typeof Api>)
   const failure = Option.getOrUndefined(Cause.findErrorOption(exit.cause))
   if (failure && typeof failure === "object" && "_tag" in failure) {
     const message = "message" in failure && typeof failure.message === "string" ? failure.message : String(failure._tag)
-    throw new ApiError(String(failure._tag), message)
+    const reason = "reason" in failure && typeof failure.reason === "string" ? failure.reason : null
+    throw new ApiError(String(failure._tag), message, reason)
   }
   throw new ApiError("Unexpected", Cause.pretty(exit.cause))
 }

@@ -1,0 +1,162 @@
+import type { Member, NewInvitation } from "@vet-rounds/api"
+import { createFileRoute, Navigate } from "@tanstack/react-router"
+import { useState } from "react"
+import { useInvitations, useInvite, useMe, useMembers, useRemoveMember, useRevokeInvitation } from "@/api/queries"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { useCpdFormat } from "@/cpd/format"
+import { useI18n } from "@/i18n"
+import { useSession } from "@/lib/auth"
+
+export const Route = createFileRoute("/practice")({ component: PracticePage })
+
+const linkOf = (token: string) => `${window.location.origin}/join/${token}`
+
+/** The owner's page: invitation links and members (SPEC CPT-11, CPT-18). */
+function PracticePage() {
+  const { t } = useI18n()
+  const session = useSession()
+  const me = useMe(!!session)
+  const membership = me.data?.membership
+  const owner = membership?.role === "owner"
+
+  if (session === null) return <Navigate to="/" />
+  if (me.data && !membership) return <Navigate to="/onboarding" />
+  if (!membership) return <p>{t("common.loading")}</p>
+  if (!owner) return <Navigate to="/home" />
+
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-10">
+      <h1 className="text-2xl font-semibold">{membership.practiceName}</h1>
+      <Invitations />
+      <Members />
+    </div>
+  )
+}
+
+function Invitations() {
+  const { t } = useI18n()
+  const f = useCpdFormat()
+  const invitations = useInvitations(true)
+  const invite = useInvite()
+  const revoke = useRevokeInvitation()
+  // The secret is shown once, right after it is made; the server keeps only its hash.
+  const [fresh, setFresh] = useState<NewInvitation | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const make = () =>
+    invite.mutate(undefined, {
+      onSuccess: (created) => {
+        setFresh(created)
+        setCopied(false)
+      },
+    })
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+    } catch {
+      // clipboard refused: the link stays selectable in the field
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">{t("practice.invitations")}</h2>
+        <p className="text-sm text-muted-foreground">{t("practice.invitationsLead")}</p>
+      </div>
+      <div>
+        <Button onClick={make} disabled={invite.isPending}>
+          {t("practice.newLink")}
+        </Button>
+      </div>
+      {fresh && (
+        <div className="flex flex-col gap-2 rounded-md border p-4" role="status">
+          <p className="text-sm font-medium">{t("practice.linkReady", { date: f.date(fresh.expiresAt) })}</p>
+          <div className="flex gap-2">
+            <Input readOnly value={linkOf(fresh.token)} aria-label={t("practice.link")} onFocus={(e) => e.target.select()} />
+            <Button variant="outline" onClick={() => void copy(linkOf(fresh.token))}>
+              {copied ? t("practice.copied") : t("practice.copy")}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("practice.linkOnce")}</p>
+        </div>
+      )}
+      {(invite.isError || revoke.isError || invitations.isError) && (
+        <p role="alert" className="text-sm text-destructive">
+          {t("error.generic")}
+        </p>
+      )}
+      {invitations.data && invitations.data.length > 0 ? (
+        <ul className="flex flex-col divide-y rounded-md border">
+          {invitations.data.map((i) => (
+            <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+              <span>
+                {t("practice.linkMade", { date: f.shortDate(i.createdAt) })} · <span className="text-muted-foreground">{t("practice.linkExpires", { date: f.shortDate(i.expiresAt) })}</span>
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={revoke.isPending}
+                onClick={() => {
+                  if (!window.confirm(t("practice.revokeConfirm"))) return
+                  revoke.mutate(i.id)
+                  if (fresh?.id === i.id) setFresh(null)
+                }}
+              >
+                {t("practice.revoke")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        invitations.data && <p className="text-sm text-muted-foreground">{t("practice.noLinks")}</p>
+      )}
+    </section>
+  )
+}
+
+function Members() {
+  const { t } = useI18n()
+  const f = useCpdFormat()
+  const members = useMembers(true)
+  const remove = useRemoveMember()
+  const removeOne = (m: Member) => {
+    if (window.confirm(t("practice.removeConfirm", { name: m.displayName }))) remove.mutate(m.userId)
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">{t("practice.members")}</h2>
+        <p className="text-sm text-muted-foreground">{t("practice.membersLead")}</p>
+      </div>
+      {remove.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {t("error.generic")}
+        </p>
+      )}
+      {members.data ? (
+        <ul className="flex flex-col divide-y rounded-md border">
+          {members.data.map((m) => (
+            <li key={m.userId} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+              <span>
+                <span className="font-medium">{m.displayName}</span>{" "}
+                <span className="text-muted-foreground">
+                  · {t(m.role === "owner" ? "home.role.owner" : "home.role.member")} · {t("practice.joined", { date: f.shortDate(m.joinedAt) })}
+                </span>
+              </span>
+              {m.role === "member" && (
+                <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => removeOne(m)}>
+                  {t("practice.remove")}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t("common.loading")}</p>
+      )}
+    </section>
+  )
+}

@@ -42,9 +42,8 @@ export class Sync extends Context.Service<
           if (!mine.length) return
           for (const r of records) {
             const { reflection, reflectionEditedAt, confirmedAt, ...frozen } = r
-            yield* sql`insert into records (record_id, session_id, practice_id, person_key, content, confirmed_at, reflection, reflection_edited_at)
-                       values (${r.recordId}, ${session.id}, app_practice_id(), ${r.key}, ${JSON.stringify(frozen)}::jsonb, ${iso(confirmedAt)}, ${reflection}, ${iso(reflectionEditedAt)})
-                       on conflict (record_id) do nothing`
+            // Through store_record: a member who hosted the game may write records they cannot read (see the migration).
+            yield* sql`select store_record(${r.recordId}, ${session.id}, ${r.key}, ${JSON.stringify(frozen)}::jsonb, ${iso(confirmedAt)}, ${reflection}, ${iso(reflectionEditedAt)})`
             if (reflectionEditedAt !== null) {
               // Only records the caller may edit are touched; the trigger keeps the newest edit.
               yield* sql`update records set reflection = ${reflection}, reflection_edited_at = ${iso(reflectionEditedAt)}

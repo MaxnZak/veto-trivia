@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsSessionIdRouteImport } from './routes/records/$sessionId'
 import { Route as RecordsPersonKeyRouteImport } from './routes/records/person.$key'
@@ -38,9 +40,19 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeRoute = PracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SetupRoute = SetupRouteImport.update({
   id: '/setup',
   path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecordsIndexRoute = RecordsIndexRouteImport.update({
@@ -64,7 +76,9 @@ export interface FileRoutesByFullPath {
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/records/': typeof RecordsIndexRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
@@ -74,7 +88,9 @@ export interface FileRoutesByTo {
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/records': typeof RecordsIndexRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/records/': typeof RecordsIndexRoute
   '/records/person/$key': typeof RecordsPersonKeyRoute
@@ -97,7 +115,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/home'
     | '/onboarding'
+    | '/practice'
     | '/setup'
+    | '/join/$token'
     | '/records/$sessionId'
     | '/records/'
     | '/records/person/$key'
@@ -107,7 +127,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/home'
     | '/onboarding'
+    | '/practice'
     | '/setup'
+    | '/join/$token'
     | '/records/$sessionId'
     | '/records'
     | '/records/person/$key'
@@ -117,7 +139,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/home'
     | '/onboarding'
+    | '/practice'
     | '/setup'
+    | '/join/$token'
     | '/records/$sessionId'
     | '/records/'
     | '/records/person/$key'
@@ -128,7 +152,9 @@ export interface RootRouteChildren {
   GameRoute: typeof GameRoute
   HomeRoute: typeof HomeRoute
   OnboardingRoute: typeof OnboardingRoute
+  PracticeRoute: typeof PracticeRoute
   SetupRoute: typeof SetupRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   RecordsSessionIdRoute: typeof RecordsSessionIdRoute
   RecordsIndexRoute: typeof RecordsIndexRoute
   RecordsPersonKeyRoute: typeof RecordsPersonKeyRoute
@@ -164,11 +190,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/practice': {
+      id: '/practice'
+      path: '/practice'
+      fullPath: '/practice'
+      preLoaderRoute: typeof PracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/setup': {
       id: '/setup'
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/records/': {
@@ -200,7 +240,9 @@ const rootRouteChildren: RootRouteChildren = {
   GameRoute: GameRoute,
   HomeRoute: HomeRoute,
   OnboardingRoute: OnboardingRoute,
+  PracticeRoute: PracticeRoute,
   SetupRoute: SetupRoute,
+  JoinTokenRoute: JoinTokenRoute,
   RecordsSessionIdRoute: RecordsSessionIdRoute,
   RecordsIndexRoute: RecordsIndexRoute,
   RecordsPersonKeyRoute: RecordsPersonKeyRoute,

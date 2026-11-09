@@ -3,6 +3,7 @@ import { Effect, Layer } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Bank } from "./features/bank.ts"
 import { Profiles } from "./features/me.ts"
+import { Practice } from "./features/practice.ts"
 import { Sync } from "./features/sync.ts"
 
 /** Handlers stay thin: read the caller, call one service, return. */
@@ -25,6 +26,31 @@ const MeHandlers = HttpApiBuilder.group(
       get: () => Effect.flatMap(CurrentUser, profiles.me),
       createPractice: ({ payload }) => Effect.flatMap(CurrentUser, (user) => profiles.createPractice(user, payload)),
     })
+  }),
+)
+
+const PracticeHandlers = HttpApiBuilder.group(
+  Api,
+  "practice",
+  Effect.fn(function* (handlers) {
+    const practice = yield* Practice
+    return handlers.handleAll({
+      invitations: () => Effect.flatMap(CurrentUser, practice.invitations),
+      invite: () => Effect.flatMap(CurrentUser, practice.invite),
+      revoke: ({ params }) => Effect.flatMap(CurrentUser, (user) => practice.revoke(user, params.id)),
+      members: () => Effect.flatMap(CurrentUser, practice.members),
+      removeMember: ({ params }) => Effect.flatMap(CurrentUser, (user) => practice.removeMember(user, params.userId)),
+      join: ({ payload }) => Effect.flatMap(CurrentUser, (user) => practice.join(user, payload)),
+    })
+  }),
+)
+
+const InvitationHandlers = HttpApiBuilder.group(
+  Api,
+  "invitation",
+  Effect.fn(function* (handlers) {
+    const practice = yield* Practice
+    return handlers.handleAll({ preview: ({ params }) => practice.preview(params.token) })
   }),
 )
 
@@ -72,6 +98,7 @@ const SyncHandlers = HttpApiBuilder.group(
 )
 
 /** Every handler group, needing a Db and the Authentication middleware. */
-export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
-  Layer.provide([Profiles.layer, Bank.layer, Sync.layer]),
+export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, PracticeHandlers, InvitationHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
+  Layer.provide([Practice.layer, Bank.layer, Sync.layer]),
+  Layer.provideMerge(Profiles.layer),
 )
