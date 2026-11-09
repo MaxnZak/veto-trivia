@@ -13,3 +13,12 @@ minimumReleaseAgeExclude:
   - "@typescript-eslint/utils@8.72.2"
   - "@typescript-eslint/visitor-keys@8.72.2"
   - typescript-eslint@8.72.2
+  - "@supabase/cli-darwin-arm64@3.1.0"
+  - "@supabase/cli-darwin-x64@3.1.0"
+  - "@supabase/cli-linux-arm64-musl@3.1.0"
+  - "@supabase/cli-linux-arm64@3.1.0"
+  - "@supabase/cli-linux-x64-musl@3.1.0"
+  - "@supabase/cli-linux-x64@3.1.0"
+  - "@supabase/cli-windows-arm64@3.1.0"
+  - "@supabase/cli-windows-x64@3.1.0"
+  - supabase@3.1.0

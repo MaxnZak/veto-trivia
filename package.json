@@ -10,9 +10,14 @@
     "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm test",
     "typecheck": "pnpm -r --no-bail typecheck",
     "lint": "eslint . --max-warnings 0",
-    "deps": "depcruise packages --config .dependency-cruiser.cjs",
+    "deps": "depcruise packages apps --config .dependency-cruiser.cjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:keys": "supabase gen signing-key --algorithm ES256 --workdir . > supabase/signing_keys.json.tmp && node -e \"const f=require('fs');const k=JSON.parse(f.readFileSync('supabase/signing_keys.json.tmp'));f.writeFileSync('supabase/signing_keys.json',JSON.stringify(Array.isArray(k)?k:[k],null,2));f.unlinkSync('supabase/signing_keys.json.tmp')\"",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "server": "pnpm --filter @vet-rounds/server start"
   },
   "devDependencies": {
     "@effect/language-service": "0.87.5",
@@ -20,6 +25,7 @@
     "@types/node": "^24.19.2",
     "dependency-cruiser": "18.7.2",
     "eslint": "10.14.0",
+    "supabase": "3.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vitest": "5.1.0"

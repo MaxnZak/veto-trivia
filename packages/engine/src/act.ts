@@ -55,7 +55,10 @@ export type ActResult = { readonly ok: true; readonly state: GameState } | { rea
 type S = Draft<GameState>
 
 class Illegal {
-  constructor(readonly reason: string) {}
+  readonly reason: string
+  constructor(reason: string) {
+    this.reason = reason
+  }
 }
 
 const refuse = (reason: string): never => {

@@ -27,12 +27,15 @@ export class Table {
   private readonly fallback: Random = seeded(7)
   now = 1_000_000
 
+  readonly cards: Array<CardRef>
+
   constructor(
-    readonly cards: Array<CardRef> = testCards(),
+    cards: Array<CardRef> = testCards(),
     names: Array<string> = ["Yann", "Camille", "Inès"],
     rules: Partial<HouseRules> = {},
     challenge: ChallengeChoice = { mode: "spread", challengeId: "ch-short-1" },
   ) {
+    this.cards = cards
     const started = startGame({ playerNames: names, rules: { ...DEFAULT_RULES, ...rules }, challenge }, this.ctx())
     if (!started.ok) throw new Error(started.error._tag)
     this.state = started.state

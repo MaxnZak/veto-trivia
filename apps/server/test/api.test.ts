@@ -1,0 +1,156 @@
+import { assert, describe, layer } from "@effect/vitest"
+import { Effect } from "effect"
+import { SqlClient } from "effect/sql"
+import { readFileSync } from "node:fs"
+import { seedCards } from "../src/seed.ts"
+import { clientAs, newUser, otherKey, record, ServerTest, session, token } from "./support.ts"
+
+/*
+ * The API against a real Postgres with the real migrations (row level security
+ * included). `excludeTestServices`: token expiry is checked against the real clock.
+ */
+
+const bankFile = (file: string): unknown => JSON.parse(readFileSync(new URL(`../../../docs/spec/data/${file}`, import.meta.url), "utf8")).questions
+
+/** A signed-in person with a practice of their own. */
+const withPractice = (name: string, country = "FR") =>
+  Effect.gen(function* () {
+    const id = yield* newUser
+    const api = yield* clientAs(token(id))
+    yield* api.me.createPractice({ payload: { name: `${name}'s practice`, displayName: name, country } })
+    return { id, api }
+  })
+
+const view = (api: Effect.Success<ReturnType<typeof clientAs>>, id: string) =>
+  Effect.map(api.sync.push({ payload: { sessions: [] } }), (r) => r.sessions.find((s) => s.id === id))
+
+layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) => {
+  it.effect("answers the health check", () => Effect.flatMap(clientAs(null), (api) => api.health()))
+
+  describe("authentication (TECH-SPEC §5.4)", () => {
+    it.effect("refuses no token, a foreign signature, the wrong issuer and an expired token", () =>
+      Effect.gen(function* () {
+        const id = yield* newUser
+        for (const bearer of [null, token(id, { key: otherKey }), token(id, { issuer: "https://evil.test/auth/v1" }), token(id, { expiresIn: -60 })]) {
+          const api = yield* clientAs(bearer)
+          const error = yield* Effect.flip(api.me.get())
+          assert.strictEqual(error._tag, "Unauthorized")
+        }
+      }),
+    )
+  })
+
+  describe("onboarding (SPEC CPT-04)", () => {
+    it.effect("a new person has no practice; creating one makes them its owner, on the country's clock", () =>
+      Effect.gen(function* () {
+        const id = yield* newUser
+        const api = yield* clientAs(token(id))
+        assert.isNull((yield* api.me.get()).membership)
+        const after = yield* api.me.createPractice({ payload: { name: "Clinique des Alpes", displayName: "Camille", country: "FR" } })
+        assert.include(after.membership, { practiceName: "Clinique des Alpes", role: "owner", displayName: "Camille", timeZone: "Europe/Paris", country: "FR" })
+      }),
+    )
+
+    it.effect("CPT-12 one practice per person", () =>
+      Effect.gen(function* () {
+        const { api } = yield* withPractice("Yann")
+        const error = yield* Effect.flip(api.me.createPractice({ payload: { name: "Second", displayName: "Yann", country: "GB" } }))
+        assert.strictEqual(error._tag, "Conflict")
+      }),
+    )
+  })
+
+  describe("the card bank (SPEC BAN-03, DEM-01)", () => {
+    it.effect("serves the demo bank to anyone and the full bank only to a practice", () =>
+      Effect.gen(function* () {
+        yield* seedCards("full", bankFile("questions.json"))
+        yield* seedCards("demo", bankFile("questions-demo.json"))
+
+        const anyone = yield* clientAs(null)
+        assert.strictEqual((yield* anyone.demo.bank()).cards.length, 56)
+
+        const stranger = yield* clientAs(token(yield* newUser))
+        assert.strictEqual((yield* Effect.flip(stranger.bank.full()))._tag, "Forbidden")
+
+        const { api } = yield* withPractice("Inès")
+        assert.strictEqual((yield* api.bank.full()).cards.length, 1429)
+      }),
+    )
+
+    it.effect("hides retired cards", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        yield* sql`update cards set status = 'retired' where id = 'cardio-0001'`
+        const { api } = yield* withPractice("Tom")
+        const full = yield* api.bank.full()
+        yield* sql`update cards set status = 'published' where id = 'cardio-0001'`
+        assert.isFalse(full.cards.some((c) => c.id === "cardio-0001"))
+      }),
+    )
+  })
+
+  describe("CPD sync (SPEC §7, CPT-19..25)", () => {
+    it.effect("stores every block of a record and gives it back unchanged (fix for B1)", () =>
+      Effect.gen(function* () {
+        const { api } = yield* withPractice("Anne")
+        const s = session(["Anne", "Paul"])
+        yield* api.sync.push({ payload: { sessions: [s] } })
+        assert.deepStrictEqual(yield* view(api, s.id), s)
+      }),
+    )
+
+    it.effect("CPT-20 a practice never sees another's sessions and cannot write into them", () =>
+      Effect.gen(function* () {
+        const a = yield* withPractice("Alice")
+        const b = yield* withPractice("Bruno")
+        const s = session(["Alice"])
+        yield* a.api.sync.push({ payload: { sessions: [s] } })
+        assert.isUndefined(yield* view(b.api, s.id))
+
+        // B reuses A's session id with a forged record: nothing reaches A.
+        const forged = { ...s, records: [record(s.id, 1, "Bruno", { reflection: "forged", reflectionEditedAt: Date.now() })] }
+        yield* b.api.sync.push({ payload: { sessions: [forged] } })
+        assert.deepStrictEqual((yield* view(a.api, s.id))?.records.map((r) => r.name), ["Alice"])
+      }),
+    )
+
+    it.effect("CPD-31 a record's figures never change; CPD-42 the newest reflection edit wins", () =>
+      Effect.gen(function* () {
+        const { api } = yield* withPractice("Chloé")
+        const s = session(["Chloé"])
+        const base = s.records[0]
+        if (!base) throw new Error("fixture")
+        const push = (r: typeof base) => api.sync.push({ payload: { sessions: [{ ...s, records: [r] }] } })
+        yield* push(base)
+        yield* push({ ...base, faced: 99, correct: 99, reflection: "newer", reflectionEditedAt: 2_000 })
+        yield* push({ ...base, reflection: "older", reflectionEditedAt: 1_000 })
+        const stored = (yield* view(api, s.id))?.records[0]
+        assert.strictEqual(stored?.faced, 3)
+        assert.strictEqual(stored?.reflection, "newer")
+      }),
+    )
+
+    it.effect("CPT-19 a member reads only their own records; the owner reads them all", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const owner = yield* withPractice("Owen")
+        const memberId = yield* newUser
+        yield* sql`insert into memberships (user_id, practice_id, role, display_name, person_key)
+                   select ${memberId}, practice_id, 'member', 'Mia', 'mia' from memberships where user_id = ${owner.id}`
+        const member = yield* clientAs(token(memberId))
+        const s = session(["Owen", "Mia", "Guest"])
+        yield* owner.api.sync.push({ payload: { sessions: [s] } })
+        assert.deepStrictEqual((yield* view(owner.api, s.id))?.records.map((r) => r.name), ["Owen", "Mia", "Guest"])
+        assert.deepStrictEqual((yield* view(member, s.id))?.records.map((r) => r.name), ["Mia"])
+      }),
+    )
+
+    it.effect("refuses a person without a practice", () =>
+      Effect.gen(function* () {
+        const stranger = yield* clientAs(token(yield* newUser))
+        const error = yield* Effect.flip(stranger.sync.push({ payload: { sessions: [session(["X"])] } }))
+        assert.strictEqual(error._tag, "Forbidden")
+      }),
+    )
+  })
+})
