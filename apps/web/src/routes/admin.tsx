@@ -20,6 +20,9 @@ function AdminLayout() {
     <div className="flex flex-col gap-6">
       <nav className="flex gap-4 border-b pb-2 text-sm" aria-label={t("admin.title")}>
         <span className="font-semibold">{t("admin.title")}</span>
+        <Link to="/admin" activeOptions={{ exact: true }} className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
+          {t("admin.inventory")}
+        </Link>
         <Link to="/admin/cards" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
           {t("admin.cards")}
         </Link>

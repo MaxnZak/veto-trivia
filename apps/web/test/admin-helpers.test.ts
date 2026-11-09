@@ -67,3 +67,32 @@ describe("the card form's moves", () => {
     expect(withType(tf, "open").locales.en.choices).toBeNull()
   })
 })
+
+describe("ADM-10, ADM-11, ADM-14 the inventory", () => {
+  it("counts the published cards of each pile and marks the weak and empty ones", async () => {
+    const { piles } = await import("@/admin/inventory")
+    // The fixture has 2 cards per pile, one of cardio/green is a draft.
+    const grid = piles(bank, "full")
+    expect(grid).toHaveLength(28)
+    const cell = (d: string, c: string) => grid.find((p) => p.discipline === d && p.difficulty === c)
+    expect(cell("cardio", "green")).toMatchObject({ published: 1, level: "weak" })
+    expect(cell("neuro", "red")).toMatchObject({ published: 2, level: "weak" })
+    expect(piles(bank, "demo").every((p) => p.level === "empty")).toBe(true)
+  })
+
+  it("counts statuses, types, translations and points to deal with", async () => {
+    const { counters } = await import("@/admin/inventory")
+    expect(counters(bank, "full")).toMatchObject({ total: 56, published: 55, drafts: 1, retired: 0, flagged: 1, missing: 56, byType: { open: 55, true_false: 0, mcq: 0 } })
+  })
+
+  it("exports one CSV row per card, with quotes where needed and a mark Excel reads as UTF-8", async () => {
+    const { inventoryCsv } = await import("@/admin/inventory")
+    const first = bank[0]
+    if (!first) throw new Error("fixture")
+    const csv = inventoryCsv([{ ...first, card: { ...first.card, locales: { ...first.card.locales, en: { ...first.card.locales.en, answer: 'Low-dose "dex", then ACTH' } } } }])
+    expect(csv.startsWith("﻿id,bank,status")).toBe(true)
+    const [, row] = csv.trim().split("\r\n")
+    expect(row).toContain('"Low-dose ""dex"", then ACTH"')
+    expect(row?.startsWith(`${first.card.id},full,published,1,cardio,green,1,open`)).toBe(true)
+  })
+})

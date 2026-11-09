@@ -426,6 +426,18 @@ const en = {
   "admin.hide": "Hide",
   "admin.revert": "Bring back",
   "admin.revertConfirm": "Bring back version {v}? It becomes a new version; the current one stays in the history.",
+  "admin.inventory": "Inventory",
+  "admin.exportCsv": "Export the cards (CSV)",
+  "admin.exportJson": "Export the cards (JSON)",
+  "admin.count.total": "All cards",
+  "admin.count.stale": "Stale translations",
+  "admin.count.machine": "Machine translations to review",
+  "admin.count.missing": "Missing translations",
+  "admin.grid": "Published cards by discipline and colour",
+  "admin.gridLead": "These are the cards dealt in games. A pile under {n} cards is weak: a few games can empty it, and the game then deals a neighbouring colour. Click a figure to see its cards.",
+  "admin.pileEmpty": "empty",
+  "admin.pileWeak": "weak",
+  "admin.pileLabel": "{discipline}, {difficulty}: {n} published cards",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -853,6 +865,18 @@ const fr: Messages = {
   "admin.hide": "Masquer",
   "admin.revert": "Restaurer",
   "admin.revertConfirm": "Restaurer la version {v} ? Elle devient une nouvelle version ; l’actuelle reste dans l’historique.",
+  "admin.inventory": "Inventaire",
+  "admin.exportCsv": "Exporter les cartes (CSV)",
+  "admin.exportJson": "Exporter les cartes (JSON)",
+  "admin.count.total": "Toutes les cartes",
+  "admin.count.stale": "Traductions périmées",
+  "admin.count.machine": "Traductions automatiques à relire",
+  "admin.count.missing": "Traductions absentes",
+  "admin.grid": "Cartes publiées par discipline et couleur",
+  "admin.gridLead": "Ce sont les cartes distribuées en partie. Une pile de moins de {n} cartes est faible : quelques parties peuvent la vider, et le jeu distribue alors une couleur voisine. Cliquez sur un chiffre pour voir ses cartes.",
+  "admin.pileEmpty": "vide",
+  "admin.pileWeak": "faible",
+  "admin.pileLabel": "{discipline}, {difficulty} : {n} cartes publiées",
 }
 
 const es: Messages = {
@@ -1277,6 +1301,18 @@ const es: Messages = {
   "admin.hide": "Ocultar",
   "admin.revert": "Restaurar",
   "admin.revertConfirm": "¿Restaurar la versión {v}? Se convierte en una nueva versión; la actual queda en el historial.",
+  "admin.inventory": "Inventario",
+  "admin.exportCsv": "Exportar las cartas (CSV)",
+  "admin.exportJson": "Exportar las cartas (JSON)",
+  "admin.count.total": "Todas las cartas",
+  "admin.count.stale": "Traducciones obsoletas",
+  "admin.count.machine": "Traducciones automáticas por revisar",
+  "admin.count.missing": "Traducciones ausentes",
+  "admin.grid": "Cartas publicadas por disciplina y color",
+  "admin.gridLead": "Son las cartas que se reparten en las partidas. Una pila con menos de {n} cartas es débil: unas pocas partidas pueden vaciarla y el juego reparte entonces un color vecino. Pulsa una cifra para ver sus cartas.",
+  "admin.pileEmpty": "vacía",
+  "admin.pileWeak": "débil",
+  "admin.pileLabel": "{discipline}, {difficulty}: {n} cartas publicadas",
 }
 
 export const MESSAGES = { en, fr, es } as const

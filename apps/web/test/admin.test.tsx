@@ -135,3 +135,18 @@ describe("ADM-27, ADM-28 editing a card", () => {
     expect((answer as HTMLTextAreaElement).value).toBe("Furosemide, then pimobendan.")
   })
 })
+
+describe("ADM-10 the inventory", () => {
+  it("shows each pile's published cards and opens the matching list", async () => {
+    const user = userEvent.setup()
+    adminServer()
+    const router = renderApp("/admin")
+    const pile = await screen.findByRole("link", { name: "Cardiology, Medium: 2 published cards" })
+    expect(pile.textContent).toMatch(/weak/)
+    expect(screen.getByRole("link", { name: "Neurology, Easy: 0 published cards" }).textContent).toMatch(/empty/)
+    await user.click(pile)
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/admin/cards"))
+    expect(router.state.location.search).toMatchObject({ bank: "full", discipline: "cardio", difficulty: "yellow", status: "published" })
+    expect(await screen.findByText("2 of 2 cards")).toBeTruthy()
+  })
+})
