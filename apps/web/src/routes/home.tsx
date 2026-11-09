@@ -1,10 +1,11 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
+import { useQueryClient } from "@tanstack/react-query"
 import { useBank, useMe } from "@/api/queries"
+import { signOutSafely } from "@/cpd/account"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
-import { signOut } from "@/lib/supabase"
 
 export const Route = createFileRoute("/home")({ component: Home })
 
@@ -14,6 +15,7 @@ function Home() {
   const session = useSession()
   const me = useMe(!!session)
   const bank = useBank(!!me.data?.membership)
+  const queryClient = useQueryClient()
 
   if (session === null) return <Navigate to="/" />
   if (me.data && !me.data.membership) return <Navigate to="/onboarding" />
@@ -21,7 +23,7 @@ function Home() {
   if (!membership) return <p>{t("common.loading")}</p>
 
   return (
-    <Card>
+    <Card className="mx-auto w-full max-w-xl">
       <CardHeader>
         <CardTitle>{membership.practiceName}</CardTitle>
       </CardHeader>
@@ -33,7 +35,10 @@ function Home() {
         <Button asChild>
           <Link to="/setup">{t("home.play")}</Link>
         </Button>
-        <Button variant="outline" onClick={() => void signOut()}>
+        <Button variant="outline" asChild>
+          <Link to="/records">{t("nav.records")}</Link>
+        </Button>
+        <Button variant="ghost" onClick={() => window.confirm(t("home.signOutConfirm")) && void signOutSafely(queryClient)}>
           {t("home.signOut")}
         </Button>
       </CardContent>

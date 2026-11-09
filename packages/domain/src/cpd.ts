@@ -72,3 +72,9 @@ export const CpdSession = Schema.Struct({
   records: Schema.Array(CpdRecord),
 })
 export type CpdSession = typeof CpdSession.Type
+
+/** Read back sessions saved by the web app (offline copy), or null if damaged or outdated. */
+export const decodeCpdSessions = (input: unknown): ReadonlyArray<CpdSession> | null => {
+  const result = Schema.decodeUnknownOption(Schema.Array(CpdSession))(input)
+  return result._tag === "Some" ? result.value : null
+}

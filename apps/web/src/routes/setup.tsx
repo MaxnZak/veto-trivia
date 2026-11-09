@@ -102,7 +102,7 @@ function Setup() {
   const preset = presetOf(rules)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       {demo && <p className="rounded-md border p-3 text-sm">{t("setup.demoNotice", { n: cards.data?.cards.length ?? 56 })}</p>}
       {saved && saved.state.phase !== "victory" && saved.state.phase !== "ended" && (
         <Button variant="secondary" onClick={() => void navigate({ to: "/game" })}>

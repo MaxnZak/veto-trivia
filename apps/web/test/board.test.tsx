@@ -1,4 +1,4 @@
-import { DEFAULT_RULES, DIFFICULTIES, DISCIPLINES, POINTS, toCardRef, type Card, type GameState } from "@vet-rounds/domain"
+import { DEFAULT_RULES, toCardRef, type Card, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action, type Context } from "@vet-rounds/engine"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -6,46 +6,12 @@ import { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Board } from "@/game/components/board"
 import { I18nProvider } from "@/i18n"
+import { makeCards } from "./fixtures"
 
 /*
  * A game played through the real screen and the real engine: the buttons a
  * table presses must drive the engine exactly as the rules say.
  */
-
-const locale = (type: Card["type"], prompt: string, answer: string, choices: Array<string> | null, correctIndex: number | null) => ({
-  type,
-  prompt,
-  sourceText: prompt,
-  answer,
-  explanation: null,
-  accept: null,
-  choices,
-  correctIndex,
-})
-
-const makeCards = (type: "open" | "mcq"): Array<Card> =>
-  DISCIPLINES.flatMap((category) =>
-    DIFFICULTIES.flatMap((difficulty) =>
-      [1, 2].map((i) => ({
-        id: `${category}-${difficulty}-${i}`,
-        category,
-        difficulty,
-        points: POINTS[difficulty],
-        type,
-        image: null,
-        locales: {
-          en:
-            type === "open"
-              ? locale("open", `Open question ${category} ${difficulty} ${i}?`, "The answer", null, null)
-              : locale("mcq", `Pick one ${category} ${difficulty} ${i}?`, "Right", ["Wrong", "Right", "Also wrong"], 1),
-          fr: null,
-          es: null,
-        },
-        translationStatus: { fr: "missing" as const, es: "missing" as const },
-        flags: [],
-      })),
-    ),
-  )
 
 let latest: GameState
 

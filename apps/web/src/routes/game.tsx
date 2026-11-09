@@ -1,22 +1,31 @@
+import { buildSession } from "@vet-rounds/cpd"
 import { startGame } from "@vet-rounds/engine"
-import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router"
-import { useCallback } from "react"
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router"
+import { useCallback, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { cpdStore, useCpdCopy } from "@/cpd/store"
+import { requestSync } from "@/cpd/sync"
 import type { Act } from "@/game/act"
+import { Attendance, type Confirmations } from "@/game/components/attendance"
 import { Board } from "@/game/components/board"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
 import { useCards } from "@/game/cards"
 import { gameStore, useSavedGame } from "@/game/store"
+import { localeOf } from "@/game/view"
 import { useI18n } from "@/i18n"
 
 export const Route = createFileRoute("/game")({ component: Game })
 
-/** The shared screen during play (SPEC §4). Every move goes through the engine. */
+/** The shared screen during play (SPEC §4), and the way to the CPD records (§7). */
 function Game() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const saved = useSavedGame()
   const cards = useCards(saved?.source ?? "demo", !!saved)
+  const copy = useCpdCopy()
   const navigate = useNavigate()
+  const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
+  // The table chose to end without records: do not warn them again.
+  const [declined, setDeclined] = useState(false)
 
   const act = useCallback<Act>(
     (action) => {
@@ -33,30 +42,127 @@ function Game() {
   const { state } = saved
   const { bank, byId } = cards.data
   const over = state.phase === "victory" || state.phase === "ended"
-  const playAgain = () => {
-    const result = startGame(saved.setup, { bank, random: Math.random, now: Date.now() })
-    if (result.ok) gameStore.start({ ...saved, state: result.state })
+  const demo = saved.source === "demo"
+  // Records are only for the full bank, and only once someone has answered (SPEC CPD-05, JEU-93).
+  const answered = state.players.some((p) => p.history.length > 0)
+  const recorded = copy.sessions.some((s) => s.id === state.session.id)
+  const atRisk = !demo && answered && !recorded && !declined
+
+  /** Leaving now would lose the evidence: ask first (SPEC JEU-92). */
+  const leave = (go: () => void) => {
+    if (!atRisk || window.confirm(t("game.recordsLost"))) go()
   }
-  const changeSetup = () => {
-    gameStore.clear()
-    void navigate({ to: "/setup", search: saved.source === "demo" ? { demo: true } : {} })
-  }
+  const playAgain = () =>
+    leave(() => {
+      const result = startGame(saved.setup, { bank, random: Math.random, now: Date.now() })
+      if (result.ok) {
+        setDeclined(false)
+        gameStore.start({ ...saved, state: result.state })
+      }
+    })
+  const changeSetup = () =>
+    leave(() => {
+      gameStore.clear()
+      void navigate({ to: "/setup", search: demo ? { demo: true } : {} })
+    })
   const quit = () => {
-    if (window.confirm(t("game.quitConfirm"))) act({ type: "endGame" })
+    if (demo || !answered) {
+      if (window.confirm(t("game.quitConfirm"))) act({ type: "endGame" })
+    } else setStep("ending")
+  }
+
+  const createRecords = (confirmations: Confirmations) => {
+    const session = buildSession(state, {
+      confirmations,
+      lang: locale,
+      now: Date.now(),
+      cardText: (id) => {
+        const card = byId.get(id)
+        if (!card) return null
+        const view = localeOf(card, locale)
+        return { question: view.prompt, answer: view.answer }
+      },
+    })
+    cpdStore.add(session)
+    requestSync(0)
+    void navigate({ to: "/records/$sessionId", params: { sessionId: session.id } })
+  }
+
+  const recordsSlot = demo ? (
+    <p className="rounded-md border p-3 text-sm">
+      {t("game.demoNoRecords")}{" "}
+      <Link to="/" className="underline">
+        {t("landing.signIn")}
+      </Link>
+    </p>
+  ) : recorded ? (
+    <Button asChild>
+      <Link to="/records/$sessionId" params={{ sessionId: state.session.id }}>
+        {t("game.viewRecords")}
+      </Link>
+    </Button>
+  ) : answered ? (
+    <Button onClick={() => setStep("attendance")}>{t("game.createRecords")}</Button>
+  ) : null
+
+  if (step === "attendance" && over) {
+    return (
+      <Attendance
+        state={state}
+        onCreate={createRecords}
+        onSkip={() => {
+          setDeclined(true)
+          setStep("play")
+        }}
+      />
+    )
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{t("game.round", { n: state.round })}</span>
-          {!over && (
+          <span>
+            {t("game.round", { n: state.round })}
+            {demo && ` · ${t("game.demoBadge")}`}
+          </span>
+          {!over && step === "play" && (
             <Button size="sm" variant="ghost" onClick={quit}>
               {t("game.quit")}
             </Button>
           )}
         </div>
-        <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} />
+        {step === "ending" && !over ? (
+          <section className="flex flex-col gap-3 rounded-md border p-4" aria-label={t("game.quit")}>
+            <h2 className="font-semibold">{t("game.endTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("game.endLead")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                onClick={() => {
+                  act({ type: "endGame" })
+                  setStep("attendance")
+                }}
+              >
+                {t("game.endWithRecords")}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDeclined(true)
+                  act({ type: "endGame" })
+                  setStep("play")
+                }}
+              >
+                {t("game.endWithoutRecords")}
+              </Button>
+              <Button variant="ghost" onClick={() => setStep("play")}>
+                {t("game.keepPlaying")}
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
+        )}
       </div>
       <aside className="flex flex-col gap-6">
         <ChallengeProgress state={state} />

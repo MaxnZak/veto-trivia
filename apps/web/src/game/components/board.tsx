@@ -1,5 +1,6 @@
 import { DIFFICULTIES, DISCIPLINES, POINTS, type Card, type GameState } from "@vet-rounds/domain"
 import { pileKey, pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
+import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { useLabels } from "../labels"
@@ -14,10 +15,12 @@ interface Props {
   readonly act: Act
   readonly onPlayAgain: () => void
   readonly onChangeSetup: () => void
+  /** What the game-over screen offers about CPD records (create, view, or why there are none). */
+  readonly recordsSlot?: ReactNode
 }
 
 /** The centre of the screen: one view per engine phase (SPEC §4.4). */
-export function Board({ state, byId, act, onPlayAgain, onChangeSetup }: Props) {
+export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlot }: Props) {
   const card = state.turn.card ? byId.get(state.turn.card.id) : undefined
   switch (state.phase) {
     case "turnStart":
@@ -41,7 +44,7 @@ export function Board({ state, byId, act, onPlayAgain, onChangeSetup }: Props) {
       return <TurnEnd state={state} card={card} act={act} />
     case "victory":
     case "ended":
-      return <GameOver state={state} onPlayAgain={onPlayAgain} onChangeSetup={onChangeSetup} />
+      return <GameOver state={state} onPlayAgain={onPlayAgain} onChangeSetup={onChangeSetup} recordsSlot={recordsSlot} />
   }
 }
 
@@ -266,7 +269,7 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
 }
 
 /** End of the game: the winner and the table, ranked by points (SPEC JEU-90, JEU-91). */
-function GameOver({ state, onPlayAgain, onChangeSetup }: { readonly state: GameState; readonly onPlayAgain: () => void; readonly onChangeSetup: () => void }) {
+function GameOver({ state, onPlayAgain, onChangeSetup, recordsSlot }: { readonly state: GameState; readonly onPlayAgain: () => void; readonly onChangeSetup: () => void; readonly recordsSlot: ReactNode }) {
   const { t } = useI18n()
   const labels = useLabels()
   const ranked = [...state.players].sort((a, b) => pointsHave(state, b) - pointsHave(state, a))
@@ -296,8 +299,11 @@ function GameOver({ state, onPlayAgain, onChangeSetup }: { readonly state: GameS
           ))}
         </tbody>
       </table>
+      {recordsSlot}
       <div className="flex flex-wrap gap-2">
-        <Button onClick={onPlayAgain}>{t("game.playAgain")}</Button>
+        <Button variant={recordsSlot ? "outline" : "default"} onClick={onPlayAgain}>
+          {t("game.playAgain")}
+        </Button>
         <Button variant="outline" onClick={onChangeSetup}>
           {t("game.changeSetup")}
         </Button>

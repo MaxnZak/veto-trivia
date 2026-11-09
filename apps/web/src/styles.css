@@ -84,3 +84,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* CPD records print on A4, one person per page (SPEC §7.4, CPD-33). */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@media print {
+  .record-sheet {
+    break-after: page;
+  }
+}

@@ -236,6 +236,9 @@ importers:
       '@vet-rounds/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@vet-rounds/cpd':
+        specifier: workspace:*
+        version: link:../../packages/cpd
       '@vet-rounds/domain':
         specifier: workspace:*
         version: link:../../packages/domain

@@ -17,7 +17,7 @@ function Landing() {
   if (session && me.data) return <Navigate to={me.data.membership ? "/home" : "/onboarding"} />
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <h1 className="text-3xl font-bold">{t("landing.tagline")}</h1>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => void signInWithGoogle()}>{t("landing.signIn")}</Button>

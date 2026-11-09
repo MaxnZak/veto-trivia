@@ -32,7 +32,7 @@ function Onboarding() {
   }
 
   return (
-    <Card>
+    <Card className="mx-auto w-full max-w-xl">
       <CardHeader>
         <CardTitle>{t("onboarding.title")}</CardTitle>
         <CardDescription>{t("onboarding.lead")}</CardDescription>

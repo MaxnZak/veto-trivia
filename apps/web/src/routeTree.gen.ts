@@ -14,6 +14,9 @@ import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as RecordsIndexRouteImport } from './routes/records/index'
+import { Route as RecordsSessionIdRouteImport } from './routes/records/$sessionId'
+import { Route as RecordsPersonKeyRouteImport } from './routes/records/person.$key'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +43,21 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecordsIndexRoute = RecordsIndexRouteImport.update({
+  id: '/records/',
+  path: '/records/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsSessionIdRoute = RecordsSessionIdRouteImport.update({
+  id: '/records/$sessionId',
+  path: '/records/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsPersonKeyRoute = RecordsPersonKeyRouteImport.update({
+  id: '/records/person/$key',
+  path: '/records/person/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +65,9 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/setup': typeof SetupRoute
+  '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/records/': typeof RecordsIndexRoute
+  '/records/person/$key': typeof RecordsPersonKeyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +75,9 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/setup': typeof SetupRoute
+  '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/records': typeof RecordsIndexRoute
+  '/records/person/$key': typeof RecordsPersonKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +86,41 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/setup': typeof SetupRoute
+  '/records/$sessionId': typeof RecordsSessionIdRoute
+  '/records/': typeof RecordsIndexRoute
+  '/records/person/$key': typeof RecordsPersonKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/game' | '/home' | '/onboarding' | '/setup'
+  fullPaths:
+    | '/'
+    | '/game'
+    | '/home'
+    | '/onboarding'
+    | '/setup'
+    | '/records/$sessionId'
+    | '/records/'
+    | '/records/person/$key'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/game' | '/home' | '/onboarding' | '/setup'
-  id: '__root__' | '/' | '/game' | '/home' | '/onboarding' | '/setup'
+  to:
+    | '/'
+    | '/game'
+    | '/home'
+    | '/onboarding'
+    | '/setup'
+    | '/records/$sessionId'
+    | '/records'
+    | '/records/person/$key'
+  id:
+    | '__root__'
+    | '/'
+    | '/game'
+    | '/home'
+    | '/onboarding'
+    | '/setup'
+    | '/records/$sessionId'
+    | '/records/'
+    | '/records/person/$key'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +129,9 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   OnboardingRoute: typeof OnboardingRoute
   SetupRoute: typeof SetupRoute
+  RecordsSessionIdRoute: typeof RecordsSessionIdRoute
+  RecordsIndexRoute: typeof RecordsIndexRoute
+  RecordsPersonKeyRoute: typeof RecordsPersonKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +171,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/records/': {
+      id: '/records/'
+      path: '/records'
+      fullPath: '/records/'
+      preLoaderRoute: typeof RecordsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records/$sessionId': {
+      id: '/records/$sessionId'
+      path: '/records/$sessionId'
+      fullPath: '/records/$sessionId'
+      preLoaderRoute: typeof RecordsSessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records/person/$key': {
+      id: '/records/person/$key'
+      path: '/records/person/$key'
+      fullPath: '/records/person/$key'
+      preLoaderRoute: typeof RecordsPersonKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +201,9 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   OnboardingRoute: OnboardingRoute,
   SetupRoute: SetupRoute,
+  RecordsSessionIdRoute: RecordsSessionIdRoute,
+  RecordsIndexRoute: RecordsIndexRoute,
+  RecordsPersonKeyRoute: RecordsPersonKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
