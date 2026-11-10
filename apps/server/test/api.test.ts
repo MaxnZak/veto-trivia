@@ -405,4 +405,68 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
       }),
     )
   })
+
+  describe("calibration counters (SPEC ADM-15..19)", () => {
+    const tally = (cardId: string, over: Partial<Record<"draws" | "escapes" | "answers" | "correct" | "steals" | "stealsCorrect", number>> = {}) => ({
+      cardId, draws: 1, escapes: 0, answers: 1, correct: 1, steals: 0, stealsCorrect: 0, ...over,
+    })
+    const openDraft = (answer: string, difficulty: "green" | "red" = "green") => ({
+      bank: "full" as const, category: "git" as const, difficulty, type: "open" as const, image: null,
+      locales: { en: { type: "open" as const, prompt: "Which enzyme?", sourceText: "", answer, explanation: null, accept: null, choices: null, correctIndex: null }, fr: null, es: null },
+      translationStatus: { fr: "missing" as const, es: "missing" as const }, flags: [],
+    })
+    const setup = Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient
+      const adminId = yield* newUser
+      yield* sql`insert into admins (user_id) values (${adminId})`
+      const admin = yield* clientAs(token(adminId))
+      const card = yield* admin.admin.createCard({ payload: { draft: openDraft("Trypsin."), status: "published" } })
+      const demo = yield* admin.admin.createCard({ payload: { draft: { ...openDraft("Lipase."), bank: "demo" }, status: "published" } })
+      return { admin, card, demo }
+    })
+    const statsOf = (admin: Effect.Success<ReturnType<typeof clientAs>>, id: string) => Effect.map(admin.admin.stats(), (all) => all.filter((x) => x.cardId === id))
+
+    it.effect("ADM-15, ADM-16 games add to per-card totals; a resent batch, an admin's game and the demo count for nothing", () =>
+      Effect.gen(function* () {
+        const { admin, card, demo } = yield* setup
+        const player = yield* withPractice("Petra")
+        const batch = { batchId: crypto.randomUUID(), cards: [tally(card.card.id, { answers: 2, correct: 1, steals: 1, stealsCorrect: 1 }), tally(demo.card.id)] }
+        assert.strictEqual((yield* player.api.stats.send({ payload: batch })).counted, 1)
+        assert.strictEqual((yield* player.api.stats.send({ payload: batch })).counted, 0)
+        assert.strictEqual((yield* admin.stats.send({ payload: { batchId: crypto.randomUUID(), cards: [tally(card.card.id)] } })).counted, 0)
+        yield* player.api.stats.send({ payload: { batchId: crypto.randomUUID(), cards: [tally(card.card.id, { escapes: 1, answers: 0, correct: 0 })] } })
+
+        assert.deepStrictEqual(yield* statsOf(admin, card.card.id), [
+          { cardId: card.card.id, statsVersion: card.statsVersion, draws: 2, escapes: 1, answers: 2, correct: 1, steals: 1, stealsCorrect: 1 },
+        ])
+        assert.deepStrictEqual(yield* statsOf(admin, demo.card.id), [])
+        assert.strictEqual((yield* Effect.flip(player.api.admin.stats()))._tag, "Forbidden")
+      }),
+    )
+
+    it.effect("a forged batch cannot claim more right answers than answers, nor swamp a card", () =>
+      Effect.gen(function* () {
+        const { admin, card } = yield* setup
+        const player = yield* withPractice("Mallory")
+        yield* player.api.stats.send({ payload: { batchId: crypto.randomUUID(), cards: [tally(card.card.id, { draws: 10_000, answers: 3, correct: 99 })] } })
+        const [row] = yield* statsOf(admin, card.card.id)
+        assert.deepStrictEqual([row?.draws, row?.answers, row?.correct], [50, 3, 3])
+      }),
+    )
+
+    it.effect("ADM-27 a new English wording starts the count again; a new colour does not; the old totals stay", () =>
+      Effect.gen(function* () {
+        const { admin, card } = yield* setup
+        const player = yield* withPractice("Paul")
+        const send = () => player.api.stats.send({ payload: { batchId: crypto.randomUUID(), cards: [tally(card.card.id)] } })
+        yield* send()
+        const recoloured = yield* admin.admin.updateCard({ params: { id: card.card.id }, payload: { draft: openDraft("Trypsin.", "red"), status: "published", version: card.version } })
+        assert.strictEqual(recoloured.statsVersion, card.statsVersion)
+        const reworded = yield* admin.admin.updateCard({ params: { id: card.card.id }, payload: { draft: openDraft("Trypsin, from the pancreas.", "red"), status: "published", version: recoloured.version } })
+        assert.strictEqual(reworded.statsVersion, card.statsVersion + 1)
+        yield* send()
+        assert.deepStrictEqual((yield* statsOf(admin, card.card.id)).map((x) => [x.statsVersion, x.answers]), [[card.statsVersion, 1], [card.statsVersion + 1, 1]])
+      }),
+    )
+  })
 })

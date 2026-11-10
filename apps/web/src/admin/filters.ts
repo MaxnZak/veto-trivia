@@ -1,5 +1,5 @@
 import type { AdminCard } from "@vet-rounds/api"
-import { DIFFICULTIES, DISCIPLINES, type BankName, type CardStatus, type CardType, type Difficulty, type Discipline, type TranslationStatus } from "@vet-rounds/domain"
+import { calibrationOf, DIFFICULTIES, DISCIPLINES, emptyTally, type BankName, type CalibrationThresholds, type CardTally, type CardStatus, type CardType, type Difficulty, type Discipline, type TranslationStatus } from "@vet-rounds/domain"
 
 /*
  * The card list's search and filters (SPEC ADM-12). They live in the URL, so
@@ -18,7 +18,9 @@ export interface CardFilters {
   readonly translation?: TranslationStatus
   /** Cards with a point still to deal with (SPEC ADM-13). */
   readonly flagged?: boolean
-  readonly sort?: "id" | "updated"
+  /** Cards whose real pass rate is off their colour (SPEC ADM-18). */
+  readonly calibration?: "easier" | "harder" | "off"
+  readonly sort?: "id" | "updated" | "rate" | "gap" | "draws" | "escapes"
   readonly page?: number
 }
 
@@ -39,7 +41,8 @@ export const parseFilters = (search: Record<string, unknown>): CardFilters => {
     image: oneOf(["with", "without"] as const, search["image"]),
     translation: oneOf(["reviewed", "machine", "stale", "missing"] as const, search["translation"]),
     flagged: search["flagged"] === true || search["flagged"] === "true" ? true : undefined,
-    sort: oneOf(["id", "updated"] as const, search["sort"]),
+    calibration: oneOf(["easier", "harder", "off"] as const, search["calibration"]),
+    sort: oneOf(["id", "updated", "rate", "gap", "draws", "escapes"] as const, search["sort"]),
     page: Number.isInteger(page) && page > 1 ? page : undefined,
   }
   return Object.fromEntries(Object.entries(entries).filter(([, v]) => v !== undefined)) as CardFilters
@@ -61,7 +64,15 @@ const haystack = (c: AdminCard): string =>
     })].join("\n"),
   )
 
-export const applyFilters = (cards: ReadonlyArray<AdminCard>, f: CardFilters): Array<AdminCard> => {
+/** What calibration filters and sorts read: each card's current totals, and the thresholds in use. */
+export interface CalibrationView {
+  readonly tallies: ReadonlyMap<string, CardTally>
+  readonly thresholds: CalibrationThresholds
+}
+
+export const applyFilters = (cards: ReadonlyArray<AdminCard>, f: CardFilters, calibration?: CalibrationView): Array<AdminCard> => {
+  const tally = (c: AdminCard) => calibration?.tallies.get(c.card.id) ?? emptyTally()
+  const judged = (c: AdminCard) => calibrationOf(tally(c), c.card.difficulty, calibration?.thresholds)
   const words = f.q ? fold(f.q).split(/\s+/).filter(Boolean) : []
   const out = cards.filter((c) => {
     const card = c.card
@@ -74,13 +85,32 @@ export const applyFilters = (cards: ReadonlyArray<AdminCard>, f: CardFilters): A
     if (f.image === "without" && card.image) return false
     if (f.translation && card.translationStatus.fr !== f.translation && card.translationStatus.es !== f.translation) return false
     if (f.flagged && card.flags.length === 0) return false
+    if (f.calibration) {
+      const verdict = judged(c).verdict
+      if (f.calibration === "off" ? verdict !== "easier" && verdict !== "harder" : verdict !== f.calibration) return false
+    }
     if (words.length) {
       const text = haystack(c)
       if (!words.every((w) => text.includes(w))) return false
     }
     return true
   })
-  return f.sort === "updated" ? out.sort((a, b) => b.updatedAt - a.updatedAt) : out.sort((a, b) => a.card.id.localeCompare(b.card.id))
+  const absGap = (c: AdminCard) => {
+    const g = judged(c).gap
+    return g === null ? null : Math.abs(g)
+  }
+  // Cards without answers go last in rate and gap order: there is nothing to compare yet.
+  const last = (n: number | null, dir: 1 | -1) => (n === null ? Number.POSITIVE_INFINITY : dir * n)
+  const by: Record<NonNullable<CardFilters["sort"]>, (a: AdminCard, b: AdminCard) => number> = {
+    id: (a, b) => a.card.id.localeCompare(b.card.id),
+    updated: (a, b) => b.updatedAt - a.updatedAt,
+    rate: (a, b) => last(judged(a).rate, 1) - last(judged(b).rate, 1),
+    // Furthest from the colour first, whichever the direction.
+    gap: (a, b) => last(absGap(a), -1) - last(absGap(b), -1),
+    draws: (a, b) => tally(b).draws - tally(a).draws,
+    escapes: (a, b) => tally(b).escapes - tally(a).escapes,
+  }
+  return out.sort((a, b) => by[f.sort ?? "id"](a, b) || a.card.id.localeCompare(b.card.id))
 }
 
 const wordsOf = (text: string) => new Set(fold(text).split(/[^a-z0-9]+/).filter((w) => w.length > 2))

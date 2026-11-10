@@ -3,7 +3,9 @@ import type { CardStatus } from "@vet-rounds/domain"
 import { useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { keys, useAdminCards, useCardHistory, useRevertCard, useSetCardStatus } from "@/api/queries"
+import { keys, useAdminCards, useAdminStats, useCardHistory, useRevertCard, useSetCardStatus } from "@/api/queries"
+import { useThresholds } from "@/admin/calibration"
+import { CalibrationPanel } from "@/admin/components/calibration-panel"
 import { CardForm } from "@/admin/components/card-form"
 import { draftOf } from "@/admin/draft"
 import { Button } from "@/components/ui/button"
@@ -19,6 +21,8 @@ function EditCard() {
   const { t } = useI18n()
   const f = useCpdFormat()
   const cards = useAdminCards(true)
+  const stats = useAdminStats(true)
+  const [thresholds] = useThresholds()
   const queryClient = useQueryClient()
   // Remounting the form loads the card afresh: after a revert, or to take someone else's save.
   const [formKey, setFormKey] = useState(0)
@@ -58,6 +62,7 @@ function EditCard() {
         onSaved={() => setSavedAt(Date.now())}
         onReload={() => void reload()}
       />
+      <CalibrationPanel card={current} stats={stats.data ?? []} thresholds={thresholds} />
       <History card={current} onReverted={() => setFormKey((k) => k + 1)} />
     </div>
   )

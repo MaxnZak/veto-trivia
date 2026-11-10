@@ -33,7 +33,7 @@ const card = (id: string, prompt: string, answer: string): Card => ({
   translationStatus: { fr: "missing", es: "missing" },
   flags: [],
 })
-const admin = (c: Card, version = 1): AdminCard => ({ card: c, bank: "full", status: "published", version, updatedAt: Date.UTC(2026, 10, 1), updatedBy: "max@vet-rounds.test" })
+const admin = (c: Card, version = 1): AdminCard => ({ card: c, bank: "full", status: "published", version, statsVersion: 1, updatedAt: Date.UTC(2026, 10, 1), updatedBy: "max@vet-rounds.test" })
 const BANK = [admin(card("cardio-0001", "What is the first-line diuretic in congestive heart failure?", "Furosemide.")), admin(card("cardio-0002", "Which breed is predisposed to DCM?", "Dobermann."))]
 
 const adminServer = (extra: Parameters<typeof fakeServer>[0] = {}) =>
@@ -148,5 +148,26 @@ describe("ADM-10 the inventory", () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe("/admin/cards"))
     expect(router.state.location.search).toMatchObject({ bank: "full", discipline: "cardio", difficulty: "yellow", status: "published" })
     expect(await screen.findByText("2 of 2 cards")).toBeTruthy()
+  })
+})
+
+describe("ADM-19 a card's calibration", () => {
+  it("shows the real pass rate against its colour, and keeps earlier wordings apart", async () => {
+    adminServer({
+      "GET /api/admin/stats": () => ({
+        status: 200,
+        body: [
+          { cardId: "cardio-0001", statsVersion: 1, draws: 30, escapes: 4, answers: 25, correct: 8, steals: 3, stealsCorrect: 1 },
+          { cardId: "cardio-0001", statsVersion: 0, draws: 5, escapes: 0, answers: 5, correct: 5, steals: 0, stealsCorrect: 0 },
+        ],
+      }),
+    })
+    renderApp("/admin/cards/cardio-0001")
+    const panel = await screen.findByRole("region", { name: "Calibration" })
+    expect(await within(panel).findByText("Harder than its colour")).toBeTruthy()
+    // Yellow expects 65 %; 8 of 25 is 32 %.
+    expect(within(panel).getByText("32 % / 65 %")).toBeTruthy()
+    expect(within(panel).getByText("1/3")).toBeTruthy()
+    expect(within(panel).getByText("Earlier wordings (1)")).toBeTruthy()
   })
 })

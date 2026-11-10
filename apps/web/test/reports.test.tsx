@@ -103,7 +103,7 @@ describe("ADM-50 reporting from the game", () => {
 })
 
 describe("ADM-51..54 the admin inbox", () => {
-  const adminCard = (c: (typeof cards)[number]) => ({ card: c, bank: "full" as const, status: "published" as const, version: 3, updatedAt: 0, updatedBy: null })
+  const adminCard = (c: (typeof cards)[number]) => ({ card: c, bank: "full" as const, status: "published" as const, version: 3, statsVersion: 1, updatedAt: 0, updatedBy: null })
   const cards = makeCards("open").slice(0, 2)
   const inboxReport = (over: Partial<CardReport>): CardReport => ({
     id: crypto.randomUUID(),

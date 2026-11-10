@@ -18,6 +18,7 @@ export const keys = {
   adminCards: ["admin", "cards"] as const,
   cardHistory: (id: string) => ["admin", "cards", id, "history"] as const,
   adminReports: ["admin", "reports"] as const,
+  adminStats: ["admin", "stats"] as const,
 }
 
 export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: () => api((c) => c.me.get()), enabled })
@@ -144,3 +145,7 @@ export const useSetReportStatus = () => {
       queryClient.setQueryData<ReadonlyArray<CardReport>>(keys.adminReports, (list) => list?.map((r) => (r.id === saved.id ? saved : r))),
   })
 }
+
+/* ---- calibration (SPEC ADM-19) ---- */
+
+export const useAdminStats = (enabled: boolean) => useQuery({ queryKey: keys.adminStats, queryFn: () => api((c) => c.admin.stats()), enabled })

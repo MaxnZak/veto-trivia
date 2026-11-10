@@ -1,5 +1,5 @@
-import { CardInvalid, Conflict, Forbidden, NotFound, type AdminCard, type AuthUser, type CardReport, type CardVersion, type SaveCard, type UpdateCard } from "@vet-rounds/api"
-import { BankName, Card, CardStatus, Locale, ReportReason, ReportStatus, cardIssues, draftToCard, idPrefix, nextCardId, staleTranslations, type CardDraft } from "@vet-rounds/domain"
+import { CardInvalid, Conflict, Forbidden, NotFound, type AdminCard, type AuthUser, type CardReport, type CardStats, type CardVersion, type SaveCard, type UpdateCard } from "@vet-rounds/api"
+import { BankName, Card, CardStatus, CardTally, englishMeaningChanged, Locale, ReportReason, ReportStatus, cardIssues, draftToCard, idPrefix, nextCardId, staleTranslations, type CardDraft } from "@vet-rounds/domain"
 import { Context, Effect, Layer, Schema } from "effect"
 import { SqlClient } from "effect/sql"
 import { Db } from "../db.ts"
@@ -20,6 +20,7 @@ const CardRow = Schema.Struct({
   content: Card,
   updated_at: Schema.Number,
   updated_by: Schema.NullOr(Schema.String),
+  stats_version: Schema.Int,
 })
 const VersionRow = Schema.Struct({
   version: Schema.Int,
@@ -59,7 +60,7 @@ const toReport = (r: typeof ReportRow.Type): CardReport => ({
   handledAt: r.handled_at,
 })
 
-const toAdminCard = (r: typeof CardRow.Type): AdminCard => ({ card: r.content, bank: r.bank, status: r.status, version: r.version, updatedAt: r.updated_at, updatedBy: r.updated_by })
+const toAdminCard = (r: typeof CardRow.Type): AdminCard => ({ card: r.content, bank: r.bank, status: r.status, version: r.version, statsVersion: r.stats_version, updatedAt: r.updated_at, updatedBy: r.updated_by })
 
 const invalid = (draft: CardDraft) => {
   const issues = cardIssues(draft)
@@ -75,6 +76,7 @@ export class Admin extends Context.Service<
     readonly setStatus: (user: AuthUser, id: string, input: { readonly status: CardStatus; readonly version: number }) => Effect.Effect<AdminCard, Forbidden | NotFound | Conflict>
     readonly history: (user: AuthUser, id: string) => Effect.Effect<ReadonlyArray<CardVersion>, Forbidden | NotFound>
     readonly revert: (user: AuthUser, id: string, input: { readonly to: number; readonly version: number }) => Effect.Effect<AdminCard, Forbidden | NotFound | Conflict>
+    readonly stats: (user: AuthUser) => Effect.Effect<ReadonlyArray<CardStats>, Forbidden>
     readonly reports: (user: AuthUser) => Effect.Effect<ReadonlyArray<CardReport>, Forbidden>
     readonly setReportStatus: (user: AuthUser, id: string, status: ReportStatus) => Effect.Effect<CardReport, Forbidden | NotFound>
   }
@@ -90,7 +92,7 @@ export class Admin extends Context.Service<
         Effect.flatMap(profiles.me(user), (me) => (me.isAdmin ? Effect.void : Effect.fail(new Forbidden({ message: "Administrators only." }))))
 
       const ms = (column: string) => sql.literal(`(extract(epoch from ${column}) * 1000)::float8`)
-      const cardColumns = sql.literal(`id, bank, status, version, content, (extract(epoch from updated_at) * 1000)::float8 as updated_at, updated_by`)
+      const cardColumns = sql.literal(`id, bank, status, version, content, (extract(epoch from updated_at) * 1000)::float8 as updated_at, updated_by, stats_version`)
 
       /** Run as the administrator; rows decoded, database failures are defects. */
       const asAdmin = <A, E>(user: AuthUser, effect: Effect.Effect<A, E>) => db.asUser(user.userId, effect).pipe(Effect.catchTag("SqlError", (e) => Effect.die(e)))
@@ -99,11 +101,13 @@ export class Admin extends Context.Service<
       const current = (id: string) => Effect.flatMap(sql`select ${cardColumns} from cards where id = ${id}`, decodeCards)
 
       /** Write the next version, only if nobody saved in between (optimistic lock). */
-      const writeNext = (user: AuthUser, id: string, expected: number, fields: { readonly card: Card; readonly bank: string; readonly status: string }) =>
+      /** Write the next version. A new English wording starts the card's calibration again (SPEC ADM-27). */
+      const writeNext = (user: AuthUser, id: string, expected: number, fields: { readonly card: Card; readonly bank: string; readonly status: string; readonly before: Card }) =>
         Effect.gen(function* () {
+          const bump = englishMeaningChanged(fields.before, fields.card) ? 1 : 0
           const [row] = yield* Effect.flatMap(
             sql`update cards set content = ${JSON.stringify(fields.card)}::jsonb, bank = ${fields.bank}, status = ${fields.status},
-                       version = version + 1, updated_at = now(), updated_by = ${user.email}
+                       version = version + 1, stats_version = stats_version + ${bump}, updated_at = now(), updated_by = ${user.email}
                  where id = ${id} and version = ${expected}
                  returning ${cardColumns}`,
             decodeCards,
@@ -158,7 +162,7 @@ export class Admin extends Context.Service<
           Effect.gen(function* () {
             const before = yield* startingFrom(id, input.version)
             const card = staleTranslations(before.content, draftToCard(id, input.draft))
-            return yield* writeNext(user, id, input.version, { card, bank: input.draft.bank, status: input.status })
+            return yield* writeNext(user, id, input.version, { card, bank: input.draft.bank, status: input.status, before: before.content })
           }),
         )
       })
@@ -169,7 +173,7 @@ export class Admin extends Context.Service<
           user,
           Effect.gen(function* () {
             const before = yield* startingFrom(id, input.version)
-            return yield* writeNext(user, id, input.version, { card: before.content, bank: before.bank, status: input.status })
+            return yield* writeNext(user, id, input.version, { card: before.content, bank: before.bank, status: input.status, before: before.content })
           }),
         )
       })
@@ -201,7 +205,7 @@ export class Admin extends Context.Service<
               Effect.orDie(Schema.decodeUnknownEffect(Schema.Array(VersionRow))(r)),
             )
             if (!old) return yield* new NotFound({ message: "No such version of this card." })
-            return yield* writeNext(user, id, input.version, { card: old.content, bank: old.bank, status: before.status })
+            return yield* writeNext(user, id, input.version, { card: old.content, bank: old.bank, status: before.status, before: before.content })
           }),
         )
       })
@@ -236,7 +240,25 @@ export class Admin extends Context.Service<
         return toReport(row)
       })
 
-      return Admin.of({ cards, create, update, setStatus, history, revert, reports, setReportStatus })
+      const StatsRow = Schema.Struct({ card_id: Schema.String, stats_version: Schema.Int, draws: Schema.Int, escapes: Schema.Int, answers: Schema.Int, correct: Schema.Int, steals: Schema.Int, steals_correct: Schema.Int })
+
+      /** Every card's totals, every stats version (SPEC ADM-19). */
+      const stats = Effect.fn("Admin.stats")(function* (user: AuthUser) {
+        yield* requireAdmin(user)
+        const rows = yield* asAdmin(
+          user,
+          Effect.flatMap(sql`select card_id, stats_version, draws, escapes, answers, correct, steals, steals_correct from card_stats order by card_id, stats_version`, (r) =>
+            Effect.orDie(Schema.decodeUnknownEffect(Schema.Array(StatsRow))(r)),
+          ),
+        )
+        return rows.map((r) => ({
+          cardId: r.card_id,
+          statsVersion: r.stats_version,
+          ...CardTally.make({ draws: r.draws, escapes: r.escapes, answers: r.answers, correct: r.correct, steals: r.steals, stealsCorrect: r.steals_correct }),
+        }))
+      })
+
+      return Admin.of({ cards, create, update, setStatus, history, revert, stats, reports, setReportStatus })
     }),
   )
 }

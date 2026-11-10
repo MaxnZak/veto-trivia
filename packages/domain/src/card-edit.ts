@@ -124,6 +124,13 @@ export const draftToCard = (id: string, draft: CardDraft): Card => {
 const meaning = (l: CardLocale | null) => (l ? JSON.stringify([l.type, l.prompt, l.answer, l.explanation, l.accept, l.choices, l.correctIndex]) : null)
 
 /**
+ * Whether an edit changed what players are asked and judged on, in English:
+ * then the card's calibration starts again from zero (SPEC ADM-27). A new
+ * colour, status or translation does not.
+ */
+export const englishMeaningChanged = (before: Card, after: Card): boolean => meaning(before.locales.en) !== meaning(after.locales.en)
+
+/**
  * After an edit: a translation left untouched while the English changed no
  * longer says the same thing. It goes stale, so the card is served in English
  * until someone reviews it; a reviewed one is never overwritten (SPEC BAN-11, BAN-13).

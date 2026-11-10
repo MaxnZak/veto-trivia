@@ -11,6 +11,7 @@ const bank: Array<AdminCard> = makeCards("open").map((card, i) => ({
   bank: "full",
   status: i === 1 ? "draft" : "published",
   version: 1,
+  statsVersion: 1,
   updatedAt: i,
   updatedBy: null,
 }))
@@ -94,5 +95,34 @@ describe("ADM-10, ADM-11, ADM-14 the inventory", () => {
     const [, row] = csv.trim().split("\r\n")
     expect(row).toContain('"Low-dose ""dex"", then ACTH"')
     expect(row?.startsWith(`${first.card.id},full,published,1,cardio,green,1,open`)).toBe(true)
+  })
+})
+
+describe("ADM-18, ADM-19 calibration in the admin", () => {
+  const tallies = new Map([
+    [bank[2]?.card.id ?? "", { draws: 30, escapes: 5, answers: 25, correct: 10, steals: 0, stealsCorrect: 0 }],
+    [bank[3]?.card.id ?? "", { draws: 30, escapes: 0, answers: 25, correct: 24, steals: 0, stealsCorrect: 0 }],
+  ])
+  const view = { tallies, thresholds: { minAnswers: 20, gapPoints: 20 } }
+
+  it("filters the cards off their colour and sorts by gap, rate, draws or escapes", () => {
+    // Both are cardio/yellow (expected 65 %): 40 % is harder, 96 % is easier.
+    expect(applyFilters(bank, { calibration: "harder" }, view).map((c) => c.card.id)).toEqual([bank[2]?.card.id])
+    expect(applyFilters(bank, { calibration: "off" }, view)).toHaveLength(2)
+    expect(applyFilters(bank, { sort: "gap" }, view).slice(0, 2).map((c) => c.card.id)).toEqual([bank[3]?.card.id, bank[2]?.card.id])
+    expect(applyFilters(bank, { sort: "rate" }, view)[0]?.card.id).toBe(bank[2]?.card.id)
+    expect(applyFilters(bank, { sort: "escapes" }, view)[0]?.card.id).toBe(bank[2]?.card.id)
+  })
+
+  it("reads only the totals of each card's current wording, and pools each colour", async () => {
+    const { currentTallies, colourRates } = await import("@/admin/calibration")
+    const id = bank[2]?.card.id ?? ""
+    const current = currentTallies(bank, [
+      { cardId: id, statsVersion: 1, draws: 1, escapes: 0, answers: 4, correct: 1, steals: 0, stealsCorrect: 0 },
+      { cardId: id, statsVersion: 0, draws: 9, escapes: 0, answers: 9, correct: 9, steals: 0, stealsCorrect: 0 },
+    ])
+    expect(current.get(id)?.answers).toBe(4)
+    const yellow = colourRates(bank, tallies, view.thresholds).find((r) => r.difficulty === "yellow")
+    expect(yellow).toMatchObject({ answers: 50, rate: 34 / 50, expected: 0.65, easier: 1, harder: 1 })
   })
 })

@@ -1,5 +1,5 @@
 import { buildSession } from "@vet-rounds/cpd"
-import { startGame } from "@vet-rounds/engine"
+import { startGame, tallies } from "@vet-rounds/engine"
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,9 @@ import { useCards } from "@/game/cards"
 import { gameStore, useSavedGame } from "@/game/store"
 import { localeOf } from "@/game/view"
 import { useI18n } from "@/i18n"
+import { useMe } from "@/api/queries"
+import { useSession } from "@/lib/auth"
+import { countingAccount, requestStatsFlush, statsOutbox } from "@/stats/outbox"
 
 export const Route = createFileRoute("/game")({ component: Game })
 
@@ -27,13 +30,27 @@ function Game() {
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)
 
+  const session = useSession()
+  const me = useMe(!!session)
+  // Calibration counts signed-in games on the full bank; never the demo, never an admin's (SPEC ADM-15).
+  const counter = countingAccount(saved?.source, session?.user.id ?? null, me.data?.isAdmin)
+
   const act = useCallback<Act>(
     (action) => {
       if (!cards.data) return
+      const before = gameStore.get()?.state
       const refused = gameStore.dispatch(action, cards.data.bank)
-      if (refused) console.warn(`[game] ${action.type} refused: ${refused}`)
+      if (refused) {
+        console.warn(`[game] ${action.type} refused: ${refused}`)
+        return
+      }
+      const after = gameStore.get()?.state
+      if (counter && before && after) {
+        statsOutbox.record(counter, tallies(before, after, action))
+        requestStatsFlush()
+      }
     },
-    [cards.data],
+    [cards.data, counter],
   )
 
   if (!saved) return <Navigate to="/setup" />

@@ -7,6 +7,7 @@ import { useSession } from "@/lib/auth"
 import { notify } from "@/lib/notice"
 import { signOut } from "@/lib/supabase"
 import { flushReports, reportOutbox } from "@/reports/outbox"
+import { flushStats, statsOutbox } from "@/stats/outbox"
 import { cpdStore } from "./store"
 import { syncNow } from "./sync"
 
@@ -28,8 +29,13 @@ export function useCpdAccount() {
   useEffect(() => {
     if (!userId) return
     reportOutbox.claim(userId)
+    statsOutbox.claim(userId)
     void flushReports()
-    const flush = () => void flushReports()
+    void flushStats()
+    const flush = () => {
+      void flushReports()
+      void flushStats()
+    }
     window.addEventListener("online", flush)
     const id = setInterval(flush, RETRY_MS)
     return () => {
@@ -65,6 +71,7 @@ export const signOutSafely = async (queryClient: QueryClient): Promise<void> => 
   const safe = copy.unsent.length === 0 || (await syncNow())
   // Reports stay on the device if they cannot go now; only this account will ever send them.
   await flushReports()
+  await flushStats()
   if (safe) cpdStore.clear()
   if (gameStore.get()?.source === "full") gameStore.clear()
   await del("vet-rounds.cards.full").catch(() => undefined)

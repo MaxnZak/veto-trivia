@@ -2,7 +2,9 @@ import type { BankName } from "@vet-rounds/domain"
 import { DIFFICULTIES, DISCIPLINES } from "@vet-rounds/domain"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { useAdminCards, useAdminReports } from "@/api/queries"
+import { useAdminCards, useAdminReports, useAdminStats } from "@/api/queries"
+import { colourRates, currentTallies, useThresholds } from "@/admin/calibration"
+import { Input } from "@/components/ui/input"
 import { counters, inventoryCsv, piles, WEAK_PILE } from "@/admin/inventory"
 import type { CardFilters } from "@/admin/filters"
 import { Button } from "@/components/ui/button"
@@ -19,12 +21,16 @@ function Inventory() {
   const labels = useLabels()
   const cards = useAdminCards(true)
   const reports = useAdminReports(true)
+  const stats = useAdminStats(true)
+  const [thresholds, setThresholds] = useThresholds()
   const [bank, setBank] = useState<BankName>("full")
 
   if (!cards.data) return <p>{cards.isError ? t("error.generic") : t("common.loading")}</p>
   const grid = piles(cards.data, bank)
   const c = counters(cards.data, bank)
   const today = new Date().toISOString().slice(0, 10)
+  const rates = colourRates(cards.data, currentTallies(cards.data, stats.data ?? []), thresholds)
+  const pct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)} %`)
 
   return (
     <div className="flex flex-col gap-8">
@@ -123,6 +129,55 @@ function Inventory() {
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3" aria-label={t("calib.title")}>
+        <h2 className="text-lg font-semibold">{t("calib.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("calib.overviewLead")}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm tabular-nums">
+            <thead>
+              <tr className="border-b">
+                <th className="py-2 pr-3 font-medium">{t("admin.difficulty")}</th>
+                <th className="pr-3 font-medium">{t("calib.real")}</th>
+                <th className="pr-3 font-medium">{t("calib.expected")}</th>
+                <th className="pr-3 font-medium">{t("calib.answersLabel")}</th>
+                <th className="pr-3 font-medium">{t("calib.easier")}</th>
+                <th className="pr-3 font-medium">{t("calib.harder")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rates.map((r) => (
+                <tr key={r.difficulty} className="border-b">
+                  <td className="py-2 pr-3">{labels.difficulty(r.difficulty)}</td>
+                  <td className="pr-3 font-medium">{pct(r.rate)}</td>
+                  <td className="pr-3">{pct(r.expected)}</td>
+                  <td className="pr-3">{r.answers}</td>
+                  <td className="pr-3">
+                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "easier", sort: "gap" }} className="underline">
+                      {r.easier}
+                    </Link>
+                  </td>
+                  <td className="pr-3">
+                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "harder", sort: "gap" }} className="underline">
+                      {r.harder}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap items-end gap-4 text-sm">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">{t("calib.minAnswers")}</span>
+            <Input type="number" min={1} max={1000} className="w-28" value={thresholds.minAnswers} onChange={(e) => setThresholds({ ...thresholds, minAnswers: Math.max(1, Math.min(1000, Math.round(Number(e.target.value) || 1))) })} />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">{t("calib.gapPoints")}</span>
+            <Input type="number" min={1} max={100} className="w-28" value={thresholds.gapPoints} onChange={(e) => setThresholds({ ...thresholds, gapPoints: Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))) })} />
+          </label>
         </div>
       </section>
     </div>

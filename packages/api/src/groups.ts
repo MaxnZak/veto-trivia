@@ -1,4 +1,4 @@
-import { BankName, Card, CardDraft, CardStatus, CpdSession, Locale, REPORT_COMMENT_MAX, ReportReason, ReportStatus } from "@vet-rounds/domain"
+import { BankName, Card, CardDraft, CardStatus, CardTally, CpdSession, Locale, REPORT_COMMENT_MAX, ReportReason, ReportStatus } from "@vet-rounds/domain"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import { Authentication } from "./auth.ts"
@@ -169,6 +169,26 @@ export const CardReport = Schema.Struct({
 })
 export type CardReport = typeof CardReport.Type
 
+/* ---- calibration counters (SPEC ADM-15..19) -------------------------------- */
+
+export const CardCount = Schema.Struct({ cardId: Schema.String.check(Schema.isMaxLength(64)), ...CardTally.fields })
+export type CardCount = typeof CardCount.Type
+
+/** Counters from games, without any identity. The batch id makes a resend harmless (ADM-15, ADM-16). */
+export const SendStats = Schema.Struct({
+  batchId: Schema.String.check(Schema.isPattern(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)),
+  cards: Schema.Array(CardCount).check(Schema.isMaxLength(500)),
+})
+export type SendStats = typeof SendStats.Type
+
+export class StatsGroup extends HttpApiGroup.make("stats")
+  .add(HttpApiEndpoint.post("send", "/stats", { payload: SendStats, success: Schema.Struct({ counted: Schema.Int }) }))
+  .middleware(Authentication) {}
+
+/** A card's totals for one stats version. */
+export const CardStats = Schema.Struct({ cardId: Schema.String, statsVersion: Schema.Int, ...CardTally.fields })
+export type CardStats = typeof CardStats.Type
+
 /* ---- the admin space: the card bank (SPEC §6.4) ---------------------------- */
 
 /** A card as an administrator sees it: its content plus where it stands. */
@@ -178,6 +198,8 @@ export const AdminCard = Schema.Struct({
   status: CardStatus,
   /** Bumped on every save; a save based on an older version is refused (two admins, one card). */
   version: Schema.Int,
+  /** Moves on when the English wording changes; calibration counts from zero again (SPEC ADM-27). */
+  statsVersion: Schema.Int,
   updatedAt: Schema.Number,
   updatedBy: Schema.NullOr(Schema.String),
 })
@@ -218,6 +240,7 @@ export class AdminGroup extends HttpApiGroup.make("admin")
     HttpApiEndpoint.post("setStatus", "/admin/cards/:id/status", { params: { id: Schema.String }, payload: SetCardStatus, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
     HttpApiEndpoint.get("history", "/admin/cards/:id/history", { params: { id: Schema.String }, success: Schema.Array(CardVersion), error: [Forbidden, NotFound] }),
     HttpApiEndpoint.post("revert", "/admin/cards/:id/revert", { params: { id: Schema.String }, payload: RevertCard, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
+    HttpApiEndpoint.get("stats", "/admin/stats", { success: Schema.Array(CardStats), error: Forbidden }),
     HttpApiEndpoint.get("reports", "/admin/reports", { success: Schema.Array(CardReport), error: Forbidden }),
     HttpApiEndpoint.post("setReportStatus", "/admin/reports/:id/status", {
       params: { id: Schema.String },

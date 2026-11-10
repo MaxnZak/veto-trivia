@@ -1,7 +1,9 @@
 import { DIFFICULTIES, DISCIPLINES } from "@vet-rounds/domain"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
-import { useAdminCards } from "@/api/queries"
+import { useAdminCards, useAdminStats } from "@/api/queries"
+import { currentTallies, useThresholds } from "@/admin/calibration"
+import { calibrationOf, emptyTally, type CalibrationThresholds, type CardTally, type Difficulty } from "@vet-rounds/domain"
 import { applyFilters, PAGE_SIZE, parseFilters, type CardFilters } from "@/admin/filters"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,6 +23,8 @@ function CardList() {
   const filters = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const cards = useAdminCards(true)
+  const stats = useAdminStats(true)
+  const [thresholds] = useThresholds()
   // Typing stays instant; the list follows a beat behind.
   const [q, setQ] = useState(filters.q ?? "")
   const query = useDeferredValue(q)
@@ -29,7 +33,8 @@ function CardList() {
   const setFilter = (patch: { readonly [K in keyof CardFilters]?: CardFilters[K] | undefined }) => void navigate({ search: (prev) => parseFilters({ ...prev, ...patch, page: undefined }), replace: true })
   if (!cards.data) return <p>{cards.isError ? t("error.generic") : t("common.loading")}</p>
 
-  const found = applyFilters(cards.data, { ...filters, q: query })
+  const tallies = currentTallies(cards.data, stats.data ?? [])
+  const found = applyFilters(cards.data, { ...filters, q: query }, { tallies, thresholds })
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE))
   const page = Math.min(filters.page ?? 1, pages)
   const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -82,7 +87,18 @@ function CardList() {
             <input type="checkbox" checked={filters.flagged === true} onChange={(e) => setFilter({ flagged: e.target.checked || undefined })} />
             {t("admin.flaggedOnly")}
           </label>
-          {select("sort", t("admin.sort"), [{ value: "updated", label: t("admin.sort.updated") }])}
+          {select("calibration", t("calib.filter"), [
+            { value: "off", label: t("calib.off") },
+            { value: "easier", label: t("calib.easier") },
+            { value: "harder", label: t("calib.harder") },
+          ])}
+          {select("sort", t("admin.sort"), [
+            { value: "updated", label: t("admin.sort.updated") },
+            { value: "gap", label: t("calib.sort.gap") },
+            { value: "rate", label: t("calib.sort.rate") },
+            { value: "draws", label: t("calib.sort.draws") },
+            { value: "escapes", label: t("calib.sort.escapes") },
+          ])}
         </div>
       </div>
 
@@ -99,6 +115,7 @@ function CardList() {
               <th className="pr-3 font-medium">{t("admin.difficulty")}</th>
               <th className="pr-3 font-medium">{t("admin.type")}</th>
               <th className="pr-3 font-medium">{t("admin.status")}</th>
+              <th className="pr-3 font-medium">{t("calib.rate")}</th>
               <th className="pr-3 font-medium">FR / ES</th>
               <th className="pr-3 font-medium">{t("admin.updated")}</th>
             </tr>
@@ -119,6 +136,9 @@ function CardList() {
                 <td className="pr-3 whitespace-nowrap">{labels.difficulty(c.card.difficulty)}</td>
                 <td className="pr-3 whitespace-nowrap">{tr(`admin.type.${c.card.type}`)}</td>
                 <td className="pr-3 whitespace-nowrap">{tr(`admin.status.${c.status}`)}</td>
+                <td className="pr-3 text-xs whitespace-nowrap">
+                  <RateCell tally={tallies.get(c.card.id) ?? emptyTally()} difficulty={c.card.difficulty} thresholds={thresholds} />
+                </td>
                 <td className="pr-3 text-xs whitespace-nowrap">
                   {tr(`admin.translation.${c.card.translationStatus.fr}`)} / {tr(`admin.translation.${c.card.translationStatus.es}`)}
                 </td>
@@ -141,5 +161,17 @@ function CardList() {
         </nav>
       )}
     </div>
+  )
+}
+
+/** The real pass rate against the colour's, marked when off (SPEC ADM-18, ADM-19). */
+function RateCell({ tally, difficulty, thresholds }: { readonly tally: CardTally; readonly difficulty: Difficulty; readonly thresholds: CalibrationThresholds }) {
+  const { t } = useI18n()
+  const c = calibrationOf(tally, difficulty, thresholds)
+  if (c.rate === null) return <span className="text-muted-foreground">—</span>
+  return (
+    <span title={t("calib.answers", { n: tally.answers })} className={cn(c.verdict === "easier" || c.verdict === "harder" ? "font-semibold text-destructive" : c.verdict === "tooFew" && "text-muted-foreground")}>
+      {Math.round(c.rate * 100)} % / {Math.round(c.expected * 100)} %{c.verdict === "easier" ? " ↑" : c.verdict === "harder" ? " ↓" : ""}
+    </span>
   )
 }
