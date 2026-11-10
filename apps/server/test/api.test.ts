@@ -348,4 +348,61 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
       }),
     )
   })
+
+  describe("reports on cards (SPEC ADM-50..54)", () => {
+    const uuid = () => crypto.randomUUID()
+
+    it.effect("ADM-50, ADM-52 a player reports a card; who and from where come from the session; a resend is stored once", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const adminId = yield* newUser
+        yield* sql`insert into admins (user_id) values (${adminId})`
+        const admin = yield* clientAs(token(adminId, { email: "max@vet-rounds.test" }))
+        const card = yield* admin.admin.createCard({
+          payload: {
+            status: "published",
+            draft: {
+              bank: "full", category: "neuro", difficulty: "green", type: "open", image: null,
+              locales: { en: { type: "open", prompt: "Which nerve?", sourceText: "", answer: "The facial nerve.", explanation: null, accept: null, choices: null, correctIndex: null }, fr: null, es: null },
+              translationStatus: { fr: "missing", es: "missing" }, flags: [],
+            },
+          },
+        })
+        const player = yield* withPractice("Petra")
+        const report = { id: uuid(), cardId: card.card.id, lang: "fr" as const, reason: "translation" as const, comment: "  « nerf facial » manque  ", at: Date.now() - 3_600_000 }
+        const unknownCard = { ...report, id: uuid(), cardId: "neuro-9999" }
+        assert.strictEqual((yield* player.api.reports.send({ payload: { reports: [report, unknownCard] } })).stored, 1)
+        assert.strictEqual((yield* player.api.reports.send({ payload: { reports: [report] } })).stored, 0)
+
+        const inbox = (yield* admin.admin.reports()).filter((r) => r.cardId === card.card.id)
+        assert.strictEqual(inbox.length, 1)
+        const [r] = inbox
+        assert.deepStrictEqual([r?.reporterName, r?.practiceName, r?.cardVersion, r?.status, r?.comment], ["Petra", "Petra's practice", card.version, "new", "« nerf facial » manque"])
+        assert.isTrue(Math.abs((r?.createdAt ?? 0) - report.at) < 1000)
+
+        // ADM-01: the inbox is for administrators only.
+        assert.strictEqual((yield* Effect.flip(player.api.admin.reports()))._tag, "Forbidden")
+      }),
+    )
+
+    it.effect("ADM-54 a report moves through its statuses, keeping who handled it", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const adminId = yield* newUser
+        yield* sql`insert into admins (user_id) values (${adminId})`
+        const admin = yield* clientAs(token(adminId, { email: "zax@vet-rounds.test" }))
+        const [anyCard] = yield* sql<{ id: string }>`select id from cards limit 1`
+        const player = yield* withPractice("Paul")
+        const id = uuid()
+        yield* player.api.reports.send({ payload: { reports: [{ id, cardId: anyCard?.id ?? "", lang: "en", reason: "clinical", comment: null, at: Date.now() }] } })
+
+        const taken = yield* admin.admin.setReportStatus({ params: { id }, payload: { status: "in_progress" } })
+        assert.deepStrictEqual([taken.status, taken.handledBy], ["in_progress", "zax@vet-rounds.test"])
+        assert.isNotNull(taken.handledAt)
+        const reopened = yield* admin.admin.setReportStatus({ params: { id }, payload: { status: "new" } })
+        assert.deepStrictEqual([reopened.status, reopened.handledBy, reopened.handledAt], ["new", null, null])
+        assert.strictEqual((yield* Effect.flip(admin.admin.setReportStatus({ params: { id: uuid() }, payload: { status: "resolved" } })))._tag, "NotFound")
+      }),
+    )
+  })
 })

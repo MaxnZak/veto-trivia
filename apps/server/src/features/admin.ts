@@ -1,5 +1,5 @@
-import { CardInvalid, Conflict, Forbidden, NotFound, type AdminCard, type AuthUser, type CardVersion, type SaveCard, type UpdateCard } from "@vet-rounds/api"
-import { BankName, Card, CardStatus, cardIssues, draftToCard, idPrefix, nextCardId, staleTranslations, type CardDraft } from "@vet-rounds/domain"
+import { CardInvalid, Conflict, Forbidden, NotFound, type AdminCard, type AuthUser, type CardReport, type CardVersion, type SaveCard, type UpdateCard } from "@vet-rounds/api"
+import { BankName, Card, CardStatus, Locale, ReportReason, ReportStatus, cardIssues, draftToCard, idPrefix, nextCardId, staleTranslations, type CardDraft } from "@vet-rounds/domain"
 import { Context, Effect, Layer, Schema } from "effect"
 import { SqlClient } from "effect/sql"
 import { Db } from "../db.ts"
@@ -30,6 +30,35 @@ const VersionRow = Schema.Struct({
   edited_by: Schema.NullOr(Schema.String),
 })
 
+const ReportRow = Schema.Struct({
+  id: Schema.String,
+  card_id: Schema.String,
+  card_version: Schema.Int,
+  lang: Locale,
+  reason: ReportReason,
+  comment: Schema.NullOr(Schema.String),
+  reporter_name: Schema.NullOr(Schema.String),
+  practice_name: Schema.NullOr(Schema.String),
+  created_at: Schema.Number,
+  status: ReportStatus,
+  handled_by: Schema.NullOr(Schema.String),
+  handled_at: Schema.NullOr(Schema.Number),
+})
+const toReport = (r: typeof ReportRow.Type): CardReport => ({
+  id: r.id,
+  cardId: r.card_id,
+  cardVersion: r.card_version,
+  lang: r.lang,
+  reason: r.reason,
+  comment: r.comment,
+  reporterName: r.reporter_name,
+  practiceName: r.practice_name,
+  createdAt: r.created_at,
+  status: r.status,
+  handledBy: r.handled_by,
+  handledAt: r.handled_at,
+})
+
 const toAdminCard = (r: typeof CardRow.Type): AdminCard => ({ card: r.content, bank: r.bank, status: r.status, version: r.version, updatedAt: r.updated_at, updatedBy: r.updated_by })
 
 const invalid = (draft: CardDraft) => {
@@ -46,6 +75,8 @@ export class Admin extends Context.Service<
     readonly setStatus: (user: AuthUser, id: string, input: { readonly status: CardStatus; readonly version: number }) => Effect.Effect<AdminCard, Forbidden | NotFound | Conflict>
     readonly history: (user: AuthUser, id: string) => Effect.Effect<ReadonlyArray<CardVersion>, Forbidden | NotFound>
     readonly revert: (user: AuthUser, id: string, input: { readonly to: number; readonly version: number }) => Effect.Effect<AdminCard, Forbidden | NotFound | Conflict>
+    readonly reports: (user: AuthUser) => Effect.Effect<ReadonlyArray<CardReport>, Forbidden>
+    readonly setReportStatus: (user: AuthUser, id: string, status: ReportStatus) => Effect.Effect<CardReport, Forbidden | NotFound>
   }
 >()("vet-rounds/Admin") {
   static readonly layer = Layer.effect(
@@ -175,7 +206,37 @@ export class Admin extends Context.Service<
         )
       })
 
-      return Admin.of({ cards, create, update, setStatus, history, revert })
+      const reportColumns = sql.literal(`id::text, card_id, card_version, lang, reason, comment, reporter_name, practice_name,
+        (extract(epoch from created_at) * 1000)::float8 as created_at, status, handled_by, (extract(epoch from handled_at) * 1000)::float8 as handled_at`)
+      const decodeReports = (rows: ReadonlyArray<unknown>) => Effect.orDie(Schema.decodeUnknownEffect(Schema.Array(ReportRow))(rows))
+
+      /** The inbox, newest first (SPEC ADM-51). */
+      const reports = Effect.fn("Admin.reports")(function* (user: AuthUser) {
+        yield* requireAdmin(user)
+        const rows = yield* asAdmin(user, Effect.flatMap(sql`select ${reportColumns} from card_reports order by created_at desc`, decodeReports))
+        return rows.map(toReport)
+      })
+
+      /** Move a report along; the admin who did it is kept, and reopening clears it (SPEC ADM-54). */
+      const setReportStatus = Effect.fn("Admin.setReportStatus")(function* (user: AuthUser, id: string, status: ReportStatus) {
+        yield* requireAdmin(user)
+        const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        const handled = status !== "new"
+        const [row] = UUID.test(id)
+          ? yield* asAdmin(
+              user,
+              Effect.flatMap(
+                sql`update card_reports set status = ${status}, handled_by = ${handled ? user.email : null}, handled_at = ${handled ? sql.literal("now()") : null}
+                     where id = ${id} returning ${reportColumns}`,
+                decodeReports,
+              ),
+            )
+          : []
+        if (!row) return yield* new NotFound({ message: "No such report." })
+        return toReport(row)
+      })
+
+      return Admin.of({ cards, create, update, setStatus, history, revert, reports, setReportStatus })
     }),
   )
 }

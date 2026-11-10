@@ -4,6 +4,7 @@ import { HttpApiBuilder } from "effect/http-api"
 import { Admin } from "./features/admin.ts"
 import { Bank } from "./features/bank.ts"
 import { Profiles } from "./features/me.ts"
+import { Reports } from "./features/reports.ts"
 import { Practice } from "./features/practice.ts"
 import { Sync } from "./features/sync.ts"
 
@@ -67,6 +68,19 @@ const AdminHandlers = HttpApiBuilder.group(
       setStatus: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.setStatus(user, params.id, payload)),
       history: ({ params }) => Effect.flatMap(CurrentUser, (user) => admin.history(user, params.id)),
       revert: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.revert(user, params.id, payload)),
+      reports: () => Effect.flatMap(CurrentUser, admin.reports),
+      setReportStatus: ({ params, payload }) => Effect.flatMap(CurrentUser, (user) => admin.setReportStatus(user, params.id, payload.status)),
+    })
+  }),
+)
+
+const ReportsHandlers = HttpApiBuilder.group(
+  Api,
+  "reports",
+  Effect.fn(function* (handlers) {
+    const reports = yield* Reports
+    return handlers.handleAll({
+      send: ({ payload }) => Effect.flatMap(CurrentUser, (user) => Effect.map(reports.send(user, payload.reports), (stored) => ({ stored }))),
     })
   }),
 )
@@ -115,7 +129,7 @@ const SyncHandlers = HttpApiBuilder.group(
 )
 
 /** Every handler group, needing a Db and the Authentication middleware. */
-export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, PracticeHandlers, InvitationHandlers, AdminHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
-  Layer.provide([Practice.layer, Admin.layer, Bank.layer, Sync.layer]),
+export const HandlersLive = Layer.mergeAll(SystemHandlers, MeHandlers, PracticeHandlers, InvitationHandlers, AdminHandlers, ReportsHandlers, BankHandlers, DemoHandlers, SyncHandlers).pipe(
+  Layer.provide([Practice.layer, Admin.layer, Reports.layer, Bank.layer, Sync.layer]),
   Layer.provideMerge(Profiles.layer),
 )

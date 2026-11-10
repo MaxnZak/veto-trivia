@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
+import { ReportCard } from "@/reports/report-card"
 import { useLabels } from "../labels"
 import type { Act } from "../act"
 import { localeOf } from "../view"
@@ -18,11 +19,17 @@ const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
 export function AnswerBlock({ card }: { readonly card: Card }) {
   const { t, locale } = useI18n()
   const view = localeOf(card, locale)
+  // The language actually on screen: a stale translation shows the English.
+  const shownIn = view === card.locales.en ? "en" : locale
   return (
-    <div className="rounded-md bg-muted p-4" role="region" aria-label={t("game.answer")}>
-      <div className="text-xs font-medium uppercase text-muted-foreground">{t("game.answer")}</div>
-      <p className="mt-1">{view.answer}</p>
-      {view.explanation && <p className="mt-2 text-sm text-muted-foreground">{view.explanation}</p>}
+    <div className="flex flex-col gap-2">
+      <div className="rounded-md bg-muted p-4" role="region" aria-label={t("game.answer")}>
+        <div className="text-xs font-medium uppercase text-muted-foreground">{t("game.answer")}</div>
+        <p className="mt-1">{view.answer}</p>
+        {view.explanation && <p className="mt-2 text-sm text-muted-foreground">{view.explanation}</p>}
+      </div>
+      {/* Keyed by card: a new card starts with the panel closed. */}
+      <ReportCard key={card.id} cardId={card.id} lang={shownIn} />
     </div>
   )
 }

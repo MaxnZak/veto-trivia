@@ -6,6 +6,7 @@ import { gameStore } from "@/game/store"
 import { useSession } from "@/lib/auth"
 import { notify } from "@/lib/notice"
 import { signOut } from "@/lib/supabase"
+import { flushReports, reportOutbox } from "@/reports/outbox"
 import { cpdStore } from "./store"
 import { syncNow } from "./sync"
 
@@ -21,6 +22,21 @@ export function useCpdAccount() {
   const session = useSession()
   const me = useMe(!!session)
   const practiceId = me.data?.membership?.practiceId ?? null
+  const userId = session?.user.id ?? null
+
+  // Reports on cards: any signed-in account, with or without a practice (SPEC ADM-50).
+  useEffect(() => {
+    if (!userId) return
+    reportOutbox.claim(userId)
+    void flushReports()
+    const flush = () => void flushReports()
+    window.addEventListener("online", flush)
+    const id = setInterval(flush, RETRY_MS)
+    return () => {
+      window.removeEventListener("online", flush)
+      clearInterval(id)
+    }
+  }, [userId])
 
   useEffect(() => {
     if (!practiceId) return
@@ -47,6 +63,8 @@ export function useCpdAccount() {
 export const signOutSafely = async (queryClient: QueryClient): Promise<void> => {
   const copy = cpdStore.get()
   const safe = copy.unsent.length === 0 || (await syncNow())
+  // Reports stay on the device if they cannot go now; only this account will ever send them.
+  await flushReports()
   if (safe) cpdStore.clear()
   if (gameStore.get()?.source === "full") gameStore.clear()
   await del("vet-rounds.cards.full").catch(() => undefined)

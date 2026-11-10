@@ -2,7 +2,7 @@ import type { BankName } from "@vet-rounds/domain"
 import { DIFFICULTIES, DISCIPLINES } from "@vet-rounds/domain"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { useAdminCards } from "@/api/queries"
+import { useAdminCards, useAdminReports } from "@/api/queries"
 import { counters, inventoryCsv, piles, WEAK_PILE } from "@/admin/inventory"
 import type { CardFilters } from "@/admin/filters"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ function Inventory() {
   const { t } = useI18n()
   const labels = useLabels()
   const cards = useAdminCards(true)
+  const reports = useAdminReports(true)
   const [bank, setBank] = useState<BankName>("full")
 
   if (!cards.data) return <p>{cards.isError ? t("error.generic") : t("common.loading")}</p>
@@ -51,6 +52,10 @@ function Inventory() {
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+        <Link to="/admin/inbox" className="flex flex-col rounded-md border p-3 hover:bg-muted">
+          <dt className="text-xs text-muted-foreground">{t("admin.count.openReports")}</dt>
+          <dd className="text-2xl font-semibold tabular-nums">{reports.data?.filter((r) => r.status === "new" || r.status === "in_progress").length ?? "…"}</dd>
+        </Link>
         <Count bank={bank} label={t("admin.count.total")} value={c.total} search={{}} />
         <Count bank={bank} label={t("admin.status.published")} value={c.published} search={{ status: "published" }} />
         <Count bank={bank} label={t("admin.status.draft")} value={c.drafts} search={{ status: "draft" }} />

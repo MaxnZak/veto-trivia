@@ -1,4 +1,4 @@
-import { BankName, Card, CardDraft, CardStatus, CpdSession } from "@vet-rounds/domain"
+import { BankName, Card, CardDraft, CardStatus, CpdSession, Locale, REPORT_COMMENT_MAX, ReportReason, ReportStatus } from "@vet-rounds/domain"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import { Authentication } from "./auth.ts"
@@ -131,6 +131,44 @@ export class SyncGroup extends HttpApiGroup.make("sync")
   .add(HttpApiEndpoint.post("push", "/sync", { payload: SyncPayload, success: SyncResponse, error: Forbidden }))
   .middleware(Authentication) {}
 
+/* ---- reports on cards (SPEC ADM-50..54) ------------------------------------ */
+
+/** A report as made on the device. Its id makes sending it twice harmless. */
+export const NewReport = Schema.Struct({
+  id: Schema.String.check(Schema.isPattern(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)),
+  cardId: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  /** The language the card was shown in. */
+  lang: Locale,
+  reason: ReportReason,
+  comment: Schema.NullOr(Schema.String.check(Schema.isMaxLength(REPORT_COMMENT_MAX))),
+  /** When it was made, possibly offline. */
+  at: Schema.Number,
+})
+export type NewReport = typeof NewReport.Type
+
+export const SendReports = Schema.Struct({ reports: Schema.Array(NewReport).check(Schema.isMaxLength(50)) })
+
+/** Any signed-in player may report a card; who and from which practice come from the session (ADM-50, ADM-52). */
+export class ReportsGroup extends HttpApiGroup.make("reports")
+  .add(HttpApiEndpoint.post("send", "/reports", { payload: SendReports, success: Schema.Struct({ stored: Schema.Int }) }))
+  .middleware(Authentication) {}
+
+export const CardReport = Schema.Struct({
+  id: Schema.String,
+  cardId: Schema.String,
+  cardVersion: Schema.Int,
+  lang: Locale,
+  reason: ReportReason,
+  comment: Schema.NullOr(Schema.String),
+  reporterName: Schema.NullOr(Schema.String),
+  practiceName: Schema.NullOr(Schema.String),
+  createdAt: Schema.Number,
+  status: ReportStatus,
+  handledBy: Schema.NullOr(Schema.String),
+  handledAt: Schema.NullOr(Schema.Number),
+})
+export type CardReport = typeof CardReport.Type
+
 /* ---- the admin space: the card bank (SPEC §6.4) ---------------------------- */
 
 /** A card as an administrator sees it: its content plus where it stands. */
@@ -180,5 +218,12 @@ export class AdminGroup extends HttpApiGroup.make("admin")
     HttpApiEndpoint.post("setStatus", "/admin/cards/:id/status", { params: { id: Schema.String }, payload: SetCardStatus, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
     HttpApiEndpoint.get("history", "/admin/cards/:id/history", { params: { id: Schema.String }, success: Schema.Array(CardVersion), error: [Forbidden, NotFound] }),
     HttpApiEndpoint.post("revert", "/admin/cards/:id/revert", { params: { id: Schema.String }, payload: RevertCard, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
+    HttpApiEndpoint.get("reports", "/admin/reports", { success: Schema.Array(CardReport), error: Forbidden }),
+    HttpApiEndpoint.post("setReportStatus", "/admin/reports/:id/status", {
+      params: { id: Schema.String },
+      payload: Schema.Struct({ status: ReportStatus }),
+      success: CardReport,
+      error: [Forbidden, NotFound],
+    }),
   )
   .middleware(Authentication) {}

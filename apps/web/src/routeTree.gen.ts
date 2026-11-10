@@ -17,6 +17,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminInboxRouteImport } from './routes/admin/inbox'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsSessionIdRouteImport } from './routes/records/$sessionId'
@@ -65,6 +66,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AdminRoute,
+} as any)
 const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin': typeof AdminIndexRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/setup'
+    | '/admin/inbox'
     | '/join/$token'
     | '/records/$sessionId'
     | '/admin/'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/setup'
+    | '/admin/inbox'
     | '/join/$token'
     | '/records/$sessionId'
     | '/admin'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/setup'
+    | '/admin/inbox'
     | '/join/$token'
     | '/records/$sessionId'
     | '/admin/'
@@ -277,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/inbox': {
+      id: '/admin/inbox'
+      path: '/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/join/$token': {
       id: '/join/$token'
       path: '/join/$token'
@@ -330,6 +349,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminInboxRoute: typeof AdminInboxRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminCardsIdRoute: typeof AdminCardsIdRoute
   AdminCardsNewRoute: typeof AdminCardsNewRoute
@@ -337,6 +357,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminInboxRoute: AdminInboxRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminCardsIdRoute: AdminCardsIdRoute,
   AdminCardsNewRoute: AdminCardsNewRoute,

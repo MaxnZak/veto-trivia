@@ -1,5 +1,5 @@
-import type { AcceptInvitation, AdminCard, CreatePractice, SaveCard, UpdateCard } from "@vet-rounds/api"
-import type { CardStatus } from "@vet-rounds/domain"
+import type { AcceptInvitation, AdminCard, CardReport, CreatePractice, SaveCard, UpdateCard } from "@vet-rounds/api"
+import type { CardStatus, ReportStatus } from "@vet-rounds/domain"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "./client"
 
@@ -17,6 +17,7 @@ export const keys = {
   preview: (token: string) => ["invitation", token] as const,
   adminCards: ["admin", "cards"] as const,
   cardHistory: (id: string) => ["admin", "cards", id, "history"] as const,
+  adminReports: ["admin", "reports"] as const,
 }
 
 export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: () => api((c) => c.me.get()), enabled })
@@ -126,5 +127,20 @@ export const useRevertCard = (id: string) => {
   return useMutation({
     mutationFn: (payload: { readonly to: number; readonly version: number }) => api((c) => c.admin.revert({ params: { id }, payload })),
     onSuccess: saved,
+  })
+}
+
+/* ---- the admin inbox (SPEC ADM-51..54) ---- */
+
+/** Refreshed every minute, so the unread count stays current across the admin space. */
+export const useAdminReports = (enabled: boolean) =>
+  useQuery({ queryKey: keys.adminReports, queryFn: () => api((c) => c.admin.reports()), enabled, refetchInterval: 60_000 })
+
+export const useSetReportStatus = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status }: { readonly id: string; readonly status: ReportStatus }) => api((c) => c.admin.setReportStatus({ params: { id }, payload: { status } })),
+    onSuccess: (saved) =>
+      queryClient.setQueryData<ReadonlyArray<CardReport>>(keys.adminReports, (list) => list?.map((r) => (r.id === saved.id ? saved : r))),
   })
 }
