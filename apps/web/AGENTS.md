@@ -23,6 +23,21 @@ TanStack Query, Tailwind v4 and shadcn/ui.
 - Game rules come from `@vet-rounds/engine`, scoring from `@vet-rounds/judge`, records from `@vet-rounds/cpd`.
   Never re-implement a rule in a component.
 
+## Offline (SPEC CPT-30..35)
+
+Every piece of data the app needs without a network has one owner, all listed here:
+
+- The app's own files: the service worker built by `vite-plugin-pwa` (see `vite.config.ts`).
+  It never answers `/api`. A new version waits for the user (`src/lib/update-banner.tsx`).
+- The card bank: IndexedDB (`src/game/cards.ts`). The game in progress: `src/game/store.ts`.
+- The profile: `useMe` in `src/api/queries.ts` (same account only).
+- Things to send: CPD records (`src/cpd/store.ts`, `sync.ts`), reports (`src/reports/outbox.ts`),
+  calibration counters (`src/stats/outbox.ts`). Each belongs to one practice or account and is
+  dropped, never sent, if another signs in on the device.
+
+The service worker only exists in a build: `pnpm --filter @vet-rounds/web build` then
+`pnpm --filter @vet-rounds/web exec vite preview`.
+
 ## Run
 
 `cp .env.example .env.local` (publishable key from `pnpm exec supabase status`), then

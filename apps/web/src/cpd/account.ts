@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { del } from "idb-keyval"
 import { useEffect } from "react"
-import { useMe } from "@/api/queries"
+import { forgetMe, useMe } from "@/api/queries"
 import { gameStore } from "@/game/store"
 import { useSession } from "@/lib/auth"
 import { notify } from "@/lib/notice"
@@ -76,6 +76,7 @@ export const signOutSafely = async (queryClient: QueryClient): Promise<void> => 
   if (gameStore.get()?.source === "full") gameStore.clear()
   await del("vet-rounds.cards.full").catch(() => undefined)
   await signOut()
+  forgetMe()
   queryClient.clear()
   notify(safe ? "cpd.signedOutSaved" : "cpd.signedOutKept")
 }

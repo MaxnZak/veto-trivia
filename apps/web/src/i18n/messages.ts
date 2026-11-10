@@ -501,6 +501,10 @@ const en = {
   "fix.title": "Fix {id}",
   "fix.back": "Back to the game",
   "fix.lead": "The game waits behind this editor. A saved change reaches every practice from its next bank load, this table included; CPD records already issued keep the text shown that night.",
+  "pwa.offlineReady": "The Vet Rounds is ready to open without a network on this device.",
+  "pwa.update": "A new version of The Vet Rounds is ready. Reload when the table is between games: a game in progress resumes where it was.",
+  "pwa.reload": "Reload now",
+  "pwa.later": "Later",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -1003,6 +1007,10 @@ const fr: Messages = {
   "fix.title": "Corriger {id}",
   "fix.back": "Retour à la partie",
   "fix.lead": "La partie attend derrière cet éditeur. Une modification enregistrée arrive dans toutes les cliniques au prochain chargement de la banque, cette table comprise ; les attestations déjà émises gardent le texte affiché ce soir-là.",
+  "pwa.offlineReady": "The Vet Rounds peut maintenant s’ouvrir sans réseau sur cet appareil.",
+  "pwa.update": "Une nouvelle version de The Vet Rounds est prête. Rechargez entre deux parties : une partie en cours reprend là où elle en était.",
+  "pwa.reload": "Recharger maintenant",
+  "pwa.later": "Plus tard",
 }
 
 const es: Messages = {
@@ -1502,6 +1510,10 @@ const es: Messages = {
   "fix.title": "Corregir {id}",
   "fix.back": "Volver a la partida",
   "fix.lead": "La partida espera detrás de este editor. Un cambio guardado llega a todas las clínicas en la próxima carga del banco, esta mesa incluida; los registros ya emitidos conservan el texto mostrado esa noche.",
+  "pwa.offlineReady": "The Vet Rounds ya puede abrirse sin red en este dispositivo.",
+  "pwa.update": "Hay una nueva versión de The Vet Rounds. Recarga entre dos partidas: una partida en curso continúa donde estaba.",
+  "pwa.reload": "Recargar ahora",
+  "pwa.later": "Más tarde",
 }
 
 export const MESSAGES = { en, fr, es } as const

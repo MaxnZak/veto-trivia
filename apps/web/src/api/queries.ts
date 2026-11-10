@@ -1,7 +1,9 @@
-import type { AcceptInvitation, AdminCard, CardReport, CreatePractice, SaveCard, UpdateCard } from "@vet-rounds/api"
+import { Me, type AcceptInvitation, type AdminCard, type CardReport, type CreatePractice, type SaveCard, type UpdateCard } from "@vet-rounds/api"
+import { Schema } from "effect"
+import { accessToken } from "@/lib/supabase"
 import type { CardStatus, ReportStatus } from "@vet-rounds/domain"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { api } from "./client"
+import { api, ApiError } from "./client"
 
 /*
  * Every server read and write goes through a hook here (TanStack Query).
@@ -21,7 +23,53 @@ export const keys = {
   adminStats: ["admin", "stats"] as const,
 }
 
-export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: () => api((c) => c.me.get()), enabled })
+const ME_KEY = "vet-rounds.me.v1"
+
+/** The account the current token belongs to (its "sub"), read without a network call. */
+const tokenSubject = async (): Promise<string | null> => {
+  const token = await accessToken()
+  const payload = token?.split(".")[1]
+  if (!payload) return null
+  try {
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { sub?: unknown }
+    return typeof claims.sub === "string" ? claims.sub : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The profile, kept on the device so the app opens without network (SPEC
+ * CPT-35). Offline, the last profile of the same account stands in; a token
+ * the server refused is never papered over.
+ */
+const fetchMe = async (): Promise<Me> => {
+  try {
+    const me = await api((c) => c.me.get())
+    try {
+      localStorage.setItem(ME_KEY, JSON.stringify(me))
+    } catch {
+      // not kept: the app will need the network to open next time
+    }
+    return me
+  } catch (error) {
+    if (error instanceof ApiError && error.tag === "Unauthorized") throw error
+    const saved = Schema.decodeUnknownOption(Me)(JSON.parse(localStorage.getItem(ME_KEY) ?? "null"))
+    if (saved._tag === "Some" && saved.value.userId === (await tokenSubject())) return saved.value
+    throw error
+  }
+}
+
+/** On sign-out: the profile leaves the device with the account. */
+export const forgetMe = () => {
+  try {
+    localStorage.removeItem(ME_KEY)
+  } catch {
+    // nothing kept
+  }
+}
+
+export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: fetchMe, enabled })
 
 export const useCreatePractice = () => {
   const queryClient = useQueryClient()

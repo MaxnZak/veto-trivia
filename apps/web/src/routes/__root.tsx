@@ -5,6 +5,7 @@ import { useCpdAccount } from "@/cpd/account"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
 import { NoticeBar } from "@/lib/notice"
+import { UpdateBanner } from "@/lib/update-banner"
 
 export const Route = createRootRoute({ component: Root })
 
@@ -33,6 +34,7 @@ function Root() {
           <LanguageSwitch />
         </nav>
       </header>
+      <UpdateBanner />
       <NoticeBar />
       <main className="mx-auto w-full max-w-5xl px-4 py-8 print:max-w-none print:p-0">
         <Outlet />

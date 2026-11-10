@@ -25,7 +25,8 @@ module.exports = {
       comment: "An import that does not resolve is usually a package used without being declared in package.json.",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true },
+      // Vite plugins' virtual modules (virtual:pwa-register/react) only exist at build time.
+      to: { couldNotResolve: true, pathNot: "^virtual:" },
     },
     {
       name: "no-undeclared-dependency",
