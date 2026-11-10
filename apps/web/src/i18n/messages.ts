@@ -497,6 +497,10 @@ const en = {
   "calib.sort.escapes": "Escapes",
   "calib.minAnswers": "Answers needed to judge a card",
   "calib.gapPoints": "Gap that marks a card (points)",
+  "fix.open": "Fix this card",
+  "fix.title": "Fix {id}",
+  "fix.back": "Back to the game",
+  "fix.lead": "The game waits behind this editor. A saved change reaches every practice from its next bank load, this table included; CPD records already issued keep the text shown that night.",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -995,6 +999,10 @@ const fr: Messages = {
   "calib.sort.escapes": "Échappatoires",
   "calib.minAnswers": "Réponses nécessaires pour juger une carte",
   "calib.gapPoints": "Écart qui marque une carte (points)",
+  "fix.open": "Corriger cette carte",
+  "fix.title": "Corriger {id}",
+  "fix.back": "Retour à la partie",
+  "fix.lead": "La partie attend derrière cet éditeur. Une modification enregistrée arrive dans toutes les cliniques au prochain chargement de la banque, cette table comprise ; les attestations déjà émises gardent le texte affiché ce soir-là.",
 }
 
 const es: Messages = {
@@ -1490,6 +1498,10 @@ const es: Messages = {
   "calib.sort.escapes": "Escapes",
   "calib.minAnswers": "Respuestas necesarias para juzgar una carta",
   "calib.gapPoints": "Diferencia que marca una carta (puntos)",
+  "fix.open": "Corregir esta carta",
+  "fix.title": "Corregir {id}",
+  "fix.back": "Volver a la partida",
+  "fix.lead": "La partida espera detrás de este editor. Un cambio guardado llega a todas las clínicas en la próxima carga del banco, esta mesa incluida; los registros ya emitidos conservan el texto mostrado esa noche.",
 }
 
 export const MESSAGES = { en, fr, es } as const

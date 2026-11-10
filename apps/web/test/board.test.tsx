@@ -1,5 +1,6 @@
 import { DEFAULT_RULES, toCardRef, type Card, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action, type Context } from "@vet-rounds/engine"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
@@ -23,6 +24,7 @@ const table = (cards: Array<Card>, names: Array<string>) => {
   const started = startGame({ playerNames: names, rules: DEFAULT_RULES, challenge: { mode: "spread", challengeId: "ch-short-1" } }, ctx)
   if (!started.ok) throw new Error(started.error._tag)
   latest = started.state
+  const queryClient = new QueryClient()
 
   function Table() {
     const [state, setState] = useState(latest)
@@ -33,9 +35,11 @@ const table = (cards: Array<Card>, names: Array<string>) => {
       setState(result.state)
     }
     return (
-      <I18nProvider>
-        <Board state={state} byId={byId} act={dispatch} onPlayAgain={() => undefined} onChangeSetup={() => undefined} />
-      </I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider>
+          <Board state={state} byId={byId} act={dispatch} onPlayAgain={() => undefined} onChangeSetup={() => undefined} />
+        </I18nProvider>
+      </QueryClientProvider>
     )
   }
   return <Table />

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
+import { FixCard } from "@/admin/components/fix-card"
 import { ReportCard } from "@/reports/report-card"
 import { useLabels } from "../labels"
 import type { Act } from "../act"
@@ -29,7 +30,10 @@ export function AnswerBlock({ card }: { readonly card: Card }) {
         {view.explanation && <p className="mt-2 text-sm text-muted-foreground">{view.explanation}</p>}
       </div>
       {/* Keyed by card: a new card starts with the panel closed. */}
-      <ReportCard key={card.id} cardId={card.id} lang={shownIn} />
+      <div className="flex flex-wrap gap-4">
+        <ReportCard key={card.id} cardId={card.id} lang={shownIn} />
+        <FixCard cardId={card.id} />
+      </div>
     </div>
   )
 }

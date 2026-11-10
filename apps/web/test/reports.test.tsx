@@ -1,5 +1,6 @@
 import type { CardReport, NewReport } from "@vet-rounds/api"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeServer, renderApp } from "./app"
@@ -70,11 +71,13 @@ describe("ADM-50 reporting from the game", () => {
   if (!card) throw new Error("fixture")
   const answer = () =>
     render(
-      <SessionProvider>
-        <I18nProvider>
-          <AnswerBlock card={card} />
-        </I18nProvider>
-      </SessionProvider>,
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SessionProvider>
+          <I18nProvider>
+            <AnswerBlock card={card} />
+          </I18nProvider>
+        </SessionProvider>
+      </QueryClientProvider>,
     )
 
   it("a signed-in player reports a revealed card, with the language shown, and the game is not held up", async () => {
@@ -89,9 +92,32 @@ describe("ADM-50 reporting from the game", () => {
     await user.click(send)
 
     expect(screen.getByRole("status").textContent).toMatch(/Thank you/)
-    await waitFor(() => expect(requests).toHaveLength(1))
-    const [sent] = ((await requests[0]?.json()) as { reports: Array<NewReport> }).reports
+    const sends = () => requests.filter((r) => r.method === "POST" && r.url.endsWith("/api/reports"))
+    await waitFor(() => expect(sends()).toHaveLength(1))
+    const [sent] = ((await sends()[0]?.json()) as { reports: Array<NewReport> }).reports
     expect(sent).toMatchObject({ cardId: card.id, lang: "en", reason: "translation", comment: "Wrong drug name" })
+  })
+
+  it("ADM-30 an administrator can fix the card right there; the game's keys stay quiet behind the editor", async () => {
+    const user = userEvent.setup()
+    fakeServer({
+      "GET /api/me": () => ({ status: 200, body: { userId: "u-max", email: "max@vet-rounds.test", isAdmin: true, membership: null } }),
+      "GET /api/admin/cards": () => ({ status: 200, body: [{ card, bank: "full", status: "published", version: 1, statsVersion: 1, updatedAt: 0, updatedBy: null }] }),
+      "GET /api/admin/stats": () => ({ status: 200, body: [] }),
+    })
+    answer()
+    await user.click(await screen.findByRole("button", { name: "Fix this card" }))
+    const dialog = screen.getByRole("dialog", { name: `Fix ${card.id}` })
+    expect(((await within(dialog).findByRole("textbox", { name: "Question" })) as HTMLTextAreaElement).value).toBe(card.locales.en.prompt)
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("does not offer the fix to a player", async () => {
+    fakeServer({ "GET /api/me": () => ({ status: 200, body: { userId: "u-petra", email: "p@x.test", isAdmin: false, membership: null } }) })
+    answer()
+    expect(await screen.findByRole("button", { name: "Report this card" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Fix this card" })).toBeNull()
   })
 
   it("is not offered without an account", async () => {

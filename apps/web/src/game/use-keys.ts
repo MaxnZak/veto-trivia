@@ -9,6 +9,8 @@ export function useKeys(handlers: { primary?: (() => void) | undefined; option?:
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null
     if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return
+    // A dialog over the game (the card editor) keeps the game's keys quiet.
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
     if ((e.key === " " || e.key === "Enter") && handlers.primary) {
       if (target?.closest("button, a")) return
       e.preventDefault()
