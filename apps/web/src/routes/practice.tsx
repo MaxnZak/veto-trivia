@@ -2,7 +2,10 @@ import type { Member, NewInvitation } from "@vet-rounds/api"
 import { createFileRoute, Navigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { useInvitations, useInvite, useMe, useMembers, useRemoveMember, useRevokeInvitation } from "@/api/queries"
+import { Check, Copy, Link2 } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
+import { Panel } from "@/components/ui/panel"
 import { Input } from "@/components/ui/input"
 import { useCpdFormat } from "@/cpd/format"
 import { useConfirm } from "@/components/confirm"
@@ -28,7 +31,7 @@ function PracticePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-10">
-      <h1 className="text-2xl font-semibold">{membership.practiceName}</h1>
+      <h1 className="text-[2.5rem] leading-tight">{membership.practiceName}</h1>
       <Invitations />
       <Members />
     </div>
@@ -65,20 +68,22 @@ function Invitations() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{t("practice.invitations")}</h2>
+        <h2 className="text-2xl">{t("practice.invitations")}</h2>
         <p className="text-sm text-muted-foreground">{t("practice.invitationsLead")}</p>
       </div>
       <div>
         <Button onClick={make} disabled={invite.isPending}>
+          <Link2 />
           {t("practice.newLink")}
         </Button>
       </div>
       {fresh && (
-        <div className="flex flex-col gap-2 rounded-md border p-4" role="status">
-          <p className="text-sm font-medium">{t("practice.linkReady", { date: f.date(fresh.expiresAt) })}</p>
-          <div className="flex gap-2">
+        <div className="surface flex flex-col gap-3 rounded-2xl p-6 shadow-(--card-shadow)" role="status">
+          <p className="font-bold">{t("practice.linkReady", { date: f.date(fresh.expiresAt) })}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input readOnly value={linkOf(fresh.token)} aria-label={t("practice.link")} onFocus={(e) => e.target.select()} />
-            <Button variant="outline" onClick={() => void copy(linkOf(fresh.token))}>
+            <Button variant="secondary" className="shrink-0" onClick={() => void copy(linkOf(fresh.token))}>
+              {copied ? <Check /> : <Copy />}
               {copied ? t("practice.copied") : t("practice.copy")}
             </Button>
           </div>
@@ -86,14 +91,15 @@ function Invitations() {
         </div>
       )}
       {(invite.isError || revoke.isError || invitations.isError) && (
-        <p role="alert" className="text-sm text-destructive">
+        <Banner tone="error" role="alert">
           {t("error.generic")}
-        </p>
+        </Banner>
       )}
       {invitations.data && invitations.data.length > 0 ? (
-        <ul className="flex flex-col divide-y rounded-md border">
+        <Panel className="p-0">
+          <ul className="flex flex-col divide-y">
           {invitations.data.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+            <li key={i.id} className="flex min-h-14 items-center justify-between gap-3 px-5 py-2 text-sm">
               <span>
                 {t("practice.linkMade", { date: f.shortDate(i.createdAt) })} · <span className="text-muted-foreground">{t("practice.linkExpires", { date: f.shortDate(i.expiresAt) })}</span>
               </span>
@@ -111,7 +117,8 @@ function Invitations() {
               </Button>
             </li>
           ))}
-        </ul>
+          </ul>
+        </Panel>
       ) : (
         invitations.data && <p className="text-sm text-muted-foreground">{t("practice.noLinks")}</p>
       )}
@@ -131,20 +138,21 @@ function Members() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{t("practice.members")}</h2>
+        <h2 className="text-2xl">{t("practice.members")}</h2>
         <p className="text-sm text-muted-foreground">{t("practice.membersLead")}</p>
       </div>
       {remove.isError && (
-        <p role="alert" className="text-sm text-destructive">
+        <Banner tone="error" role="alert">
           {t("error.generic")}
-        </p>
+        </Banner>
       )}
       {members.data ? (
-        <ul className="flex flex-col divide-y rounded-md border">
+        <Panel className="p-0">
+          <ul className="flex flex-col divide-y">
           {members.data.map((m) => (
-            <li key={m.userId} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+            <li key={m.userId} className="flex min-h-14 items-center justify-between gap-3 px-5 py-2 text-sm">
               <span>
-                <span className="font-medium">{m.displayName}</span>{" "}
+                <span className="font-bold">{m.displayName}</span>{" "}
                 <span className="text-muted-foreground">
                   · {t(m.role === "owner" ? "home.role.owner" : "home.role.member")} · {t("practice.joined", { date: f.shortDate(m.joinedAt) })}
                 </span>
@@ -156,7 +164,8 @@ function Members() {
               )}
             </li>
           ))}
-        </ul>
+          </ul>
+        </Panel>
       ) : (
         <p>{t("common.loading")}</p>
       )}

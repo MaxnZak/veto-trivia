@@ -1,6 +1,7 @@
 import { DIFFICULTIES, DISCIPLINES, type CpdRecord, type CpdSession } from "@vet-rounds/domain"
 import { bandVerb, footer, OUTCOME_COUNT, outcomesPreamble, outcomeText } from "@vet-rounds/cpd"
 import { useEffect, useRef, useState } from "react"
+import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/input"
 import { useLabels } from "@/game/labels"
@@ -28,18 +29,20 @@ export function RecordSheet({ session, record, onPrint }: { readonly session: Cp
   const pct = f.percent(record.correct, record.faced)
 
   return (
-    <article className="record-sheet flex flex-col gap-6 rounded-lg border p-6 print:rounded-none print:border-0 print:p-0" aria-label={record.name}>
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-3 text-sm">
-        <span className="font-semibold">{t("app.name")}</span>
-        <span className="text-muted-foreground">
+    <article className="surface record-sheet flex flex-col gap-6 rounded-2xl p-8 shadow-(--card-shadow) print:gap-3 print:rounded-none print:p-0 print:shadow-none" aria-label={record.name}>
+      {/* On paper, the header is a felt-green band, printed in colour like a club score card. */}
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-3 text-sm [print-color-adjust:exact] print:border-0 print:bg-felt print:px-6 print:py-4 print:text-ivory">
+        <span className="font-display text-xl text-heading print:text-ivory">{t("app.name")}</span>
+        <span className="text-muted-foreground print:text-ivory">
           {t("record.id")} <span className="font-mono">{record.recordId}</span> · {t("record.issued", { stamp: f.stamp(session.issuedAt) })}
         </span>
       </header>
 
       <div className="flex items-start justify-between gap-4">
-        <h2 className="text-xl font-semibold">{t("record.title")}</h2>
+        <h2 className="text-2xl">{t("record.title")}</h2>
         {onPrint && (
           <Button size="sm" variant="outline" className="print:hidden" onClick={onPrint}>
+            <Printer />
             {t("record.printOne")}
           </Button>
         )}
@@ -75,7 +78,7 @@ export function RecordSheet({ session, record, onPrint }: { readonly session: Cp
 
       {record.outcomes.length > 0 && (
         <section className="flex flex-col gap-2 text-sm">
-          <h3 className="font-semibold">{t("record.outcomes")}</h3>
+          <h3 className="font-display text-lg text-heading">{t("record.outcomes")}</h3>
           <p className="text-muted-foreground">{outcomesPreamble(locale)}</p>
           <ul className="flex flex-col gap-1">
             {record.outcomes.map((o) => (
@@ -92,12 +95,12 @@ export function RecordSheet({ session, record, onPrint }: { readonly session: Cp
 
       {record.misses.length > 0 && (
         <section className="flex flex-col gap-2 text-sm">
-          <h3 className="font-semibold">{t("record.misses")}</h3>
+          <h3 className="font-display text-lg text-heading">{t("record.misses")}</h3>
           <p className="text-muted-foreground">{t("record.missesLead")}</p>
           <ol className="flex flex-col gap-3">
             {record.misses.map((m, i) => (
-              <li key={`${m.cardId}-${i}`} className="break-inside-avoid">
-                <p className="font-medium">{m.question}</p>
+              <li key={`${m.cardId}-${i}`} className="break-inside-avoid border-t pt-2">
+                <p className="font-bold">{m.question}</p>
                 {m.answer && (
                   <p>
                     <span className="text-muted-foreground">{t("game.answer")}:</span> {m.answer}
@@ -141,40 +144,40 @@ function Coverage({ record }: { readonly record: CpdRecord }) {
   const ratio = (x: { readonly correct: number; readonly faced: number } | undefined) => (x ? `${x.correct}/${x.faced}` : "—")
   return (
     <section className="flex flex-col gap-2 text-sm">
-      <h3 className="font-semibold">{t("record.coverage")}</h3>
+      <h3 className="font-display text-lg text-heading">{t("record.coverage")}</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums">
           <thead>
-            <tr className="border-b">
-              <th className="py-1 pr-2 font-medium">{t("record.discipline")}</th>
+            <tr className="border-b-2 border-felt">
+              <th className="py-2 pr-2 font-bold">{t("record.discipline")}</th>
               {DIFFICULTIES.map((b) => (
-                <th key={b} className="px-2 font-medium">
+                <th key={b} className="px-2 py-2 text-right font-bold">
                   {labels.difficulty(b)}
                 </th>
               ))}
-              <th className="px-2 font-medium">{t("record.total")}</th>
+              <th className="px-2 py-2 text-right font-bold">{t("record.total")}</th>
             </tr>
           </thead>
           <tbody>
             {disciplines.map((d) => (
               <tr key={d} className="border-b">
-                <td className="py-1 pr-2">{labels.discipline(d)}</td>
+                <td className="py-2 pr-2">{labels.discipline(d)}</td>
                 {DIFFICULTIES.map((b) => (
-                  <td key={b} className="px-2">
+                  <td key={b} className="px-2 text-right">
                     {ratio(cell(d, b))}
                   </td>
                 ))}
-                <td className="px-2 font-medium">{ratio(record.byDiscipline.find((x) => x.discipline === d))}</td>
+                <td className="px-2 text-right font-bold">{ratio(record.byDiscipline.find((x) => x.discipline === d))}</td>
               </tr>
             ))}
             <tr>
-              <td className="py-1 pr-2 font-medium">{t("record.total")}</td>
+              <td className="py-2 pr-2 font-bold">{t("record.total")}</td>
               {DIFFICULTIES.map((b) => (
-                <td key={b} className="px-2 font-medium">
+                <td key={b} className="px-2 text-right font-bold">
                   {ratio(record.byBand.find((x) => x.difficulty === b))}
                 </td>
               ))}
-              <td className="px-2 font-medium">{ratio(record)}</td>
+              <td className="px-2 text-right font-bold">{ratio(record)}</td>
             </tr>
           </tbody>
         </table>
@@ -222,7 +225,7 @@ function Reflection({ session, record }: { readonly session: CpdSession; readonl
   const id = `reflection-${record.recordId}`
   return (
     <section className="flex flex-col gap-2 text-sm">
-      <h3 className="font-semibold">
+      <h3 className="font-display text-lg text-heading">
         <label htmlFor={id}>{t("record.reflection")}</label>
       </h3>
       <p className="text-muted-foreground">{t("record.reflectionLead")}</p>

@@ -3,6 +3,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { flushSync } from "react-dom"
 import { useMe } from "@/api/queries"
+import { ArrowLeft, Download, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { RecordSheet } from "@/cpd/components/record-sheet"
 import { SyncState } from "@/cpd/components/sync-state"
@@ -42,12 +43,13 @@ function SessionRecords() {
   const owner = me.data?.membership?.role === "owner"
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3 print:hidden">
-        <Link to="/records" className="text-sm text-muted-foreground underline">
-          ← {t("records.back")}
+        <Link to="/records" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline">
+          <ArrowLeft className="size-4" />
+          {t("records.back")}
         </Link>
-        <h1 className="text-2xl font-semibold">{t("records.sessionTitle")}</h1>
+        <h1 className="text-[2.5rem] leading-tight">{t("records.sessionTitle")}</h1>
         <p className="text-sm">
           {t("records.sessionFacts", {
             activity: labels.challengeName(cpd.challenge),
@@ -61,9 +63,13 @@ function SessionRecords() {
         </p>
         <SyncState sessionId={cpd.id} />
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => window.print()}>{t("records.printAll")}</Button>
+          <Button onClick={() => window.print()}>
+            <Printer />
+            {t("records.printAll")}
+          </Button>
           {owner && (
             <Button variant="outline" onClick={() => download(`the-vet-rounds-cpd-${cpd.id}.csv`, toCsv([cpd], { timeZone: f.timeZone }), "text/csv;charset=utf-8")}>
+              <Download />
               {t("records.csv")}
             </Button>
           )}

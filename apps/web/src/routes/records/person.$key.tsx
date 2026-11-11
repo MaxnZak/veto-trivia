@@ -1,5 +1,6 @@
 import { recordsOf } from "@vet-rounds/cpd"
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
+import { ArrowLeft, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { RecordSheet } from "@/cpd/components/record-sheet"
 import { SyncState } from "@/cpd/components/sync-state"
@@ -24,19 +25,23 @@ function PersonalPack() {
   const hours = Math.round(entries.reduce((sum, e) => sum + e.session.hours, 0) * 100) / 100
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3 print:hidden">
-        <Link to="/records" className="text-sm text-muted-foreground underline">
-          ← {t("records.back")}
+        <Link to="/records" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline">
+          <ArrowLeft className="size-4" />
+          {t("records.back")}
         </Link>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-[2.5rem] leading-tight">
           {t("records.pack")}: {name}
         </h1>
         <p className="text-sm">{t("records.packFacts", { n: entries.length, hours: f.hours(hours) })}</p>
         <SyncState />
         {entries.length > 0 && (
           <div>
-            <Button onClick={() => window.print()}>{t("records.printAll")}</Button>
+            <Button onClick={() => window.print()}>
+            <Printer />
+            {t("records.printAll")}
+          </Button>
           </div>
         )}
       </div>
