@@ -27,7 +27,7 @@ vi.mock("@/lib/supabase", () => ({
 }))
 
 const { reportOutbox, flushReports } = await import("@/reports/outbox")
-const { AnswerBlock } = await import("@/game/components/question")
+const { AnswerBlock, CardActions } = await import("@/game/components/question")
 const { I18nProvider } = await import("@/i18n")
 const { SessionProvider } = await import("@/lib/auth")
 
@@ -75,6 +75,7 @@ describe("ADM-50 reporting from the game", () => {
         <SessionProvider>
           <I18nProvider>
             <AnswerBlock card={card} />
+            <CardActions card={card} />
           </I18nProvider>
         </SessionProvider>
       </QueryClientProvider>,

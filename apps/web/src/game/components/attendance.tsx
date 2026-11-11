@@ -1,7 +1,9 @@
 import type { GameState } from "@vet-rounds/domain"
 import { hoursOf } from "@vet-rounds/cpd"
 import { useState } from "react"
+import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { useCpdFormat } from "@/cpd/format"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
@@ -28,46 +30,57 @@ export function Attendance({ state, onCreate, onSkip }: { readonly state: GameSt
   const minutes = Math.round(Math.max(0, end - state.session.startedAt) / 60_000)
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t("attendance.kicker")}</p>
-      <h2 className="text-2xl font-semibold">{t("attendance.title")}</h2>
-      <p className="text-sm">
-        {t("attendance.facts", { activity: labels.challengeName(state.challenge), date: f.date(state.session.startedAt), mins: minutes, id: state.session.id })}
-        {" · "}
-        {f.hours(hoursOf(end - state.session.startedAt))}
-      </p>
-      <p className="text-sm text-muted-foreground">{t("attendance.lead")}</p>
+    <div className="flex justify-center">
+      <Card className="w-full max-w-[860px] -rotate-[0.3deg] gap-4">
+        <p className="text-sm font-semibold text-muted-foreground">{t("attendance.kicker")}</p>
+        <h2 className="text-[2.5rem]">{t("attendance.title")}</h2>
+        <p>
+          {t("attendance.facts", { activity: labels.challengeName(state.challenge), date: f.date(state.session.startedAt), mins: minutes, id: state.session.id })}
+          {" · "}
+          {f.hours(hoursOf(end - state.session.startedAt))}
+        </p>
+        <p className="text-muted-foreground">{t("attendance.lead")}</p>
 
-      <ul className="flex flex-col gap-2">
-        {state.players.map((p) => {
-          const at = confirmations[p.id]
-          return (
-            <li key={p.id}>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={at !== undefined}
-                onClick={() => toggle(p.id)}
-                className={cn("flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left", at !== undefined && "border-primary bg-primary/5")}
-              >
-                <span>
-                  <span className="block font-medium">{p.name}</span>
-                  <span className="text-xs text-muted-foreground">{t("attendance.questions", { n: p.history.length })}</span>
-                </span>
-                <span className="text-sm">{at !== undefined ? `✓ ${t("attendance.tookPart")} · ${f.time(at)}` : t("attendance.tapToConfirm")}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+        <ul className="flex flex-col gap-3">
+          {state.players.map((p) => {
+            const at = confirmations[p.id]
+            const on = at !== undefined
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() => toggle(p.id)}
+                  className={cn(
+                    "flex min-h-[72px] w-full cursor-pointer items-center gap-4 rounded-2xl border-2 py-2 pr-5 pl-2 text-left transition-[border-color,background-color] duration-150 ease-ui",
+                    on ? "border-success bg-[#e6f4ea]" : "border-[#d6cdb2] bg-ivory-raised hover:border-felt",
+                  )}
+                >
+                  <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-full font-display text-xl text-ivory", on ? "bg-success" : "bg-felt")}>
+                    {on ? <Check className="size-6" /> : p.name.slice(0, 1)}
+                  </span>
+                  <span className="flex flex-1 flex-col">
+                    <span className="text-[22px] leading-tight font-bold">{p.name}</span>
+                    <span className="text-sm text-muted-foreground">{t("attendance.questions", { n: p.history.length })}</span>
+                  </span>
+                  <span className="text-sm font-bold">{on ? `${t("attendance.tookPart")} · ${f.time(at)}` : t("attendance.tapToConfirm")}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
 
-      <p className="text-xs text-muted-foreground">{t("attendance.unconfirmedNote")}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onCreate(confirmations)}>{t("attendance.create", { n: confirmed, all: state.players.length })}</Button>
-        <Button variant="ghost" onClick={onSkip}>
-          {t("attendance.skip")}
-        </Button>
-      </div>
-    </section>
+        <p className="text-sm text-muted-foreground">{t("attendance.unconfirmedNote")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="lg" onClick={() => onCreate(confirmations)}>
+            {t("attendance.create", { n: confirmed, all: state.players.length })}
+          </Button>
+          <Button variant="ghost" onClick={onSkip}>
+            {t("attendance.skip")}
+          </Button>
+        </div>
+      </Card>
+    </div>
   )
 }

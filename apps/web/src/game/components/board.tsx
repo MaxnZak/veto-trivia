@@ -1,13 +1,19 @@
 import { DIFFICULTIES, DISCIPLINES, POINTS, type Card, type GameState } from "@vet-rounds/domain"
 import { pileKey, pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
+import { Dices } from "lucide-react"
 import type { ReactNode } from "react"
+import { Chip, ChipStack } from "@/components/game/chip"
+import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
+import { CardBack, PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
+import { Card as Sheet } from "@/components/ui/card"
 import { useI18n } from "@/i18n"
+import { cn } from "cn"
+import type { Act } from "../act"
 import { useLabels } from "../labels"
 import { useKeys } from "../use-keys"
-import { AnswerBlock, QuestionPanel } from "./question"
-
-import type { Act } from "../act"
+import { localeOf } from "../view"
+import { AnswerBlock, CardActions, GAME_CARD, OptionList, QuestionPanel } from "./question"
 
 interface Props {
   readonly state: GameState
@@ -19,7 +25,11 @@ interface Props {
   readonly recordsSlot?: ReactNode
 }
 
-/** The centre of the screen: one view per engine phase (SPEC §4.4). */
+/*
+ * The centre of the table (Tapis): one view per engine phase (SPEC §4.4).
+ * The card is the only ivory object here; decisions of the table (whose turn,
+ * which discipline, who buzzed in) are laid directly on the felt.
+ */
 export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlot }: Props) {
   const card = state.turn.card ? byId.get(state.turn.card.id) : undefined
   switch (state.phase) {
@@ -48,9 +58,17 @@ export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlo
   }
 }
 
-function Holder({ state }: { readonly state: GameState }) {
-  return <>{state.players.find((p) => p.id === state.turn.holderId)?.name}</>
+/** A decision of the table, laid on the felt. */
+function Stage({ children, className, label }: { readonly children: ReactNode; readonly className?: string; readonly label?: string }) {
+  return (
+    <section className={cn("flex w-full max-w-[640px] flex-col gap-6", className)} aria-label={label}>
+      {children}
+    </section>
+  )
 }
+
+/** A choice set on the felt: an ivory tile. */
+const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivory p-4 text-[17px] font-bold text-ink shadow-[0_5px_0_var(--felt-night)] transition-[transform,box-shadow] duration-150 ease-ui active:translate-y-1 active:shadow-[0_1px_0_var(--felt-night)] [.light_&]:border [.light_&]:bg-white [.light_&]:shadow-[0_4px_0_#d6cdb2]"
 
 function TurnStart({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
@@ -58,18 +76,20 @@ function TurnStart({ state, act }: { readonly state: GameState; readonly act: Ac
   const go = () => act(bonus ? { type: "beginBonusChoice" } : { type: "roll" })
   useKeys({ primary: go })
   return (
-    <section className="flex flex-col items-start gap-4">
-      <p className="text-sm text-muted-foreground">
+    <Stage>
+      <p className="text-muted-foreground">
         {bonus ? t("game.bonusIntro") : state.turn.streak > 1 ? t("game.streak", { n: state.turn.streak, limit: state.rules.streakLimit }) : t("game.roundTurn", { n: state.round })}
       </p>
-      <h2 className="text-3xl font-bold">
-        <Holder state={state} />
-      </h2>
-      <p>{bonus ? (state.soloDiscipline ? t("game.bonusPickDifficulty") : t("game.bonusPick")) : state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")}</p>
-      <Button size="lg" onClick={go}>
-        {bonus ? t("game.chooseCard") : state.soloDiscipline ? t("game.throwDie") : t("game.throwDice")}
-      </Button>
-    </section>
+      <h2 className="text-[4.5rem]">{state.players.find((p) => p.id === state.turn.holderId)?.name}</h2>
+      <p className="max-w-[560px] text-lg text-muted-foreground">{bonus ? (state.soloDiscipline ? t("game.bonusPickDifficulty") : t("game.bonusPick")) : state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button size="lg" onClick={go}>
+          {!bonus && <Dices />}
+          {bonus ? t("game.chooseCard") : state.soloDiscipline ? t("game.throwDie") : t("game.throwDice")}
+        </Button>
+        <span className="text-sm text-muted-foreground">{t("game.keysHint")}</span>
+      </div>
+    </Stage>
   )
 }
 
@@ -77,17 +97,18 @@ function ChooseDiscipline({ state, act }: { readonly state: GameState; readonly 
   const { t } = useI18n()
   const labels = useLabels()
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold">{t("game.yourChoice")}</h2>
-      <p>{state.turn.isBonus ? t("game.pickAnyDiscipline") : t("game.dieChoseDiscipline")}</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <Stage>
+      <p className="text-muted-foreground">{t("game.yourChoice")}</p>
+      <h2 className="text-[2.5rem]">{state.turn.isBonus ? t("game.pickAnyDiscipline") : t("game.dieChoseDiscipline")}</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {DISCIPLINES.map((d) => (
-          <Button key={d} variant="outline" onClick={() => act({ type: "chooseDiscipline", discipline: d })}>
-            {labels.discipline(d)}
-          </Button>
+          <button key={d} type="button" className={tile} onClick={() => act({ type: "chooseDiscipline", discipline: d })}>
+            <DisciplineIcon discipline={d} className="size-[52px]" />
+            <span>{labels.discipline(d)}</span>
+          </button>
         ))}
       </div>
-    </section>
+    </Stage>
   )
 }
 
@@ -101,91 +122,89 @@ function ChooseDifficulty({ state, act }: { readonly state: GameState; readonly 
   const goal = progressOf(state, holder).find((g) => g.discipline === discipline)
   const need = goal ? goal.need - goal.have : 0
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold">{t("game.yourChoice")}</h2>
-      <p>
+    <Stage>
+      <p className="text-muted-foreground">{t("game.yourChoice")}</p>
+      <h2 className="text-[2.5rem]">
         {labels.discipline(discipline)} — {need > 0 ? t("game.needPoints", { n: need }) : t("game.alreadyBanked")}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
+      </h2>
+      <div className="grid gap-4 sm:grid-cols-2">
         {DIFFICULTIES.map((d) => {
           const left = state.deck[pileKey(discipline, d)]?.length ?? 0
           return (
-            <Button key={d} variant="outline" className="h-auto flex-col items-start py-3" onClick={() => act({ type: "chooseDifficulty", difficulty: d })}>
-              <span className="font-semibold">
-                {labels.difficulty(d)} · +{POINTS[d]}
+            <button key={d} type="button" className={cn(tile, "flex-row justify-start gap-4 text-left")} onClick={() => act({ type: "chooseDifficulty", difficulty: d })}>
+              <Chip difficulty={d} size={56} />
+              <span className="flex flex-col">
+                <span>
+                  {labels.difficulty(d)} · +{POINTS[d]}
+                </span>
+                <span className="text-sm font-medium text-[#5f5a4c]">
+                  {need > 0 && POINTS[d] >= need ? `${t("game.finishesIt")} · ` : ""}
+                  {t("game.cardsLeft", { n: left })}
+                </span>
               </span>
-              <span className="text-xs text-muted-foreground">
-                {need > 0 && POINTS[d] >= need ? `${t("game.finishesIt")} · ` : ""}
-                {t("game.cardsLeft", { n: left })}
-              </span>
-            </Button>
+            </button>
           )
         })}
       </div>
-    </section>
+    </Stage>
   )
 }
 
+/** The dice have spoken: the card waits face down on the table (SPEC JEU-05). */
 function Ready({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
   const labels = useLabels()
-  const holder = state.players.find((p) => p.id === state.turn.holderId)
   const draw = () => act({ type: "draw" })
   useKeys({ primary: draw })
-  const { discipline, difficulty, dice } = state.turn
+  const { discipline, difficulty } = state.turn
   return (
-    <section className="flex flex-col items-start gap-4">
-      {dice && (
-        <p className="text-sm text-muted-foreground" aria-label={t("game.dice")}>
-          {dice.discipline !== null && `${dice.discipline === "choose" ? t("game.choiceFace") : labels.discipline(dice.discipline)} · `}
-          {dice.difficulty === "choose" ? t("game.choiceFace") : labels.difficulty(dice.difficulty)}
-        </p>
-      )}
-      <h2 className="text-2xl font-semibold">
-        {discipline && labels.discipline(discipline)} · {difficulty && `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})`}
-      </h2>
-      <div className="flex flex-wrap gap-2">
+    <section className="flex w-full flex-col items-center gap-5" aria-label={t("game.dice")}>
+      <CardBack className={GAME_CARD} />
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <span className="text-muted-foreground">
+          {discipline && labels.discipline(discipline)} · {difficulty && `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})`}
+        </span>
         <Button size="lg" onClick={draw}>
           {t("game.draw")}
         </Button>
-        {holder && holder.escapes > 0 && (
-          <Button variant="outline" onClick={() => act({ type: "escape" })}>
-            {t("game.escape", { n: holder.escapes })}
-          </Button>
-        )}
       </div>
     </section>
   )
 }
 
-function PlayerPicker({ state, title, lead, onPick, onCancel, cancelLabel }: {
+function PlayerPicker({ state, title, lead, onPick, onCancel, cancelLabel, kicker }: {
   readonly state: GameState
   readonly title: string
   readonly lead: string
   readonly onPick: (id: string) => void
   readonly onCancel: () => void
   readonly cancelLabel: string
+  readonly kicker?: ReactNode
 }) {
   const others = state.players.filter((p) => p.id !== state.turn.holderId)
   useKeys({ primary: onCancel })
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <p>{lead}</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <Stage>
+      {kicker}
+      <h2 className="text-[2.5rem]">{title}</h2>
+      <p className="max-w-[560px] text-lg text-muted-foreground">{lead}</p>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {others.map((p) => (
-          <Button key={p.id} variant="outline" className="h-auto flex-col py-3" onClick={() => onPick(p.id)}>
+          <button key={p.id} type="button" className={tile} onClick={() => onPick(p.id)}>
+            <span aria-hidden="true" className="grid size-16 place-items-center rounded-full bg-felt font-display text-3xl text-ivory">
+              {p.name.slice(0, 1)}
+            </span>
             <span>{p.name}</span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm font-medium text-[#5f5a4c] tabular-nums">
               {pointsHave(state, p)}/{pointsNeeded(state)}
             </span>
-          </Button>
+          </button>
         ))}
       </div>
       <Button variant="ghost" className="self-start" onClick={onCancel}>
         {cancelLabel}
       </Button>
-    </section>
+    </Stage>
   )
 }
 
@@ -209,6 +228,7 @@ function StealPick({ state, act }: { readonly state: GameState; readonly act: Ac
   return (
     <PlayerPicker
       state={state}
+      kicker={<span className="inline-flex h-8 items-center self-start rounded-lg bg-brass px-3 text-sm font-bold text-ink">{t("game.steal")}</span>}
       title={t("game.upForGrabs")}
       lead={t("game.upForGrabsLead", { p: labels.player(state.players, state.turn.holderId) })}
       onPick={(stealerId) => act({ type: "pickStealer", stealerId })}
@@ -223,16 +243,21 @@ function MonkeyJudge({ state, act }: { readonly state: GameState; readonly act: 
   const labels = useLabels()
   const helper = labels.player(state.players, state.turn.helperId)
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold">{t("game.didHelp", { helper })}</h2>
-      <p>{t("game.didHelpLead", { helper })}</p>
-      <div className="flex gap-2">
-        <Button onClick={() => act({ type: "judgeHelper", helped: true })}>{t("game.helpedYes")}</Button>
-        <Button variant="secondary" onClick={() => act({ type: "judgeHelper", helped: false })}>
+    <Stage>
+      <div className="flex items-center gap-4">
+        <GameIcon name="monkey" className="size-16 text-ivory [.light_&]:text-felt" />
+        <h2 className="text-[2.5rem]">{t("game.didHelp", { helper })}</h2>
+      </div>
+      <p className="max-w-[560px] text-lg text-muted-foreground">{t("game.didHelpLead", { helper })}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button size="lg" variant="success" onClick={() => act({ type: "judgeHelper", helped: true })}>
+          {t("game.helpedYes")}
+        </Button>
+        <Button size="lg" variant="secondary" onClick={() => act({ type: "judgeHelper", helped: false })}>
           {t("game.helpedNo")}
         </Button>
       </div>
-    </section>
+    </Stage>
   )
 }
 
@@ -242,72 +267,98 @@ const nextName = (state: GameState): string => {
   return state.players.find((p) => p.id === id)?.name ?? ""
 }
 
+/** The card stays on the table, answer printed; the outcome is on the felt below (SPEC JEU-07). */
 function TurnEnd({ state, card, act }: { readonly state: GameState; readonly card: Card | undefined; readonly act: Act }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const labels = useLabels()
   const turn = state.turn
   const next = () => act({ type: "next" })
   useKeys({ primary: next })
   const stolen = turn.steal?.result === "correct"
-  const points = turn.difficulty ? POINTS[turn.difficulty] : 0
-  const headline =
-    turn.result === "correct"
-      ? t("game.wonPoints", { n: points })
-      : stolen
-        ? t("game.stoleIt", { p: labels.player(state.players, turn.steal?.stealerId ?? null) })
-        : t("game.noCard")
+  const won = turn.result === "correct"
+  const headline = won ? t("game.wonPoints", { n: turn.difficulty ? POINTS[turn.difficulty] : 0 }) : stolen ? t("game.stoleIt", { p: labels.player(state.players, turn.steal?.stealerId ?? null) }) : t("game.noCard")
+  const view = card ? localeOf(card, locale) : null
+  const picked = (stolen ? turn.steal?.attempts : turn.attempts)?.at(-1)
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-3xl font-bold">{headline}</h2>
+    <section className="flex w-full flex-col items-center gap-4" aria-label={headline}>
+      {card && view && turn.discipline && turn.difficulty && (
+        <PlayingCard discipline={turn.discipline} difficulty={turn.difficulty} className={GAME_CARD}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <p className="text-[15px] text-muted-foreground">
+              {labels.player(state.players, turn.holderId)} · {labels.discipline(turn.discipline)} · {labels.difficulty(turn.difficulty)}
+            </p>
+            <h2 className="text-[1.25rem] text-heading">{view.prompt}</h2>
+            {view.choices && <OptionList view={view} picked={picked} revealed disabled />}
+            <AnswerBlock card={card} missed={!won && !stolen} />
+          </div>
+        </PlayingCard>
+      )}
       {turn.substitutedFrom && <p className="text-sm text-muted-foreground">{t("game.substituted", { requested: labels.difficulty(turn.substitutedFrom) })}</p>}
-      {card && <AnswerBlock card={card} />}
-      <Button size="lg" className="self-start" onClick={next}>
-        {t("game.next", { p: nextName(state) })}
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        <span className="flex items-center gap-3">
+          <span className="font-display text-[2.5rem] leading-none text-heading">{headline}</span>
+          {(won || stolen) && turn.difficulty && <Chip difficulty={turn.difficulty} size={52} />}
+        </span>
+        <Button size="lg" onClick={next}>
+          {t("game.next", { p: nextName(state) })}
+        </Button>
+      </div>
+      {card && <CardActions card={card} />}
     </section>
   )
 }
 
-/** End of the game: the winner and the table, ranked by points (SPEC JEU-90, JEU-91). */
+/** End of the game: the winner and the table, ranked by points, on a score card (SPEC JEU-90, JEU-91). */
 function GameOver({ state, onPlayAgain, onChangeSetup, recordsSlot }: { readonly state: GameState; readonly onPlayAgain: () => void; readonly onChangeSetup: () => void; readonly recordsSlot: ReactNode }) {
   const { t } = useI18n()
   const labels = useLabels()
   const ranked = [...state.players].sort((a, b) => pointsHave(state, b) - pointsHave(state, a))
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{state.phase === "victory" ? t("game.challengeComplete") : t("game.gameEnded")}</p>
-      {state.winnerId && <h2 className="text-3xl font-bold">{labels.player(state.players, state.winnerId)}</h2>}
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr>
-            <th className="py-1">{t("game.player")}</th>
-            <th>{t("game.points")}</th>
-            <th>{t("game.correct")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ranked.map((p) => (
-            <tr key={p.id} className="border-t">
-              <td className="py-1">{p.name}</td>
-              <td>
-                {pointsHave(state, p)}/{pointsNeeded(state)}
-              </td>
-              <td>
-                {p.correct}/{p.answered}
-              </td>
+    <Stage className="max-w-[720px]">
+      <p className="text-muted-foreground">{state.phase === "victory" ? t("game.challengeComplete") : t("game.gameEnded")}</p>
+      {state.winnerId && (
+        <div className="flex items-center gap-4">
+          <GameIcon name="trophyCup" className="size-20 text-brass" />
+          <h2 className="text-[4.5rem]">{labels.player(state.players, state.winnerId)}</h2>
+        </div>
+      )}
+      <Sheet className="gap-2 p-6">
+        <table className="w-full text-left tabular-nums">
+          <thead>
+            <tr className="border-b-2 border-felt text-sm text-muted-foreground">
+              <th className="py-2 font-semibold">{t("game.player")}</th>
+              <th className="font-semibold">{t("game.points")}</th>
+              <th className="font-semibold">{t("game.correct")}</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {recordsSlot}
-      <div className="flex flex-wrap gap-2">
-        <Button variant={recordsSlot ? "outline" : "default"} onClick={onPlayAgain}>
+          </thead>
+          <tbody>
+            {ranked.map((p) => (
+              <tr key={p.id} className="border-b last:border-b-0">
+                <td className="py-3 font-bold">{p.name}</td>
+                <td>
+                  {pointsHave(state, p)}/{pointsNeeded(state)}
+                </td>
+                <td>
+                  {p.correct}/{p.answered}
+                </td>
+                <td>
+                  <ChipStack points={pointsHave(state, p)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Sheet>
+      <div className="flex flex-wrap items-center gap-3">
+        {recordsSlot}
+        <Button variant={recordsSlot ? "secondary" : "default"} onClick={onPlayAgain}>
           {t("game.playAgain")}
         </Button>
-        <Button variant="outline" onClick={onChangeSetup}>
+        <Button variant="ghost" onClick={onChangeSetup}>
           {t("game.changeSetup")}
         </Button>
       </div>
-    </section>
+    </Stage>
   )
 }

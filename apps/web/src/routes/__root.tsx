@@ -1,4 +1,4 @@
-import { createRootRoute, Link, Outlet } from "@tanstack/react-router"
+import { createRootRoute, Link, Outlet, useLocation } from "@tanstack/react-router"
 import { useAdminReports, useMe } from "@/api/queries"
 import { ConfirmProvider } from "@/components/confirm"
 import { LanguageSwitch } from "@/components/language-switch"
@@ -7,6 +7,7 @@ import { useCpdAccount } from "@/cpd/account"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
 import { NoticeBar } from "@/lib/notice"
+import { cn } from "cn"
 import { UpdateBanner } from "@/lib/update-banner"
 
 export const Route = createRootRoute({ component: Root })
@@ -21,6 +22,8 @@ function Root() {
   const reports = useAdminReports(isAdmin)
   const unread = reports.data?.filter((r) => r.status === "new").length ?? 0
   useCpdAccount()
+  // The game and the admin space lay things side by side: they get a wider table.
+  const wide = useLocation({ select: (l) => l.pathname.startsWith("/game") || l.pathname.startsWith("/admin") })
   return (
     <ConfirmProvider>
       <div className="min-h-dvh">
@@ -59,7 +62,7 @@ function Root() {
         </header>
         <UpdateBanner />
         <NoticeBar />
-        <main className="mx-auto w-full max-w-5xl px-6 py-8 print:max-w-none print:p-0">
+        <main className={cn("mx-auto w-full px-6 py-8 print:max-w-none print:p-0", wide ? "max-w-[1440px]" : "max-w-5xl")}>
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground print:hidden">

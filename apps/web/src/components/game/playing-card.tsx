@@ -35,7 +35,7 @@ export function PlayingCard({
     <article
       className={cn(
         "surface relative flex aspect-[5/7] -rotate-[0.6deg] flex-col rounded-3xl shadow-[0_10px_0_var(--felt-night),0_24px_44px_rgb(0_0_0/0.35)] [.light_&]:shadow-[0_2px_0_#d6cdb2,0_18px_40px_rgb(26_23_18/0.1)]",
-        small ? "gap-2 px-7 py-8" : "gap-4 px-[60px] pt-[60px] pb-14",
+        small ? "gap-2 px-7 py-8" : "gap-4 px-14 pt-14 pb-12 lg:px-[60px] lg:pt-[60px] lg:pb-14",
         className,
       )}
       style={style}

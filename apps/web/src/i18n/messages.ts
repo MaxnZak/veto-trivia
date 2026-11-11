@@ -513,6 +513,10 @@ const en = {
   "footer.iconCredits": "Game engravings by Lorc and Delapouite,",
   "onboarding.kicker": "First sign-in",
   "setup.summaryPlayers": "{n} players",
+  "game.token.monkey": "Monkey",
+  "game.token.escape": "Escape",
+  "game.keysHint": "Space or Enter",
+  "game.disciplineOnTable": "{d}, on the table",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -1027,6 +1031,10 @@ const fr: Messages = {
   "footer.iconCredits": "Gravures du jeu : Lorc et Delapouite,",
   "onboarding.kicker": "Première connexion",
   "setup.summaryPlayers": "{n} joueurs",
+  "game.token.monkey": "Singe",
+  "game.token.escape": "Échappatoire",
+  "game.keysHint": "Espace ou Entrée",
+  "game.disciplineOnTable": "{d}, posée sur le tapis",
 }
 
 const es: Messages = {
@@ -1538,6 +1546,10 @@ const es: Messages = {
   "footer.iconCredits": "Grabados del juego: Lorc y Delapouite,",
   "onboarding.kicker": "Primer inicio de sesión",
   "setup.summaryPlayers": "{n} jugadores",
+  "game.token.monkey": "Mono",
+  "game.token.escape": "Escape",
+  "game.keysHint": "Espacio o Intro",
+  "game.disciplineOnTable": "{d}, sobre el tapete",
 }
 
 export const MESSAGES = { en, fr, es } as const

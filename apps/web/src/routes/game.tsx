@@ -7,7 +7,12 @@ import { cpdStore, useCpdCopy } from "@/cpd/store"
 import { requestSync } from "@/cpd/sync"
 import type { Act } from "@/game/act"
 import { Attendance, type Confirmations } from "@/game/components/attendance"
+import { Info } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
+import { Card as Sheet } from "@/components/ui/card"
 import { Board } from "@/game/components/board"
+import { DiceTray } from "@/game/components/dice-tray"
+import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
 import { useCards } from "@/game/cards"
 import { gameStore, useSavedGame } from "@/game/store"
@@ -23,6 +28,7 @@ export const Route = createFileRoute("/game")({ component: Game })
 /** The shared screen during play (SPEC §4), and the way to the CPD records (§7). */
 function Game() {
   const { t, locale } = useI18n()
+  const labels = useLabels()
   const saved = useSavedGame()
   const cards = useCards(saved?.source ?? "demo", !!saved)
   const copy = useCpdCopy()
@@ -108,12 +114,9 @@ function Game() {
   }
 
   const recordsSlot = demo ? (
-    <p className="rounded-md border p-3 text-sm">
-      {t("game.demoNoRecords")}{" "}
-      <Link to="/" className="underline">
-        {t("landing.signIn")}
-      </Link>
-    </p>
+    <Banner icon={<Info />} className="w-full" actions={<Button size="sm" variant="secondary" asChild><Link to="/">{t("landing.signIn")}</Link></Button>}>
+      {t("game.demoNoRecords")}
+    </Banner>
   ) : recorded ? (
     <Button asChild>
       <Link to="/records/$sessionId" params={{ sessionId: state.session.id }}>
@@ -121,7 +124,9 @@ function Game() {
       </Link>
     </Button>
   ) : answered ? (
-    <Button onClick={() => setStep("attendance")}>{t("game.createRecords")}</Button>
+    <Button size="lg" onClick={() => setStep("attendance")}>
+      {t("game.createRecords")}
+    </Button>
   ) : null
 
   if (step === "attendance" && over) {
@@ -138,59 +143,65 @@ function Game() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            {t("game.round", { n: state.round })}
-            {demo && ` · ${t("game.demoBadge")}`}
-          </span>
-          {!over && step === "play" && (
-            <Button size="sm" variant="ghost" onClick={() => void quit()}>
-              {t("game.quit")}
-            </Button>
-          )}
-        </div>
-        {step === "ending" && !over ? (
-          <section className="flex flex-col gap-3 rounded-md border p-4" aria-label={t("game.quit")}>
-            <h2 className="font-semibold">{t("game.endTitle")}</h2>
-            <p className="text-sm text-muted-foreground">{t("game.endLead")}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                onClick={() => {
-                  act({ type: "endGame" })
-                  setStep("attendance")
-                }}
-              >
-                {t("game.endWithRecords")}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setDeclined(true)
-                  act({ type: "endGame" })
-                  setStep("play")
-                }}
-              >
-                {t("game.endWithoutRecords")}
-              </Button>
-              <Button variant="ghost" onClick={() => setStep("play")}>
-                {t("game.keepPlaying")}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="text-[15px] text-muted-foreground">
+          {t("game.round", { n: state.round })} · {labels.challengeName(state.challenge)}
+          {demo && ` · ${t("game.demoBadge")}`}
+        </span>
+        <span className="flex-1" />
+        {!over && step === "play" && (
+          <Button size="sm" variant="ghost" onClick={() => void quit()}>
+            {t("game.quit")}
+          </Button>
         )}
       </div>
-      <aside className="flex flex-col gap-6">
-        <ChallengeProgress state={state} />
-        <PlayersRail state={state} />
-        <div>
-          <h3 className="mb-2 text-sm font-medium">{t("game.tableTalk")}</h3>
-          <TableTalk state={state} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]">
+        <DiceTray state={state} act={act} className="hidden lg:flex" />
+        <div className="flex min-w-0 flex-col items-center gap-4">
+          {step === "ending" && !over ? (
+            <Sheet className="w-full max-w-xl -rotate-[0.4deg]" role="dialog" aria-label={t("game.endTitle")}>
+              <h2 className="text-[1.75rem]">{t("game.endTitle")}</h2>
+              <p>{t("game.endLead")}</p>
+              <div className="flex flex-wrap justify-end gap-3">
+                <Button variant="ghost" onClick={() => setStep("play")}>
+                  {t("game.keepPlaying")}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setDeclined(true)
+                    act({ type: "endGame" })
+                    setStep("play")
+                  }}
+                >
+                  {t("game.endWithoutRecords")}
+                </Button>
+                <Button
+                  onClick={() => {
+                    act({ type: "endGame" })
+                    setStep("attendance")
+                  }}
+                >
+                  {t("game.endWithRecords")}
+                </Button>
+              </div>
+            </Sheet>
+          ) : (
+            <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
+          )}
+          {!over && <DiceTray compact state={state} act={act} className="lg:hidden" />}
         </div>
-      </aside>
+        <aside className="flex flex-col gap-4">
+          <h2 className="text-[1.375rem]">{t("game.players")}</h2>
+          <PlayersRail state={state} />
+          <ChallengeProgress state={state} />
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold text-muted-foreground">{t("game.tableTalk")}</h3>
+            <TableTalk state={state} />
+          </div>
+        </aside>
+      </div>
     </div>
   )
 }

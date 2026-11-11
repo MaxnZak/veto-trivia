@@ -1,5 +1,8 @@
 import type { GameEvent, GameState } from "@vet-rounds/domain"
 import { pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
+import { ChipStack } from "@/components/game/chip"
+import { DisciplineIcon } from "@/components/game/game-icon"
+import { Panel } from "@/components/ui/panel"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import { useLabels } from "../labels"
@@ -8,45 +11,71 @@ import { useLabels } from "../labels"
 export const spotlightId = (state: GameState): string =>
   state.phase === "stealAnswer" && state.turn.steal?.stealerId ? state.turn.steal.stealerId : state.turn.holderId
 
-/** Every player's progress and helps (SPEC JEU-80..82). */
+/**
+ * Every player at the table (SPEC JEU-80..82): their points as a stack of
+ * chips and as a figure. The player on the spot is ringed in brass, and only
+ * their figure is brass: the accent stays rare.
+ */
 export function PlayersRail({ state }: { readonly state: GameState }) {
   const { t } = useI18n()
   const active = spotlightId(state)
   const need = pointsNeeded(state)
   return (
     <ul className="flex flex-col gap-2" aria-label={t("game.players")}>
-      {state.players.map((p) => (
-        <li key={p.id} className={cn("rounded-md border p-2", p.id === active && "border-primary")} aria-current={p.id === active}>
-          <div className="flex justify-between font-medium">
-            <span>{p.name}</span>
-            <span>
-              {pointsHave(state, p)}/{need}
+      {state.players.map((p) => {
+        const on = p.id === active
+        const have = pointsHave(state, p)
+        return (
+          <li
+            key={p.id}
+            aria-current={on}
+            className={cn(
+              "grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-2xl border-2 bg-felt-night px-3 py-2 text-ivory [.light_&]:bg-ivory-raised [.light_&]:text-ink",
+              on ? "border-brass [.light_&]:border-felt" : "border-transparent [.light_&]:border-border",
+            )}
+          >
+            <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-ivory font-display text-lg text-felt [.light_&]:bg-felt [.light_&]:text-ivory">
+              {p.name.slice(0, 1)}
             </span>
-          </div>
-          <div className="text-xs text-muted-foreground">{t("game.helps", { monkeys: p.monkeys, escapes: p.escapes })}</div>
-        </li>
-      ))}
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="truncate font-bold">{p.name}</span>
+              <ChipStack points={have} size={20} />
+            </span>
+            <span className={cn("font-display text-[1.75rem] leading-none tabular-nums", on && "text-brass [.light_&]:text-felt")}>
+              {have}
+              <small className="text-sm text-muted-foreground">/{need}</small>
+            </span>
+            <span className="sr-only">{t("game.helps", { monkeys: p.monkeys, escapes: p.escapes })}</span>
+          </li>
+        )
+      })}
     </ul>
   )
 }
 
-/** The spotlight player's goals, discipline by discipline (SPEC JEU-81). */
+/** The spotlight player's goals, a bar per discipline in its own colour (SPEC JEU-81). */
 export function ChallengeProgress({ state }: { readonly state: GameState }) {
   const labels = useLabels()
   const player = state.players.find((p) => p.id === spotlightId(state))
   if (!player) return null
   return (
-    <div className="flex flex-col gap-1">
-      <div className="font-medium">{labels.challengeName(state.challenge)}</div>
+    <Panel className="flex flex-col gap-2">
+      <span className="text-sm font-semibold text-muted-foreground">{labels.challengeName(state.challenge)}</span>
       {progressOf(state, player).map((g) => (
-        <div key={g.discipline} className="flex justify-between text-sm">
-          <span>{labels.discipline(g.discipline)}</span>
-          <span className={cn(g.done && "font-semibold")}>
-            {g.have}/{g.need}
+        <div key={g.discipline} className="grid grid-cols-[32px_88px_1fr_40px] items-center gap-2 text-[15px] font-semibold">
+          <span className="grid size-8 place-items-center rounded-lg bg-ivory [.light_&]:border [.light_&]:bg-white">
+            <DisciplineIcon discipline={g.discipline} className="size-[22px]" />
           </span>
+          <span className="truncate">{labels.discipline(g.discipline)}</span>
+          <span className="h-3 overflow-hidden rounded-full bg-felt [.light_&]:bg-[#e9e2cd]" role="progressbar" aria-label={labels.discipline(g.discipline)} aria-valuemin={0} aria-valuemax={g.need} aria-valuenow={Math.min(g.have, g.need)}>
+            <i className="block h-full rounded-full" style={{ width: `${Math.min(100, (g.have / g.need) * 100)}%`, background: `var(--${g.discipline})` }} />
+          </span>
+          <b className={cn("text-right tabular-nums", g.done && "text-brass [.light_&]:text-felt")}>
+            {g.have}/{g.need}
+          </b>
         </div>
       ))}
-    </div>
+    </Panel>
   )
 }
 
@@ -98,7 +127,7 @@ export function TableTalk({ state }: { readonly state: GameState }) {
     }
   }
   return (
-    <ul className="flex flex-col gap-1 text-sm" aria-label={t("game.tableTalk")}>
+    <ul className="flex flex-col gap-1 text-sm leading-snug text-muted-foreground" aria-label={t("game.tableTalk")}>
       {state.log.map((e, i) => {
         const text = line(e)
         return text ? <li key={`${e.at}-${i}`}>{text}</li> : null
