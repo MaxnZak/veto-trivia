@@ -22,7 +22,7 @@ export function Segmented<T extends string>({
   readonly className?: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex gap-0.5 rounded-full bg-muted p-1 [.surface_&]:bg-[#e9e2cd]", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex w-fit max-w-full gap-0.5 rounded-full bg-muted p-1 [.surface_&]:bg-[#e9e2cd]", className)}>
       {options.map((o) => {
         const on = o.value === value
         return (

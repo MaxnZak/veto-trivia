@@ -35,13 +35,11 @@ function Landing() {
               </Link>
             </Button>
           </div>
-          <p className="max-w-md text-sm text-muted-foreground">{t("join.googleNote")}</p>
         </div>
         <TableScene />
       </section>
       <footer className="border-t pt-6">
         <p className="max-w-2xl text-sm text-muted-foreground">{t("landing.disclaimer")}</p>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{t("landing.contentNote")}</p>
       </footer>
     </div>
   )
@@ -56,18 +54,22 @@ function TableScene() {
       </div>
     </PlayingCard>
   )
+  // The fan is laid out in a 460 px square with room for the rotated corners; on a phone the
+  // whole picture is scaled down rather than cut (no overflow clipping, no sideways scroll).
   return (
-    <div aria-hidden="true" className="relative mx-auto h-[440px] w-[400px] max-w-full overflow-hidden">
-      {card("cardio", "orange", { left: 12, top: 52, rotate: "-12deg" })}
-      {card("nephro", "yellow", { left: 112, top: 24, rotate: "2deg" })}
-      {card("neuro", "red", { left: 208, top: 60, rotate: "13deg" })}
-      <div className="absolute top-[276px] left-[276px]">
-        <Die face={difficultyFace("orange", 88)} size={88} tilt={12} />
-      </div>
-      <div className="absolute top-[356px] left-[20px] flex gap-1.5">
-        <Chip difficulty="red" size={46} />
-        <Chip difficulty="orange" size={46} />
-        <Chip difficulty="green" size={46} />
+    <div aria-hidden="true" className="relative mx-auto size-[460px] shrink-0 max-sm:size-[345px]">
+      <div className="absolute top-0 left-0 size-[460px] origin-top-left max-sm:scale-75">
+        {card("cardio", "orange", { left: 44, top: 64, rotate: "-12deg" })}
+        {card("nephro", "yellow", { left: 140, top: 32, rotate: "2deg" })}
+        {card("neuro", "red", { left: 236, top: 68, rotate: "13deg" })}
+        <div className="absolute top-[292px] left-[300px]">
+          <Die face={difficultyFace("orange", 88)} size={88} tilt={12} />
+        </div>
+        <div className="absolute top-[376px] left-[52px] flex gap-1.5">
+          <Chip difficulty="red" size={46} />
+          <Chip difficulty="orange" size={46} />
+          <Chip difficulty="green" size={46} />
+        </div>
       </div>
     </div>
   )
