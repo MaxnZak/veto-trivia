@@ -38,6 +38,9 @@ export class Practice extends Context.Service<
     readonly revoke: (user: AuthUser, id: string) => Effect.Effect<void, Forbidden | NotFound>
     readonly members: (user: AuthUser) => Effect.Effect<ReadonlyArray<Member>, Forbidden>
     readonly removeMember: (user: AuthUser, userId: string) => Effect.Effect<void, Forbidden | NotFound>
+    /** Close the practice (deleted 30 days later) or take that back; owner only. */
+    readonly close: (user: AuthUser) => Effect.Effect<Me, Forbidden>
+    readonly reopen: (user: AuthUser) => Effect.Effect<Me, Forbidden>
     readonly preview: (token: string) => Effect.Effect<InvitationPreview, InvitationInvalid>
     readonly join: (user: AuthUser, input: AcceptInvitation) => Effect.Effect<Me, InvitationInvalid | Conflict>
   }
@@ -139,7 +142,14 @@ export class Practice extends Context.Service<
         }
       })
 
-      return Practice.of({ invitations, invite, revoke, members, removeMember, preview, join })
+      const setClosing = (closing: boolean) =>
+        Effect.fn(closing ? "Practice.close" : "Practice.reopen")(function* (user: AuthUser) {
+          yield* requireOwner(user)
+          yield* db.asUser(user.userId, closing ? sql`select close_practice()` : sql`select reopen_practice()`).pipe(Effect.orDie)
+          return yield* profiles.me(user)
+        })
+
+      return Practice.of({ invitations, invite, revoke, members, removeMember, preview, join, close: setClosing(true), reopen: setClosing(false) })
     }),
   )
 }

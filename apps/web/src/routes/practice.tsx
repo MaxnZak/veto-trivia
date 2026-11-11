@@ -1,8 +1,8 @@
 import type { Member, NewInvitation } from "@vet-rounds/api"
 import { createFileRoute, Navigate } from "@tanstack/react-router"
 import { useState } from "react"
-import { useInvitations, useInvite, useMe, useMembers, useRemoveMember, useRevokeInvitation } from "@/api/queries"
-import { Check, Copy, Link2 } from "lucide-react"
+import { useClosePractice, useInvitations, useInvite, useMe, useMembers, useRemoveMember, useRevokeInvitation } from "@/api/queries"
+import { Check, Copy, Link2, TriangleAlert } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/ui/panel"
@@ -34,6 +34,7 @@ function PracticePage() {
       <h1 className="text-[2.5rem] leading-tight">{membership.practiceName}</h1>
       <Invitations />
       <Members />
+      <Closing practice={membership.practiceName} closingAt={membership.closingAt} />
     </div>
   )
 }
@@ -168,6 +169,45 @@ function Members() {
         </Panel>
       ) : (
         <p>{t("common.loading")}</p>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Closing the practice (docs/spec/RGPD.md §4): deleted 30 days later with
+ * every session and record, unless the owner reopens it before.
+ */
+function Closing({ practice, closingAt }: { readonly practice: string; readonly closingAt: number | null }) {
+  const { t } = useI18n()
+  const f = useCpdFormat()
+  const close = useClosePractice()
+  const confirm = useConfirm()
+  const ask = async () => {
+    const date = f.date(Date.now() + 30 * 86_400_000)
+    if (await confirm({ title: t("practice.close"), body: t("practice.closeConfirm", { practice, date }), confirmLabel: t("practice.close"), destructive: true })) close.mutate(true)
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="text-2xl">{t("practice.close")}</h2>
+      {closingAt === null ? (
+        <>
+          <p className="text-sm text-muted-foreground">{t("practice.closeLead")}</p>
+          <div>
+            <Button variant="destructive" disabled={close.isPending} onClick={() => void ask()}>
+              {t("practice.close")}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Banner tone="error" icon={<TriangleAlert />} actions={<Button size="sm" variant="secondary" disabled={close.isPending} onClick={() => close.mutate(false)}>{t("practice.reopen")}</Button>}>
+          {t("practice.closing", { practice, date: f.date(closingAt) })}
+        </Banner>
+      )}
+      {close.isError && (
+        <Banner tone="error" role="alert">
+          {t("error.generic")}
+        </Banner>
       )}
     </section>
   )

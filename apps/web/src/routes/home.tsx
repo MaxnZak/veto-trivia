@@ -2,10 +2,13 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { useBank, useMe } from "@/api/queries"
 import { signOutSafely } from "@/cpd/account"
+import { TriangleAlert } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Panel } from "@/components/ui/panel"
 import { SyncState } from "@/cpd/components/sync-state"
+import { useCpdFormat } from "@/cpd/format"
 import { useLabels } from "@/game/labels"
 import { useSavedGame } from "@/game/store"
 import { useConfirm } from "@/components/confirm"
@@ -23,6 +26,7 @@ function Home() {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
   const labels = useLabels()
+  const f = useCpdFormat()
   const saved = useSavedGame()
 
   if (session === null) return <Navigate to="/" />
@@ -68,6 +72,11 @@ function Home() {
         </CardFooter>
       </Card>
       <div className="flex flex-col gap-4">
+        {membership.closingAt !== null && (
+          <Banner tone="error" icon={<TriangleAlert />}>
+            {t("practice.closing", { practice: membership.practiceName, date: f.date(membership.closingAt) })}
+          </Banner>
+        )}
         {resumable && (
           <Panel className="flex flex-col items-start gap-3">
             <h3 className="font-bold">{t("setup.resume")}</h3>

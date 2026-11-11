@@ -18,7 +18,7 @@ const me = (role: "owner" | "member", displayName: string) => ({
   userId: "u1",
   email: "someone@practice.test",
   isAdmin: false,
-  membership: { practiceId: "p1", practiceName: "Riverside", country: "GB", timeZone: "Europe/London", role, displayName },
+  membership: { practiceId: "p1", practiceName: "Riverside", country: "GB", timeZone: "Europe/London", role, displayName, closingAt: null },
 })
 
 beforeEach(() => cpdStore.clear())

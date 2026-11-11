@@ -20,6 +20,8 @@ export const Membership = Schema.Struct({
   timeZone: Schema.String,
   role: Schema.Literals(["owner", "member"]),
   displayName: Schema.String,
+  /** When the owner has closed the practice: the day it will be deleted, in ms; null while it is open (docs/spec/RGPD.md §4). */
+  closingAt: Schema.NullOr(Schema.Number),
 })
 export type Membership = typeof Membership.Type
 
@@ -47,6 +49,8 @@ export class MeGroup extends HttpApiGroup.make("me")
   .add(
     HttpApiEndpoint.get("get", "/me", { success: Me }),
     HttpApiEndpoint.post("createPractice", "/practices", { payload: CreatePractice, success: Me, error: Conflict }),
+    /** Delete one's own account; an owner closes the practice first (docs/spec/RGPD.md §4). */
+    HttpApiEndpoint.post("deleteAccount", "/me/delete", { success: Schema.Struct({ status: Schema.Literals(["deleted", "close_practice_first"]) }) }),
   )
   .middleware(Authentication) {}
 
@@ -89,6 +93,9 @@ export class PracticeGroup extends HttpApiGroup.make("practice")
       error: [Forbidden, NotFound],
     }),
     HttpApiEndpoint.get("members", "/practice/members", { success: Schema.Array(Member), error: Forbidden }),
+    /** The owner closes the practice: deleted 30 days later unless reopened (docs/spec/RGPD.md §4). */
+    HttpApiEndpoint.post("close", "/practice/close", { success: Me, error: Forbidden }),
+    HttpApiEndpoint.post("reopen", "/practice/reopen", { success: Me, error: Forbidden }),
     HttpApiEndpoint.delete("removeMember", "/practice/members/:userId", {
       params: { userId: Schema.String },
       success: HttpApiSchema.NoContent,

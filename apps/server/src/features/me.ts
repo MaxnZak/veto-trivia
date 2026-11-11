@@ -11,6 +11,7 @@ const Row = Schema.Struct({
   time_zone: Schema.String,
   role: Schema.Literals(["owner", "member"]),
   display_name: Schema.String,
+  closing_at: Schema.NullOr(Schema.Number),
 })
 
 export class Profiles extends Context.Service<
@@ -18,6 +19,8 @@ export class Profiles extends Context.Service<
   {
     readonly me: (user: AuthUser) => Effect.Effect<Me>
     readonly createPractice: (user: AuthUser, input: CreatePractice) => Effect.Effect<Me, Conflict>
+    /** The Google identity and the membership go; the records stay with the practice under their name. */
+    readonly deleteAccount: (user: AuthUser) => Effect.Effect<{ readonly status: "deleted" | "close_practice_first" }>
   }
 >()("vet-rounds/Profiles") {
   static readonly layer = Layer.effect(
@@ -29,7 +32,8 @@ export class Profiles extends Context.Service<
       const me = Effect.fn("Profiles.me")(function* (user: AuthUser) {
         const rows = yield* db.asUser(
           user.userId,
-          sql`select m.practice_id, p.name as practice_name, p.country, p.time_zone, m.role, m.display_name
+          sql`select m.practice_id, p.name as practice_name, p.country, p.time_zone, m.role, m.display_name,
+                     (extract(epoch from p.deletion_due_at) * 1000)::float8 as closing_at
                 from memberships m join practices p on p.id = m.practice_id
                where m.user_id = app_user_id()`,
         )
@@ -46,6 +50,7 @@ export class Profiles extends Context.Service<
             timeZone: row.time_zone,
             role: row.role,
             displayName: row.display_name,
+            closingAt: row.closing_at,
           },
         } satisfies Me
       }, Effect.orDie)
@@ -63,7 +68,12 @@ export class Profiles extends Context.Service<
         return yield* me(user)
       })
 
-      return Profiles.of({ me, createPractice })
+      const deleteAccount = Effect.fn("Profiles.deleteAccount")(function* (user: AuthUser) {
+        const [row] = yield* db.asUser(user.userId, sql<{ status: string }>`select delete_my_account() as status`).pipe(Effect.orDie)
+        return { status: row?.status === "deleted" ? ("deleted" as const) : ("close_practice_first" as const) }
+      })
+
+      return Profiles.of({ me, createPractice, deleteAccount })
     }),
   )
 }

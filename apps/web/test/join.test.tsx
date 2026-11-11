@@ -29,7 +29,7 @@ const EXPIRES = Date.UTC(2026, 10, 16, 18)
 const newcomer = { userId: "u-mia", email: "mia@practice.test", isAdmin: false, membership: null }
 const joined = {
   ...newcomer,
-  membership: { practiceId: "p1", practiceName: "Riverside Vets", country: "GB", timeZone: "Europe/London", role: "member" as const, displayName: "Mia Moreau" },
+  membership: { practiceId: "p1", practiceName: "Riverside Vets", country: "GB", timeZone: "Europe/London", role: "member" as const, displayName: "Mia Moreau", closingAt: null },
 }
 const preview = { [`GET /api/invitations/${TOKEN}`]: () => ({ status: 200, body: { practiceName: "Riverside Vets", expiresAt: EXPIRES } }) }
 

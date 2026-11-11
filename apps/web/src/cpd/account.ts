@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { del } from "idb-keyval"
 import { useEffect } from "react"
+import { api } from "@/api/client"
 import { forgetMe, useMe } from "@/api/queries"
 import { gameStore } from "@/game/store"
 import { useSession } from "@/lib/auth"
@@ -61,6 +62,15 @@ export function useCpdAccount() {
   }, [practiceId])
 }
 
+/** The full bank leaves the device with the account. Without IndexedDB (some private modes) idb-keyval throws at once: nothing to forget then. */
+const forgetFullBank = async () => {
+  try {
+    await del("vet-rounds.cards.full")
+  } catch {
+    // no offline copy to remove
+  }
+}
+
 /**
  * Sign out without losing a record (SPEC CPT-34): send first, and only wipe
  * the device copy once the server has it. The full bank leaves with the
@@ -74,9 +84,31 @@ export const signOutSafely = async (queryClient: QueryClient): Promise<void> => 
   await flushStats()
   if (safe) cpdStore.clear()
   if (gameStore.get()?.source === "full") gameStore.clear()
-  await del("vet-rounds.cards.full").catch(() => undefined)
+  await forgetFullBank()
   await signOut()
   forgetMe()
   queryClient.clear()
   notify(safe ? "cpd.signedOutSaved" : "cpd.signedOutKept")
+}
+
+/**
+ * Delete one's own account (docs/spec/RGPD.md §4). The records go to the
+ * server first: they belong to the practice and stay there. Then everything
+ * this account left on the device is wiped, unsent records included, since
+ * nobody could send them any more.
+ */
+export const deleteAccountSafely = async (queryClient: QueryClient): Promise<"deleted" | "close_practice_first"> => {
+  if (cpdStore.get().unsent.length > 0) await syncNow()
+  await flushReports()
+  await flushStats()
+  const { status } = await api((c) => c.me.deleteAccount())
+  if (status !== "deleted") return status
+  cpdStore.clear()
+  gameStore.clear()
+  await forgetFullBank()
+  await signOut()
+  forgetMe()
+  queryClient.clear()
+  notify("account.deleted")
+  return status
 }

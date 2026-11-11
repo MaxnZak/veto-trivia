@@ -1,6 +1,6 @@
 # Données personnelles (RGPD) — proposition
 
-> **Statut : proposition à relire** (décision D8, SPEC §8.5). Rien ici n'est encore construit, sauf ce qui est marqué « en place ». Ce document n'est pas un avis juridique : il prépare la relecture et liste ce qu'il faut décider, écrire et construire avant la première vraie clinique.
+> **Statut : validé le 11 novembre 2026** (décision D8, SPEC §8.5), sauf R1 : l'identité de l'exploitant reste à fournir (`apps/web/src/legal/operator.ts`). Ce document n'est pas un avis juridique.
 
 Le RGPD s'applique aux cliniques de l'UE (France, Espagne, Irlande…), le UK GDPR à celles du Royaume-Uni. Les deux sont presque identiques ; ce document vise les deux.
 
@@ -61,9 +61,9 @@ Le cas difficile : une vétérinaire quitte la clinique et demande l'effacement,
 
 | Droit | Comment | État |
 |---|---|---|
-| Accès et portabilité | Export de ses propres fiches en JSON et CSV, pour un membre comme pour un propriétaire | Propriétaire : en place. **Membre : à construire** (le pack personnel s'imprime mais ne s'exporte pas) |
+| Accès et portabilité | Export de ses propres fiches en JSON et CSV, pour un membre comme pour un propriétaire | En place (page Compte) |
 | Rectification | Nom sur les fiches modifiable ; réflexion modifiable | Réflexion : en place. **Nom : à construire** (n'affecte pas les fiches déjà émises, immuables) |
-| Effacement | Voir §4 | **À construire** |
+| Effacement | Voir §4 | Suppression du compte et fermeture de clinique : en place. Pseudonymisation d'une fiche : sur demande par e-mail, faite par l'exploitant en SQL |
 | Opposition (intérêt légitime) | Signalements : possibilité de signaler sans nom ? Proposition : non, mais nom visible seulement des administrateurs | Visibilité : en place |
 | Réclamation | CNIL (France), AEPD (Espagne), ICO (Royaume-Uni) | Mentionné dans la politique |
 
@@ -86,18 +86,22 @@ Réponse sous un mois, à l'adresse de contact. Les demandes arrivent par e-mail
 
 ## 8. À construire, par ordre
 
-1. Pages : confidentialité, conditions, mentions légales, liées dans le pied de page et sur l'écran de connexion.
-2. Suppression de compte (détachement, §4.1).
-3. Export de ses propres fiches pour un membre.
-4. Suppression d'une clinique par son propriétaire.
-5. Purges automatiques : invitations (90 jours), signalements (2 ans), fiches (6 ans, si validé).
+Tout est en place (novembre 2026) :
+
+1. Pages confidentialité, conditions, mentions légales (`/legal/privacy`, `/legal/terms`, `/legal/notice`), liées dans le pied de page. Texte : `apps/web/src/legal/content.ts`.
+2. Suppression de compte depuis la page Compte (fonction `delete_my_account`).
+3. Export de ses propres fiches (page Compte).
+4. Fermeture d'une clinique par son propriétaire, effacée 30 jours plus tard (`close_practice`, `reopen_practice`).
+5. Purges automatiques, lancées par le serveur au démarrage puis chaque jour (`purge_expired`, `apps/server/src/retention.ts`).
+
+Reste : fournir R1, puis la relecture des trois textes par un juriste (R5).
 
 ## 9. Décisions à prendre
 
 | # | Question | Proposition |
 |---|---|---|
-| R1 | Qui est l'exploitant, et l'adresse de contact ? | À fournir |
-| R2 | Exploitant seul responsable, ou cliniques responsables ? | Exploitant seul (§1) |
-| R3 | Effacement d'une fiche : suppression ou pseudonymisation ? | Pseudonymisation (§4.2) |
-| R4 | Durée de conservation des fiches | 6 ans après la séance |
-| R5 | Relecture par un juriste avant ouverture | Recommandée pour les trois textes du §7, pas pour ce document |
+| R1 | Qui est l'exploitant, et l'adresse de contact ? | **À fournir** (`apps/web/src/legal/operator.ts`) |
+| R2 | Exploitant seul responsable, ou cliniques responsables ? | **Validé** : exploitant seul (§1) |
+| R3 | Effacement d'une fiche : suppression ou pseudonymisation ? | **Validé** : pseudonymisation (§4.2) |
+| R4 | Durée de conservation des fiches | **Validé** : 6 ans après la séance |
+| R5 | Relecture par un juriste avant ouverture | **Validé** : pour les trois textes du §7 |

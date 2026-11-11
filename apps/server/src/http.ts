@@ -29,6 +29,7 @@ const MeHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       get: () => Effect.flatMap(CurrentUser, profiles.me),
       createPractice: ({ payload }) => Effect.flatMap(CurrentUser, (user) => profiles.createPractice(user, payload)),
+      deleteAccount: () => Effect.flatMap(CurrentUser, profiles.deleteAccount),
     })
   }),
 )
@@ -44,6 +45,8 @@ const PracticeHandlers = HttpApiBuilder.group(
       revoke: ({ params }) => Effect.flatMap(CurrentUser, (user) => practice.revoke(user, params.id)),
       members: () => Effect.flatMap(CurrentUser, practice.members),
       removeMember: ({ params }) => Effect.flatMap(CurrentUser, (user) => practice.removeMember(user, params.userId)),
+      close: () => Effect.flatMap(CurrentUser, practice.close),
+      reopen: () => Effect.flatMap(CurrentUser, practice.reopen),
       join: ({ payload }) => Effect.flatMap(CurrentUser, (user) => practice.join(user, payload)),
     })
   }),

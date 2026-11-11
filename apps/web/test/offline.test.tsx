@@ -15,7 +15,7 @@ const petra = {
   userId: "u-petra",
   email: "petra@practice.test",
   isAdmin: false,
-  membership: { practiceId: "p1", practiceName: "Riverside Vets", country: "GB", timeZone: "Europe/London", role: "member" as const, displayName: "Petra" },
+  membership: { practiceId: "p1", practiceName: "Riverside Vets", country: "GB", timeZone: "Europe/London", role: "member" as const, displayName: "Petra", closingAt: null },
 }
 const wrapper = ({ children }: { readonly children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>

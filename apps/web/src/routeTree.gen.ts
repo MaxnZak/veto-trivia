@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
@@ -19,6 +20,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminInboxRouteImport } from './routes/admin/inbox'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
+import { Route as LegalDocRouteImport } from './routes/legal.$doc'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsSessionIdRouteImport } from './routes/records/$sessionId'
 import { Route as AdminCardsIndexRouteImport } from './routes/admin/cards.index'
@@ -29,6 +31,11 @@ import { Route as RecordsPersonKeyRouteImport } from './routes/records/person.$k
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -76,6 +83,11 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
   path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalDocRoute = LegalDocRouteImport.update({
+  id: '/legal/$doc',
+  path: '/legal/$doc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecordsIndexRoute = RecordsIndexRouteImport.update({
   id: '/records/',
   path: '/records/',
@@ -109,6 +121,7 @@ const RecordsPersonKeyRoute = RecordsPersonKeyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
@@ -117,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
+  '/legal/$doc': typeof LegalDocRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin/': typeof AdminIndexRoute
   '/records/': typeof RecordsIndexRoute
@@ -127,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
@@ -134,6 +149,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
+  '/legal/$doc': typeof LegalDocRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin': typeof AdminIndexRoute
   '/records': typeof RecordsIndexRoute
@@ -145,6 +161,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
@@ -153,6 +170,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/join/$token': typeof JoinTokenRoute
+  '/legal/$doc': typeof LegalDocRoute
   '/records/$sessionId': typeof RecordsSessionIdRoute
   '/admin/': typeof AdminIndexRoute
   '/records/': typeof RecordsIndexRoute
@@ -165,6 +183,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
     | '/game'
     | '/home'
@@ -173,6 +192,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/admin/inbox'
     | '/join/$token'
+    | '/legal/$doc'
     | '/records/$sessionId'
     | '/admin/'
     | '/records/'
@@ -183,6 +203,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/game'
     | '/home'
     | '/onboarding'
@@ -190,6 +211,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/admin/inbox'
     | '/join/$token'
+    | '/legal/$doc'
     | '/records/$sessionId'
     | '/admin'
     | '/records'
@@ -200,6 +222,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
     | '/game'
     | '/home'
@@ -208,6 +231,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/admin/inbox'
     | '/join/$token'
+    | '/legal/$doc'
     | '/records/$sessionId'
     | '/admin/'
     | '/records/'
@@ -219,6 +243,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   GameRoute: typeof GameRoute
   HomeRoute: typeof HomeRoute
@@ -226,6 +251,7 @@ export interface RootRouteChildren {
   PracticeRoute: typeof PracticeRoute
   SetupRoute: typeof SetupRoute
   JoinTokenRoute: typeof JoinTokenRoute
+  LegalDocRoute: typeof LegalDocRoute
   RecordsSessionIdRoute: typeof RecordsSessionIdRoute
   RecordsIndexRoute: typeof RecordsIndexRoute
   RecordsPersonKeyRoute: typeof RecordsPersonKeyRoute
@@ -238,6 +264,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -301,6 +334,13 @@ declare module '@tanstack/react-router' {
       path: '/join/$token'
       fullPath: '/join/$token'
       preLoaderRoute: typeof JoinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$doc': {
+      id: '/legal/$doc'
+      path: '/legal/$doc'
+      fullPath: '/legal/$doc'
+      preLoaderRoute: typeof LegalDocRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/records/': {
@@ -368,6 +408,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   GameRoute: GameRoute,
   HomeRoute: HomeRoute,
@@ -375,6 +416,7 @@ const rootRouteChildren: RootRouteChildren = {
   PracticeRoute: PracticeRoute,
   SetupRoute: SetupRoute,
   JoinTokenRoute: JoinTokenRoute,
+  LegalDocRoute: LegalDocRoute,
   RecordsSessionIdRoute: RecordsSessionIdRoute,
   RecordsIndexRoute: RecordsIndexRoute,
   RecordsPersonKeyRoute: RecordsPersonKeyRoute,

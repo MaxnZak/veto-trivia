@@ -44,6 +44,9 @@ function Root() {
                   {t("nav.practice")}
                 </Link>
               )}
+              <Link to="/account" className={navLink}>
+                {t("nav.account")}
+              </Link>
             </nav>
           )}
           <span className="flex-1" />
@@ -65,12 +68,21 @@ function Root() {
         <main className={cn("mx-auto w-full px-6 py-8 print:max-w-none print:p-0", wide ? "max-w-[1440px]" : "max-w-5xl")}>
           <Outlet />
         </main>
-        <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground print:hidden">
+        <footer className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-6 pb-8 text-xs text-muted-foreground print:hidden">
+          <nav className="flex flex-wrap gap-4" aria-label={t("legal.notice")}>
+            {(["privacy", "terms", "notice"] as const).map((d) => (
+              <Link key={d} to="/legal/$doc" params={{ doc: d }} className="underline-offset-2 hover:underline">
+                {t(`legal.${d}`)}
+              </Link>
+            ))}
+          </nav>
+          <p>
           {t("footer.iconCredits")}{" "}
           <a href="https://game-icons.net" className="underline underline-offset-2">
             game-icons.net
           </a>{" "}
           (CC BY 3.0)
+          </p>
         </footer>
       </div>
     </ConfirmProvider>

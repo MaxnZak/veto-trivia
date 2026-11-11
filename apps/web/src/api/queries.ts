@@ -108,6 +108,12 @@ export const useRevokeInvitation = () => {
   })
 }
 
+/** The owner closes the practice (deleted 30 days later) or reopens it (docs/spec/RGPD.md §4). */
+export const useClosePractice = () => {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn: (close: boolean) => api((c) => (close ? c.practice.close() : c.practice.reopen())), onSuccess: (me) => queryClient.setQueryData(keys.me, me) })
+}
+
 export const useRemoveMember = () => {
   const queryClient = useQueryClient()
   return useMutation({

@@ -244,6 +244,56 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
     )
   })
 
+  describe("data rights (docs/spec/RGPD.md §4, §5)", () => {
+    const link = (owner: { api: Effect.Success<ReturnType<typeof clientAs>> }) => Effect.map(owner.api.practice.invite(), (i) => i.token)
+
+    it.effect("a member deletes their account: the identity goes, the records stay with the practice", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const owner = yield* withPractice("Nora")
+        const memberId = yield* newUser
+        const member = yield* clientAs(token(memberId))
+        yield* member.practice.join({ payload: { token: yield* link(owner), displayName: "Lea" } })
+        const s = session(["Nora", "Lea"])
+        yield* member.sync.push({ payload: { sessions: [s] } })
+
+        assert.deepStrictEqual(yield* member.me.deleteAccount(), { status: "deleted" })
+        assert.strictEqual((yield* sql<{ n: number }>`select count(*)::int as n from auth.users where id = ${memberId}`)[0]?.n, 0)
+        assert.deepStrictEqual((yield* owner.api.practice.members()).map((m) => m.displayName), ["Nora"])
+        assert.deepStrictEqual((yield* view(owner.api, s.id))?.records.map((r) => r.name), ["Nora", "Lea"])
+      }),
+    )
+
+    it.effect("an owner closes the practice first; reopening keeps it; once due, the purge deletes it all", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const owner = yield* withPractice("Omar")
+        const s = session(["Omar"])
+        yield* owner.api.sync.push({ payload: { sessions: [s] } })
+        assert.deepStrictEqual(yield* owner.api.me.deleteAccount(), { status: "close_practice_first" })
+
+        const closing = yield* owner.api.practice.close()
+        const due = closing.membership?.closingAt ?? 0
+        assert.isAbove(due, Date.now() + 29 * 86_400_000)
+        assert.isNull((yield* owner.api.practice.reopen()).membership?.closingAt)
+
+        // A member cannot close the practice.
+        const memberId = yield* newUser
+        const member = yield* clientAs(token(memberId))
+        yield* member.practice.join({ payload: { token: yield* link(owner), displayName: "Ana" } })
+        assert.strictEqual((yield* Effect.flip(member.practice.close()))._tag, "Forbidden")
+
+        yield* owner.api.practice.close()
+        assert.deepStrictEqual(yield* owner.api.me.deleteAccount(), { status: "deleted" })
+        const practiceId = closing.membership?.practiceId ?? ""
+        yield* sql`update practices set deletion_due_at = now() - interval '1 minute' where id = ${practiceId}`
+        yield* sql`select purge_expired()`
+        assert.strictEqual((yield* sql<{ n: number }>`select count(*)::int as n from game_sessions where practice_id = ${practiceId}`)[0]?.n, 0)
+        assert.isNull((yield* member.me.get()).membership)
+      }),
+    )
+  })
+
   describe("the admin space: cards (SPEC §6.4)", () => {
     const draft = (prompt: string, over: Partial<CardDraft> = {}): CardDraft => ({
       bank: "full",
