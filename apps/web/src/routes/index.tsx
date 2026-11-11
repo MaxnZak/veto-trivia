@@ -41,6 +41,7 @@ function Landing() {
       </section>
       <footer className="border-t pt-6">
         <p className="max-w-2xl text-sm text-muted-foreground">{t("landing.disclaimer")}</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{t("landing.contentNote")}</p>
       </footer>
     </div>
   )
