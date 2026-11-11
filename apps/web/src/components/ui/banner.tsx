@@ -9,7 +9,8 @@ export type BannerTone = "info" | "good" | "error"
 
 const TONE: Record<BannerTone, string> = {
   info: "bg-felt-night text-ivory [.light_&]:bg-felt",
-  good: "surface",
+  // On the ivory of the light theme, the raised ivory and a fine border keep it visible.
+  good: "surface [.light_&]:border-2 [.light_&]:border-border [.light_&]:bg-ivory-raised",
   error: "bg-card-red text-white",
 }
 
