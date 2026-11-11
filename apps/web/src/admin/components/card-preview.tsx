@@ -1,6 +1,7 @@
 import { LOCALES, type Card, type Locale } from "@vet-rounds/domain"
 import { useState } from "react"
 import { Check } from "lucide-react"
+import { CardImage } from "@/components/game/card-image"
 import { Chip } from "@/components/game/chip"
 import { DisciplineIcon } from "@/components/game/game-icon"
 import { Segmented } from "@/components/ui/segmented"
@@ -37,6 +38,7 @@ export function CardPreview({ card }: { readonly card: Card }) {
         </span>
       </div>
       <p className="font-display text-lg leading-snug text-heading">{view.prompt || "…"}</p>
+      <CardImage path={card.image} />
       {view.choices && (
         <ol className="flex flex-col gap-2">
           {view.choices.map((c, i) => (

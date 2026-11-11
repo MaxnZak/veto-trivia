@@ -42,6 +42,14 @@ export default defineConfig({
         // (the bank in IndexedDB, games and records in local storage).
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
+        // Card pictures are the one exception: kept once seen, so a card shows its picture offline.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/images/"),
+            handler: "CacheFirst",
+            options: { cacheName: "card-images", expiration: { maxEntries: 300 }, cacheableResponse: { statuses: [200] } },
+          },
+        ],
       },
     }),
   ],

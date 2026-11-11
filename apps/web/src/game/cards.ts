@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { get, set } from "idb-keyval"
 import { useMemo } from "react"
 import { api } from "@/api/client"
+import { imageUrl } from "@/components/game/card-image"
 
 export type BankSource = "full" | "demo"
 
@@ -27,12 +28,21 @@ const kept = async (key: string): Promise<unknown> => {
   }
 }
 
+/** Ask for every card picture once, so the service worker keeps them for an offline game. */
+const warmImages = (cards: ReadonlyArray<Card>) => {
+  for (const card of cards) {
+    const url = imageUrl(card.image)
+    if (url) void fetch(url).catch(() => undefined)
+  }
+}
+
 /** The bank fetched from the API, kept in IndexedDB so a game can start without network (SPEC CPT-35). */
 const loadCards = async (source: BankSource): Promise<ReadonlyArray<Card>> => {
   const key = `vet-rounds.cards.${source}`
   try {
     const { cards } = await api((c) => (source === "full" ? c.bank.full() : c.demo.bank()))
     await keep(key, cards)
+    warmImages(cards)
     return cards
   } catch (error) {
     const cached = decodeCards(await kept(key))

@@ -77,6 +77,8 @@ export class Admin extends Context.Service<
     readonly history: (user: AuthUser, id: string) => Effect.Effect<ReadonlyArray<CardVersion>, Forbidden | NotFound>
     readonly revert: (user: AuthUser, id: string, input: { readonly to: number; readonly version: number }) => Effect.Effect<AdminCard, Forbidden | NotFound | Conflict>
     readonly stats: (user: AuthUser) => Effect.Effect<ReadonlyArray<CardStats>, Forbidden>
+    /** Fails unless the caller is an administrator (SPEC ADM-01). */
+    readonly requireAdmin: (user: AuthUser) => Effect.Effect<void, Forbidden>
     readonly reports: (user: AuthUser) => Effect.Effect<ReadonlyArray<CardReport>, Forbidden>
     readonly setReportStatus: (user: AuthUser, id: string, status: ReportStatus) => Effect.Effect<CardReport, Forbidden | NotFound>
   }
@@ -258,7 +260,7 @@ export class Admin extends Context.Service<
         }))
       })
 
-      return Admin.of({ cards, create, update, setStatus, history, revert, stats, reports, setReportStatus })
+      return Admin.of({ cards, create, update, setStatus, history, revert, stats, reports, setReportStatus, requireAdmin })
     }),
   )
 }

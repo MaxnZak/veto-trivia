@@ -146,7 +146,7 @@ Chaque feature contient : `Repo` (SQL uniquement), `Service` (règles), `Http` (
 | **Hors ligne** | Un jeton expiré n'interrompt pas une partie : la file d'envoi attend la reconnexion et le rafraîchissement (SPEC CPT-08). |
 | **Connexion à la base** | Le pooler de Supabase en mode transaction ne garde pas les requêtes préparées : les deux modes (transaction et session) seront testés avec `@effect/sql-pg` avant de choisir `[Q13]`. |
 | **Développement local** | `supabase start` fournit une pile locale complète (Postgres, Auth) pour les tests d'intégration. |
-| **Fichiers** | Images des cartes dans Supabase Storage, envoyées par le serveur (SPEC ADM-20) `[Q14]` |
+| **Fichiers** | Images des cartes dans la base (table `card_images`, toujours en PNG), servies par l'API sur `/api/images/:name` et gardées hors ligne par le service worker (SPEC ADM-20). Choix fait à la place de Supabase Storage : neuf images, sauvegardées avec la banque, sans clé de service de plus `[Q14]` |
 | **Région et RGPD** | Projet Supabase en UE, contrat de sous-traitance avec Supabase et Railway (SPEC CPT-40). |
 
 ## 6. Frontend (React + Vite)
@@ -276,4 +276,4 @@ Décision : **Railway** pour le serveur, **Supabase** pour la base et l'auth. Un
 | Q8 | Observabilité en V1 | Journaux structurés seulement |
 | Q10 | Traduction automatique des cartes | Appel à un modèle Claude depuis le serveur |
 | Q13 | Connexion du serveur à la base | Tester les modes transaction et session, puis choisir |
-| Q14 | Images des cartes | Supabase Storage |
+| Q14 | Images des cartes | Tranché : dans Postgres, servies par l'API (§5.4) |

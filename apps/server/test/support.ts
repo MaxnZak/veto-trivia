@@ -53,7 +53,7 @@ export const ServerTest = HandlersLive.pipe(
   Layer.provideMerge(HttpServer.layerServices),
 )
 
-const makeClient = HttpApiTest.groups(Api, ["system", "me", "practice", "invitation", "admin", "reports", "stats", "bank", "demo", "sync"])
+const makeClient = HttpApiTest.groups(Api, ["system", "me", "practice", "invitation", "admin", "reports", "stats", "bank", "demo", "images", "sync"])
 
 /** Send requests as this person (or with this raw bearer token). */
 export const as = (bearer: string | null) =>

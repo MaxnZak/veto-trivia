@@ -31,6 +31,7 @@ import { cn } from "cn"
 import { addTranslation, aligned, removeTranslation, withType } from "../draft"
 import { nearDuplicates } from "../filters"
 import { CardPreview } from "./card-preview"
+import { ImageField } from "./image-field"
 import { OralTest } from "./oral-test"
 
 type Translated = Exclude<Locale, "en">
@@ -116,7 +117,7 @@ export function CardForm({
           save(false)
         }}
       >
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label={t("admin.bank")} id="bank">
             <Select id="bank" className="w-full" value={draft.bank} onChange={(e) => set({ bank: e.target.value as CardDraft["bank"] })}>
               <option value="full">{t("admin.bank.full")}</option>
@@ -141,10 +142,8 @@ export function CardForm({
               ))}
             </Select>
           </Field>
-          <Field label={t("admin.image")} id="image">
-            <Input id="image" value={draft.image ?? ""} placeholder="images/…" onChange={(e) => set({ image: e.target.value || null })} />
-          </Field>
         </div>
+        <ImageField value={draft.image} stem={existing?.card.id ?? draft.category} onChange={(image) => set({ image })} />
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-bold">{t("admin.type")}</legend>

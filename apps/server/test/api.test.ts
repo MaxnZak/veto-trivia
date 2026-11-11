@@ -2,7 +2,7 @@ import { assert, describe, layer } from "@effect/vitest"
 import { Effect } from "effect"
 import { SqlClient } from "effect/sql"
 import { readFileSync } from "node:fs"
-import { seedCards } from "../src/seed.ts"
+import { seedCards, seedImages } from "../src/seed.ts"
 import type { CardDraft } from "@vet-rounds/domain"
 import { clientAs, newUser, otherKey, record, ServerTest, session, token } from "./support.ts"
 
@@ -285,6 +285,24 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
           ),
         )
         assert.strictEqual(direct._tag, "SqlError")
+      }),
+    )
+
+    it.effect("ADM-20 card pictures: seeded, served to anyone, written only by an administrator, and only as PNG", () =>
+      Effect.gen(function* () {
+        const png = (...tail: Array<number>) => new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...tail])
+        yield* seedImages([{ name: "data/images/cardio-0004.png", bytes: png(1, 2, 3) }])
+        const anyone = yield* clientAs(null)
+        assert.deepStrictEqual([...(yield* anyone.images.get({ params: { name: "cardio-0004.png" } }))], [...png(1, 2, 3)])
+        assert.strictEqual((yield* Effect.flip(anyone.images.get({ params: { name: "nothing-here.png" } })))._tag, "NotFound")
+
+        const owner = yield* withPractice("Pia")
+        assert.strictEqual((yield* Effect.flip(owner.api.admin.putImage({ params: { name: "endo-0001-x.png" }, payload: png(4) })))._tag, "Forbidden")
+
+        const admin = yield* asAdmin
+        assert.deepStrictEqual(yield* admin.admin.putImage({ params: { name: "endo-0001-x.png" }, payload: png(4) }), { name: "endo-0001-x.png" })
+        assert.deepStrictEqual([...(yield* anyone.images.get({ params: { name: "endo-0001-x.png" } }))], [...png(4)])
+        assert.strictEqual((yield* Effect.flip(admin.admin.putImage({ params: { name: "endo-0001-y.png" }, payload: new Uint8Array([1, 2, 3]) })))._tag, "CardInvalid")
       }),
     )
 

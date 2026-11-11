@@ -4,6 +4,7 @@ import { judgeTap, type ScoreIndex } from "@vet-rounds/judge"
 import { Check, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { FixCard } from "@/admin/components/fix-card"
+import { CardImage } from "@/components/game/card-image"
 import { CardBack, PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
@@ -197,6 +198,7 @@ export function QuestionPanel({ state, card, act, index, flip = false }: { reado
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           {stealing && holder && <p className="text-[15px]">{t("game.stealIntro", { holder: holder.name, stealer: labels.player(state.players, who) })}</p>}
           <h2 className={cn("text-heading", turn.answerShown ? "text-[1.625rem]" : "text-[clamp(1.5rem,2.4vw,2.125rem)]")}>{view.prompt}</h2>
+          <CardImage path={card.image} />
           <span className="flex-1" />
           {closed && <OptionList view={view} picked={last} revealed={turn.answerShown} onTap={tap} disabled={attempts.length > 0 || turn.answerShown} />}
           {turn.answerShown && <AnswerBlock card={card} />}

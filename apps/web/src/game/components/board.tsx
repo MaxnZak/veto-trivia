@@ -6,6 +6,7 @@ import { useMemo, useState, type ReactNode } from "react"
 import { Chip, ChipStack } from "@/components/game/chip"
 import { Deck } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
+import { CardImage } from "@/components/game/card-image"
 import { CardBack, PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
 import { Card as Sheet } from "@/components/ui/card"
@@ -303,6 +304,7 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
               {labels.player(state.players, turn.holderId)} · {labels.discipline(turn.discipline)} · {labels.difficulty(turn.difficulty)}
             </p>
             <h2 className="text-[1.25rem] text-heading">{view.prompt}</h2>
+            <CardImage path={card.image} />
             {view.choices && <OptionList view={view} picked={picked} revealed disabled />}
             <AnswerBlock card={card} missed={!won && !stolen} />
           </div>

@@ -153,6 +153,9 @@ const useCardSaved = () => {
   }
 }
 
+/** Send a card picture, already a PNG; resolves to its stored name (SPEC ADM-20). */
+export const usePutImage = () => useMutation({ mutationFn: ({ name, bytes }: { readonly name: string; readonly bytes: Uint8Array }) => api((c) => c.admin.putImage({ params: { name }, payload: bytes })) })
+
 export const useCreateCard = () => {
   const saved = useCardSaved()
   return useMutation({ mutationFn: (payload: SaveCard) => api((c) => c.admin.createCard({ payload })), onSuccess: saved })

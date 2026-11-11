@@ -1,4 +1,4 @@
-import { BankName, Card, CardDraft, CardStatus, CardTally, CpdSession, Locale, REPORT_COMMENT_MAX, ReportReason, ReportStatus } from "@vet-rounds/domain"
+import { BankName, Card, IMAGE_NAME, CardDraft, CardStatus, CardTally, CpdSession, Locale, REPORT_COMMENT_MAX, ReportReason, ReportStatus } from "@vet-rounds/domain"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import { Authentication } from "./auth.ts"
@@ -115,6 +115,16 @@ export class BankGroup extends HttpApiGroup.make("bank")
 
 /** The demo bank is public (SPEC DEM-01). */
 export class DemoGroup extends HttpApiGroup.make("demo").add(HttpApiEndpoint.get("bank", "/bank/demo", { success: BankResponse })) {}
+
+/* ---- card images (SPEC ADM-20) ------------------------------------------ */
+
+const ImageName = Schema.String.check(Schema.isPattern(IMAGE_NAME))
+const PngBody = Schema.Uint8Array.pipe(HttpApiSchema.asUint8Array({ contentType: "image/png" }))
+
+/** Public: an <img> sends no token, and a picture says little without its card. */
+export class ImagesGroup extends HttpApiGroup.make("images").add(
+  HttpApiEndpoint.get("get", "/images/:name", { params: { name: ImageName }, success: PngBody, error: NotFound }),
+) {}
 
 /* ---- CPD sessions and records (SPEC §7, TECH-SPEC §9) ---------------------- */
 
@@ -242,6 +252,7 @@ export class AdminGroup extends HttpApiGroup.make("admin")
     HttpApiEndpoint.post("revert", "/admin/cards/:id/revert", { params: { id: Schema.String }, payload: RevertCard, success: AdminCard, error: [Forbidden, NotFound, Conflict] }),
     HttpApiEndpoint.get("stats", "/admin/stats", { success: Schema.Array(CardStats), error: Forbidden }),
     HttpApiEndpoint.get("reports", "/admin/reports", { success: Schema.Array(CardReport), error: Forbidden }),
+    HttpApiEndpoint.put("putImage", "/admin/images/:name", { params: { name: ImageName }, payload: PngBody, success: Schema.Struct({ name: Schema.String }), error: [Forbidden, CardInvalid] }),
     HttpApiEndpoint.post("setReportStatus", "/admin/reports/:id/status", {
       params: { id: Schema.String },
       payload: Schema.Struct({ status: ReportStatus }),
