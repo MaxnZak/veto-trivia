@@ -1,7 +1,6 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
-import { useQueryClient } from "@tanstack/react-query"
 import { useBank, useMe } from "@/api/queries"
-import { signOutSafely } from "@/cpd/account"
+import { SignOutButton } from "@/components/sign-out"
 import { TriangleAlert } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
@@ -11,7 +10,6 @@ import { SyncState } from "@/cpd/components/sync-state"
 import { useCpdFormat } from "@/cpd/format"
 import { useLabels } from "@/game/labels"
 import { useSavedGame } from "@/game/store"
-import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
 
@@ -23,8 +21,6 @@ function Home() {
   const session = useSession()
   const me = useMe(!!session)
   const bank = useBank(!!me.data?.membership)
-  const queryClient = useQueryClient()
-  const confirm = useConfirm()
   const labels = useLabels()
   const f = useCpdFormat()
   const saved = useSavedGame()
@@ -61,14 +57,7 @@ function Home() {
               <Link to="/practice">{t("nav.practice")}</Link>
             </Button>
           )}
-          <Button
-            variant="ghost"
-            onClick={async () => {
-              if (await confirm({ title: t("home.signOut"), body: t("home.signOutConfirm"), confirmLabel: t("home.signOut") })) await signOutSafely(queryClient)
-            }}
-          >
-            {t("home.signOut")}
-          </Button>
+          <SignOutButton />
         </CardFooter>
       </Card>
       <div className="flex flex-col gap-4">

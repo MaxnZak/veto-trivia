@@ -4,6 +4,7 @@ import { Chip } from "@/components/game/chip"
 import { Die, difficultyFace } from "@/components/game/die"
 import { DisciplineIcon } from "@/components/game/game-icon"
 import { PlayingCard } from "@/components/game/playing-card"
+import { GoogleButton } from "@/components/google-button"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
@@ -26,9 +27,9 @@ function Landing() {
         <div className="flex flex-col gap-6">
           <h1 className="text-[2.5rem] leading-[1.04] md:text-[3.25rem]">{t("landing.tagline")}</h1>
           <div className="flex flex-wrap gap-3">
-            <Button size="lg" onClick={() => void signInWithGoogle()}>
+            <GoogleButton size="lg" onClick={() => void signInWithGoogle()}>
               {t("landing.signIn")}
-            </Button>
+            </GoogleButton>
             <Button size="lg" variant="secondary" asChild>
               <Link to="/setup" search={{ demo: true }}>
                 {t("landing.demo")}

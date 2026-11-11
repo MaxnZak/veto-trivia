@@ -2,6 +2,7 @@ import { createRootRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useAdminReports, useMe } from "@/api/queries"
 import { ConfirmProvider } from "@/components/confirm"
 import { LanguageSwitch } from "@/components/language-switch"
+import { SignOutButton } from "@/components/sign-out"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { useCpdAccount } from "@/cpd/account"
 import { useI18n } from "@/i18n"
@@ -62,6 +63,7 @@ function Root() {
           )}
           <LanguageSwitch />
           <ThemeSwitch />
+          {session && <SignOutButton compact />}
         </header>
         <UpdateBanner />
         <NoticeBar />

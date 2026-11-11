@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
 import { ApiError } from "@/api/client"
 import { useInvitationPreview, useJoin, useMe } from "@/api/queries"
+import { GoogleButton } from "@/components/google-button"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Info, TriangleAlert } from "lucide-react"
@@ -90,9 +91,9 @@ function Join() {
         <p className="text-sm text-muted-foreground">{t("join.expires", { date: f.date(expiresAt) })}</p>
         {session === null ? (
           <>
-            <Button className="self-start" onClick={() => void signInWithGoogle(`${window.location.origin}/join/${encodeURIComponent(token)}`)}>
+            <GoogleButton className="self-start" onClick={() => void signInWithGoogle(`${window.location.origin}/join/${encodeURIComponent(token)}`)}>
               {t("landing.signIn")}
-            </Button>
+            </GoogleButton>
             <p className="text-sm text-muted-foreground">{t("join.googleNote")}</p>
           </>
         ) : (

@@ -6,6 +6,7 @@ import { Braces, Download, Trash2, TriangleAlert } from "lucide-react"
 import { useState } from "react"
 import { useMe } from "@/api/queries"
 import { useConfirm } from "@/components/confirm"
+import { SignOutButton } from "@/components/sign-out"
 import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -69,6 +70,7 @@ function Account() {
             {membership.displayName} · {membership.practiceName} · {t(membership.role === "owner" ? "home.role.owner" : "home.role.member")}
           </p>
         )}
+        <SignOutButton className="mt-2 self-start" />
       </div>
 
       <Card className="gap-4">
