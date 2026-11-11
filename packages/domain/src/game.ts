@@ -46,6 +46,11 @@ export const Attempt = Schema.Struct({
   pass: Schema.Boolean,
   /** Index of the option chosen on a card answered by picking, otherwise null. */
   choice: Schema.NullOr(Schema.Int),
+  /** What was heard or typed, under the "say it out loud" rule; shown again at the end of the turn (SPEC REP-27). */
+  heard: Schema.optionalKey(Schema.String),
+  /** The oral judge's score, 0 to 1, against `need`, the bar of the card's colour (SPEC REP-22). Open cards only. */
+  score: Schema.optionalKey(Schema.Number),
+  need: Schema.optionalKey(Schema.Number),
 })
 export type Attempt = typeof Attempt.Type
 

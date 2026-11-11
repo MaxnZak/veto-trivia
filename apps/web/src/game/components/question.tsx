@@ -1,6 +1,6 @@
 import type { Card, CardLocale, GameState } from "@vet-rounds/domain"
-import { stealAhead } from "@vet-rounds/engine"
-import { judgeTap } from "@vet-rounds/judge"
+import { attemptOutcome, stealAhead } from "@vet-rounds/engine"
+import { judgeTap, type ScoreIndex } from "@vet-rounds/judge"
 import { Check, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { FixCard } from "@/admin/components/fix-card"
@@ -14,6 +14,7 @@ import { useLabels } from "../labels"
 import { useKeys } from "../use-keys"
 import { localeOf } from "../view"
 import { spotlightId } from "./sidebar"
+import { ScoreMeter, verdictKey, VoiceAnswer } from "./voice-answer"
 
 /** How long a verdict stays on screen before it is booked (SPEC REP-04). */
 const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
@@ -24,6 +25,9 @@ const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
  * question is very long.
  */
 export const GAME_CARD = "w-full max-w-[520px] lg:h-[min(680px,calc(100dvh-340px))] lg:w-auto lg:max-w-none"
+
+/** The same card a little shorter under the "say it out loud" rule, so the microphone stays on screen. */
+export const GAME_CARD_VOICE = "w-full max-w-[520px] lg:h-[min(640px,calc(100dvh-440px))] lg:w-auto lg:max-w-none"
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
 export function AnswerBlock({ card, missed }: { readonly card: Card; readonly missed?: boolean | undefined }) {
@@ -150,7 +154,7 @@ export function TurnStrip({ state, children }: { readonly state: GameState; read
  * swaps it for its face when edge-on (the motion is in styles.css). The card
  * answers taps and keys from the first instant.
  */
-export function QuestionPanel({ state, card, act, flip = false }: { readonly state: GameState; readonly card: Card; readonly act: Act; readonly flip?: boolean }) {
+export function QuestionPanel({ state, card, act, index, flip = false }: { readonly state: GameState; readonly card: Card; readonly act: Act; readonly index: ScoreIndex; readonly flip?: boolean }) {
   const { t, locale } = useI18n()
   const labels = useLabels()
   const view = localeOf(card, locale)
@@ -163,12 +167,14 @@ export function QuestionPanel({ state, card, act, flip = false }: { readonly sta
   const closed = view.type !== "open" && view.choices !== null
   const untouched = !turn.answerShown && attempts.length === 0
 
-  // A tapped verdict books itself after a pause, unless the table overrules first.
+  // A verdict books itself after a pause, unless the table overrules first.
+  // A first miss on an open card spoken aloud leaves a second try instead (SPEC REP-22).
+  const outcome = attemptOutcome(state)
   useEffect(() => {
-    if (!last) return
+    if (!last || outcome === "retry") return
     const id = setTimeout(() => act({ type: "judge", correct: last.pass }), last.pass ? AUTO_JUDGE_MS.pass : AUTO_JUDGE_MS.fail)
     return () => clearTimeout(id)
-  }, [last, act])
+  }, [last, outcome, act])
 
   const tap = (index: number) => {
     if (!closed || !view.choices || index >= view.choices.length || attempts.length > 0 || turn.answerShown) return
@@ -186,7 +192,7 @@ export function QuestionPanel({ state, card, act, flip = false }: { readonly sta
         {state.rules.timerSeconds > 0 && <Countdown key={`${card.id}|${who}|${turn.escapesUsed}`} seconds={state.rules.timerSeconds} running={!turn.answerShown && attempts.length === 0} />}
       </TurnStrip>
 
-      <PlayingCard discipline={discipline} difficulty={difficulty} className={cn(GAME_CARD, flip && "card-flip")}>
+      <PlayingCard discipline={discipline} difficulty={difficulty} className={cn(state.rules.voiceAnswers ? GAME_CARD_VOICE : GAME_CARD, flip && "card-flip")}>
         {flip && <CardBack className="card-flip-back pointer-events-none absolute inset-0 z-10 hidden aspect-auto rotate-0 shadow-none motion-safe:grid" />}
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           {stealing && holder && <p className="text-[15px]">{t("game.stealIntro", { holder: holder.name, stealer: labels.player(state.players, who) })}</p>}
@@ -198,12 +204,22 @@ export function QuestionPanel({ state, card, act, flip = false }: { readonly sta
       </PlayingCard>
 
       {last && (
-        <p role="status" className="flex flex-wrap items-center justify-center gap-x-2 font-bold">
-          {last.pass ? <Check className="size-6 text-[#9fe3b8] [.light_&]:text-success" /> : <X className="size-6 text-[#ff8a8f] [.light_&]:text-card-red" />}
-          {last.pass ? t("game.pickRight") : last.choice === null ? t("game.pickNone") : t("game.pickWrong")}
-          <span className="font-normal text-muted-foreground">{last.pass ? t("game.booking") : stealAhead(state) && !stealing ? t("game.upForGrabsNext") : t("game.aMiss")}</span>
-        </p>
+        <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 font-bold">
+            {last.pass ? <Check className="size-6 text-[#9fe3b8] [.light_&]:text-success" /> : <X className="size-6 text-[#ff8a8f] [.light_&]:text-card-red" />}
+            {closed ? (last.pass ? t("game.pickRight") : last.choice === null ? t("game.pickNone") : t("game.pickWrong")) : t(verdictKey(last))}
+            <span className="font-normal text-muted-foreground">{last.pass ? t("game.booking") : outcome === "retry" ? t("voice.again") : stealAhead(state) && !stealing ? t("game.upForGrabsNext") : t("game.aMiss")}</span>
+          </p>
+          {last.heard !== undefined && <p className="text-muted-foreground">« {last.heard} »</p>}
+          {last.score !== undefined && last.need !== undefined && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
+              <ScoreMeter score={last.score} need={last.need} />
+              {t("voice.scoreLine", { score: Math.round(last.score * 100), need: Math.round(last.need * 100) })}
+            </p>
+          )}
+        </div>
       )}
+      {state.rules.voiceAnswers && <VoiceAnswer state={state} card={card} act={act} index={index} />}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {/* The table's verdict; after a tap it is the overrule (SPEC REP-26). */}
         {(!closed || last || turn.answerShown) &&

@@ -18,11 +18,11 @@ import { makeCards } from "./fixtures"
 let latest: GameState
 
 /** Starts a game in "latest" and returns a screen that plays it through the engine. */
-const table = (cards: Array<Card>, names: Array<string>) => {
+const table = (cards: Array<Card>, names: Array<string>, rules = DEFAULT_RULES) => {
   const byId = new Map(cards.map((c) => [c.id, c]))
   // 0.01 lands every die on its first face: cardiology, green.
   const ctx: Context = { bank: makeBank(cards.map(toCardRef)), random: () => 0.01, now: 1_000_000 }
-  const started = startGame({ playerNames: names, rules: DEFAULT_RULES, challenge: { mode: "spread", challengeId: "ch-short-1" } }, ctx)
+  const started = startGame({ playerNames: names, rules, challenge: { mode: "spread", challengeId: "ch-short-1" } }, ctx)
   if (!started.ok) throw new Error(started.error._tag)
   latest = started.state
   const queryClient = new QueryClient()
@@ -194,5 +194,45 @@ describe("the motion of the table", () => {
     await user.click(screen.getByRole("button", { name: "Throw the dice" }))
     expect(latest.phase).toBe("ready")
     expect(container.querySelector(".deck")).toBeNull()
+  })
+
+  it("scores a typed answer under the say-it-out-loud rule: two tries on an open card, then the steal", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(table(makeCards("open"), ["Yann", "Camille"], { ...DEFAULT_RULES, voiceAnswers: true }))
+    await user.click(screen.getByRole("button", { name: "Throw the dice" }))
+    await user.click(screen.getByRole("button", { name: "Draw the question" }))
+
+    const field = () => screen.getByRole("textbox", { name: "Or type the answer" })
+    expect(screen.getByText(/Try 1 of 2/)).toBeTruthy()
+    await user.type(field(), "banana")
+    await user.click(screen.getByRole("button", { name: "Score it" }))
+    expect(latest.turn.attempts).toEqual([expect.objectContaining({ pass: false, heard: "banana" })])
+    expect(screen.getByText("One more try")).toBeTruthy()
+    // A first miss is not booked: the second try waits as long as it takes.
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    expect(latest.phase).toBe("question")
+
+    expect(screen.getByText(/Try 2 of 2/)).toBeTruthy()
+    await user.type(field(), "banana again")
+    await user.click(screen.getByRole("button", { name: "Score it" }))
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(latest.phase).toBe("stealPick")
+  })
+
+  it("books a typed answer that matches and recaps it at the end of the turn", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const cards = makeCards("open").map((c) => ({ ...c, locales: { ...c.locales, en: { ...c.locales.en, answer: "Pimobendan, a calcium sensitiser." } } }))
+    render(table(cards, ["Yann", "Camille"], { ...DEFAULT_RULES, voiceAnswers: true }))
+    await user.click(screen.getByRole("button", { name: "Throw the dice" }))
+    await user.click(screen.getByRole("button", { name: "Draw the question" }))
+    await user.type(screen.getByRole("textbox", { name: "Or type the answer" }), "pimobendan calcium sensitiser")
+    await user.click(screen.getByRole("button", { name: "Score it" }))
+    expect(latest.turn.attempts.at(-1)?.pass).toBe(true)
+    expect(screen.queryByRole("textbox", { name: "Or type the answer" })).toBeNull()
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    expect(latest.phase).toBe("turnEnd")
+    expect(screen.getByRole("region", { name: "What was said" }).textContent).toContain("pimobendan calcium sensitiser")
   })
 })

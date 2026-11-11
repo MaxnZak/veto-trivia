@@ -39,7 +39,15 @@ export type Action =
   | { readonly type: "cancelMonkey" }
   | { readonly type: "showAnswer" }
   /** An answer the player gave for themselves (voice, typing or tapping), already scored by the judge. */
-  | { readonly type: "recordAttempt"; readonly pass: boolean; readonly choice: number | null }
+  | {
+      readonly type: "recordAttempt"
+      readonly pass: boolean
+      readonly choice: number | null
+      /** Under the "say it out loud" rule: what was heard or typed, and the judge's score against its bar. */
+      readonly heard?: string | undefined
+      readonly score?: number | undefined
+      readonly need?: number | undefined
+    }
   /** The verdict on the person answering: the holder in "question", the stealer in "stealAnswer". */
   | { readonly type: "judge"; readonly correct: boolean }
   | { readonly type: "pickStealer"; readonly stealerId: string }
@@ -355,7 +363,13 @@ const apply = (s: S, action: Action, ctx: Context): void => {
       const card = currentCard(s)
       const tries = s.phase === "stealAnswer" ? (s.turn.steal ?? refuse("no steal")).attempts : s.turn.attempts
       if (tries.length >= triesFor(card)) refuse("no tries left")
-      tries.push({ pass: action.pass, choice: action.choice })
+      tries.push({
+        pass: action.pass,
+        choice: action.choice,
+        ...(action.heard !== undefined ? { heard: action.heard } : {}),
+        ...(action.score !== undefined ? { score: action.score } : {}),
+        ...(action.need !== undefined ? { need: action.need } : {}),
+      })
       const who = s.phase === "stealAnswer" ? (s.turn.steal?.stealerId ?? s.turn.holderId) : s.turn.holderId
       log(s, { _tag: "Answered", at: ctx.now, playerId: who, pass: action.pass })
       return

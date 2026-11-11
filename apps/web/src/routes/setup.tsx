@@ -1,4 +1,5 @@
 import {
+  LOCALES,
   CHALLENGES,
   DEFAULT_RULES,
   DIFFICULTIES,
@@ -281,7 +282,27 @@ function Setup() {
               options={TIMERS.map((x) => ({ value: String(x), label: x === 0 ? t("setup.off") : `${x} s` }))}
             />
           </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-muted-foreground">{t("setup.rule.voice")}</span>
+            <Segmented label={t("setup.rule.voice")} value={rules.voiceAnswers ? "on" : "off"} onChange={(v) => setRule("voiceAnswers", v === "on")} options={[{ value: "on", label: t("setup.on") }, { value: "off", label: t("setup.off") }]} />
+          </div>
+          {rules.voiceAnswers && (
+            <div className="flex flex-col gap-2 lg:col-span-2">
+              <span className="text-sm font-semibold text-muted-foreground">{t("setup.rule.voiceLanguage")}</span>
+              <Segmented
+                label={t("setup.rule.voiceLanguage")}
+                value={rules.voiceLanguage}
+                onChange={(v) => setRule("voiceLanguage", v)}
+                options={[{ value: "auto" as const, label: t("setup.voiceAuto") }, ...LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))]}
+              />
+            </div>
+          )}
         </div>
+        {rules.voiceAnswers && (
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {t("setup.rule.voiceHint")} {t("voice.privacy")}
+          </p>
+        )}
       </section>
 
       {cards.isError && (

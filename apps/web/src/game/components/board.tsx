@@ -1,7 +1,8 @@
 import { DIFFICULTIES, DISCIPLINES, POINTS, type Card, type GameState } from "@vet-rounds/domain"
 import { pileKey, pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
+import { makeIndex } from "@vet-rounds/judge"
 import { Dices } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Chip, ChipStack } from "@/components/game/chip"
 import { Deck } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
@@ -16,6 +17,7 @@ import { useFreshGame } from "../store"
 import { useKeys } from "../use-keys"
 import { localeOf } from "../view"
 import { AnswerBlock, CardActions, GAME_CARD, OptionList, QuestionPanel, TurnStrip } from "./question"
+import { VoiceRecap } from "./voice-answer"
 
 interface Props {
   readonly state: GameState
@@ -34,6 +36,8 @@ interface Props {
  */
 export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlot }: Props) {
   const card = state.turn.card ? byId.get(state.turn.card.id) : undefined
+  // Rare words weigh more in the oral judge: the weights come from the whole bank in play (SPEC §5.5).
+  const index = useMemo(() => makeIndex([...byId.values()].map((c) => ({ question: c.locales.en.prompt, answer: c.locales.en.answer }))), [byId])
   // A card drawn before our eyes is turned over; one found face up (a reload, a return from the Monkey) is not.
   const [seen, setSeen] = useState({ phase: state.phase, drawn: false })
   if (seen.phase !== state.phase) setSeen({ phase: state.phase, drawn: seen.phase === "ready" && state.phase === "question" })
@@ -49,7 +53,7 @@ export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlo
       return <Ready state={state} act={act} />
     case "question":
     case "stealAnswer":
-      return card ? <QuestionPanel key={`${card.id}-${state.phase}`} state={state} card={card} act={act} flip={drawn} /> : null
+      return card ? <QuestionPanel key={`${card.id}-${state.phase}`} state={state} card={card} act={act} index={index} flip={drawn} /> : null
     case "monkeyPick":
       return <MonkeyPick state={state} act={act} />
     case "monkeyJudge":
@@ -304,6 +308,7 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
           </div>
         </PlayingCard>
       )}
+      <VoiceRecap state={state} />
       {turn.substitutedFrom && <p className="text-sm text-muted-foreground">{t("game.substituted", { requested: labels.difficulty(turn.substitutedFrom) })}</p>}
       <div className="flex flex-wrap items-center justify-center gap-6">
         <span className="flex items-center gap-3">
