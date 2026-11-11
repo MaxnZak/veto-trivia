@@ -897,16 +897,16 @@ Ces points sont requis avant d'accueillir de vraies cliniques `[D8]` : les fiche
 | **D15** | Y a-t-il de vraies données à reprendre ? | **Non pour l'instant** | Démarrage à vide : aucune migration de comptes ni de fiches. Seules les cartes sont importées. |
 | **D16** | Que voit un membre d'une clinique ? | **Ses propres fiches.** Le propriétaire voit tout, et lui seul a le tableau de bord et les exports | `CPT-19`. Annoncé à l'arrivée par invitation (`CPT-16`). |
 | **D17** | Mesure-t-on la difficulté réelle des cartes ? | **Oui**, dès la V1 | Statistiques anonymes dans l'espace admin (`ADM-15` à `ADM-19`). |
+| **D6** | Modèle économique ? | **Tout gratuit pour l'instant**, à revoir plus tard | Toute clinique reçoit toute la banque, sans limite. Aucun texte ne parle d'achat. |
+| **D10** | Identité sur les fiches | **Nom libre, avec les noms déjà connus de la clinique proposés en saisie** | `SET-02`. |
 
 ### 10.2 À trancher avant de publier
 
 | # | Question | Recommandation |
 |---|---|---|
 | **D5** | Réintroduire l'import de banque personnelle ? | Non en V1. Moteur documenté (§6.5). |
-| **D6** | Modèle économique ? Le code et les textes parlent d'achat, mais tout compte reçoit gratuitement toute la banque, sans aucune limite. | À définir avant d'ouvrir les inscriptions, car la banque est l'actif principal. |
-| **D8** | Cadre RGPD (§8.5) ? | Bloquant avant la première vraie clinique. |
-| **D9** | Quel niveau de relecture pour le contenu (§6.6), dont les 1 303 traductions machine ? | Max tranche avant l'ouverture. Au minimum : les 17 cartes barrées, les 26 QCM fragiles et les 12 cartes divergentes. |
-| **D10** | L'identité sur les fiches repose sur le nom saisi. La remplacer ? | Garder le nom libre, mais proposer les noms déjà connus de la clinique en saisie, pour limiter « A. Patel » contre « Anita Patel ». |
+| **D8** | Cadre RGPD (§8.5) ? | Bloquant avant la première vraie clinique. Proposition à relire : [`RGPD.md`](RGPD.md). |
+| **D9** | Quel niveau de relecture pour le contenu (§6.6), dont les 1 303 traductions machine ? | Une relecture automatique de toutes les traductions FR et ES (sens, terminologie, langue) est faite. Une relecture humaine reste souhaitable ; au minimum les 17 cartes barrées, les 26 QCM fragiles et les 12 cartes divergentes. |
 | **D11** | Valider les mentions et les promesses de l'accueil ? | Relecture juridique et métier (RCVS, équivalents en France et en Espagne) avant publication. |
 
 ### 10.3 Idées non construites (hors V1)

@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label"
 import { Panel } from "@/components/ui/panel"
 import { Segmented } from "@/components/ui/segmented"
 import { Stepper } from "@/components/ui/stepper"
+import { useKnownNames } from "@/cpd/known-names"
 import { useCards, type BankSource } from "@/game/cards"
 import { useLabels } from "@/game/labels"
 import { gameStore, useSavedGame } from "@/game/store"
@@ -65,6 +66,8 @@ function Setup() {
   const [soloTargetId, setSoloTargetId] = useState("solo-short")
   const [rules, setRules] = useState<HouseRules>(DEFAULT_RULES)
   const [startError, setStartError] = useState<SetupError | null>(null)
+  const atTable = new Set(players.map(personKey))
+  const suggestions = useKnownNames(!demo && !!session).filter((n) => !atTable.has(personKey(n)))
 
   if (session === null && !demo) return <Navigate to="/" />
 
@@ -133,7 +136,15 @@ function Setup() {
             aria-invalid={nameError ? true : undefined}
             value={name}
             onChange={(e) => setName(e.target.value)}
+            list={suggestions.length > 0 ? "known-players" : undefined}
+            autoComplete="off"
           />
+          {/* Names already on this practice's records, so one person keeps one name (SPEC D10). */}
+          <datalist id="known-players">
+            {suggestions.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
           <Button type="submit" variant="secondary" disabled={players.length >= MAX_PLAYERS}>
             <Plus />
             {t("setup.add")}
