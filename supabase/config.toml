@@ -163,7 +163,8 @@ site_url = "http://localhost:5173"
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 # "/**": signing in from an invitation link comes back to that link (/join/<token>).
-additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**", "http://localhost:4173/**"]
+# The last entry is set in supabase/.env, for a dev machine reached from elsewhere (e.g. over Tailscale).
+additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**", "http://localhost:4173/**", "env(SUPABASE_AUTH_EXTRA_REDIRECT_URL)"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -334,7 +335,9 @@ max_frequency = "5s"
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
-redirect_uri = ""
+# Empty: Google returns to http://127.0.0.1:54321/auth/v1/callback. Set it in supabase/.env when the
+# app is opened from another device; that URL must also be listed in the Google Cloud console.
+redirect_uri = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_REDIRECT_URI)"
 skip_nonce_check = false
 
 [auth.external.apple]

@@ -47,8 +47,17 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
+    // IPv4 loopback only: what `tailscale serve` and the Supabase redirect URLs point at.
+    host: "127.0.0.1",
     port: 5173,
-    // The API runs on its own port in development (pnpm server); same origin in production.
-    proxy: { "/api": "http://127.0.0.1:4000" },
+    // Reachable from one's own devices over Tailscale (https://<machine>.<tailnet>.ts.net), never the open internet.
+    allowedHosts: [".ts.net"],
+    proxy: {
+      // The API runs on its own port in development (pnpm server); same origin in production.
+      "/api": "http://127.0.0.1:4000",
+      // Supabase Auth, for a device that cannot reach 127.0.0.1:54321: set VITE_SUPABASE_URL to this
+      // app's own origin and sign-in goes through here (see supabase/.env.example).
+      "/auth/v1": "http://127.0.0.1:54321",
+    },
   },
 })
