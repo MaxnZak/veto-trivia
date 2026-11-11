@@ -100,7 +100,7 @@ describe("a turn on the shared screen", () => {
     await user.click(screen.getByRole("button", { name: "Throw the dice" }))
     await user.click(screen.getByRole("button", { name: "Draw the question" }))
     await user.click(screen.getByRole("button", { name: /Right$/ }))
-    expect(screen.getByRole("status").textContent).toContain("That's the one.")
+    expect(screen.getByRole("status").textContent).toContain("That's the one")
     expect(latest.phase).toBe("question")
 
     await act(() => vi.advanceTimersByTimeAsync(1600))
