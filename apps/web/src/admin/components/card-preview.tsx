@@ -1,6 +1,9 @@
 import { LOCALES, type Card, type Locale } from "@vet-rounds/domain"
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
+import { Check } from "lucide-react"
+import { Chip } from "@/components/game/chip"
+import { DisciplineIcon } from "@/components/game/game-icon"
+import { Segmented } from "@/components/ui/segmented"
 import { localeOf } from "@/game/view"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
@@ -17,40 +20,38 @@ export function CardPreview({ card }: { readonly card: Card }) {
   const view = localeOf(card, lang)
   const fallback = lang !== "en" && view === card.locales.en
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-4" aria-label={t("admin.preview")}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">{t("admin.preview")}</h2>
-        <div className="flex gap-1" role="group" aria-label={t("admin.previewLanguage")}>
-          {LOCALES.map((l) => (
-            <Button key={l} size="sm" variant={l === lang ? "secondary" : "ghost"} aria-pressed={l === lang} onClick={() => setLang(l)}>
-              {l.toUpperCase()}
-            </Button>
-          ))}
-        </div>
+    <section className="surface flex flex-col gap-4 rounded-2xl p-5 shadow-(--card-shadow) [.surface_&]:border-2 [.surface_&]:shadow-none" aria-label={t("admin.preview")}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-bold">{t("admin.preview")}</h2>
+        <Segmented size="sm" label={t("admin.previewLanguage")} value={lang} onChange={setLang} options={LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))} />
       </div>
       {fallback && <p className="text-xs text-muted-foreground">{t("admin.previewFallback")}</p>}
-      <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded border px-2 py-0.5">{labels.discipline(card.category)}</span>
-        <span className="rounded border px-2 py-0.5">
+      <div className="flex flex-wrap items-center gap-3 text-sm font-bold">
+        <span className="inline-flex items-center gap-2">
+          <DisciplineIcon discipline={card.category} className="size-5" />
+          {labels.discipline(card.category)}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <Chip difficulty={card.difficulty} size={22} />
           {labels.difficulty(card.difficulty)} · +{card.points}
         </span>
       </div>
-      <p className="text-lg font-semibold">{view.prompt || "…"}</p>
+      <p className="font-display text-[1.375rem] leading-snug text-heading">{view.prompt || "…"}</p>
       {view.choices && (
-        <ol className="flex flex-col gap-1">
+        <ol className="flex flex-col gap-2">
           {view.choices.map((c, i) => (
-            <li key={i} className={cn("rounded-md border px-3 py-2 text-sm", i === view.correctIndex && "border-primary font-medium")}>
-              {card.type === "mcq" && <span className="mr-2 font-mono">{"ABCDE"[i]}.</span>}
-              {c || "…"}
-              {i === view.correctIndex && <span className="ml-2 text-xs text-muted-foreground">✓ {t("admin.correct")}</span>}
+            <li key={i} className={cn("flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm", i === view.correctIndex && "border-success font-bold")}>
+              {card.type === "mcq" && <span className="font-display text-heading">{"ABCDE"[i]}.</span>}
+              <span className="flex-1">{c || "…"}</span>
+              {i === view.correctIndex && <Check aria-label={t("admin.correct")} className="size-4 text-success" />}
             </li>
           ))}
         </ol>
       )}
-      <div className="rounded-md bg-muted p-3 text-sm">
-        <div className="text-xs font-medium uppercase text-muted-foreground">{t("game.answer")}</div>
-        <p>{view.answer || "…"}</p>
-        {view.explanation && <p className="mt-2 text-muted-foreground">{view.explanation}</p>}
+      <div className="flex flex-col gap-1 rounded-xl border-2 border-success p-3 text-sm">
+        <p className="text-xs font-bold text-muted-foreground">{t("game.answer")}</p>
+        <p className="text-base">{view.answer || "…"}</p>
+        {view.explanation && <p className="mt-1 text-muted-foreground">{view.explanation}</p>}
       </div>
     </section>
   )

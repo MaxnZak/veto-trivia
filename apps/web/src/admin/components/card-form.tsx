@@ -17,8 +17,12 @@ import { Link } from "@tanstack/react-router"
 import { useDeferredValue, useState, type ReactNode } from "react"
 import { ApiError } from "@/api/client"
 import { useCreateCard, useUpdateCard } from "@/api/queries"
+import { Check, Plus, TriangleAlert, X } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
-import { Input, Select, Textarea } from "@/components/ui/input"
+import { Panel } from "@/components/ui/panel"
+import { Segmented } from "@/components/ui/segmented"
+import { FieldError, FieldHint, Input, Select, Textarea } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
@@ -105,7 +109,8 @@ export function CardForm({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form
-        className="flex flex-col gap-6"
+        // An ivory sheet on the felt; inside the fix dialog, already ivory, it melts into it.
+        className="surface flex flex-col gap-6 rounded-2xl p-6 shadow-(--card-shadow) sm:p-8 [.surface_&]:p-0 [.surface_&]:shadow-none"
         onSubmit={(e) => {
           e.preventDefault()
           save(false)
@@ -142,18 +147,12 @@ export function CardForm({
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">{t("admin.type")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {TYPES.map((type) => (
-              <Button key={type} type="button" size="sm" variant={draft.type === type ? "default" : "outline"} aria-pressed={draft.type === type} onClick={() => setDraft((d) => withType(d, type))}>
-                {t(`admin.type.${type}` as MessageKey)}
-              </Button>
-            ))}
-          </div>
+          <legend className="mb-2 text-sm font-bold">{t("admin.type")}</legend>
+          <Segmented size="sm" label={t("admin.type")} value={draft.type} onChange={(type) => setDraft((d) => withType(d, type))} options={TYPES.map((type) => ({ value: type, label: t(`admin.type.${type}` as MessageKey) }))} />
         </fieldset>
 
         <div className="flex flex-col gap-4">
-          <div className="flex gap-1 border-b" role="tablist" aria-label={t("admin.languages")}>
+          <div className="flex gap-4 overflow-x-auto border-b-2" role="tablist" aria-label={t("admin.languages")}>
             {(["en", "fr", "es"] as const).map((l) => (
               <button
                 key={l}
@@ -161,11 +160,14 @@ export function CardForm({
                 role="tab"
                 aria-selected={tab === l}
                 onClick={() => setTab(l)}
-                className={cn("-mb-px border-b-2 px-3 py-2 text-sm", tab === l ? "border-primary font-medium" : "border-transparent text-muted-foreground")}
+                className={cn(
+                  "-mb-0.5 shrink-0 cursor-pointer border-b-[3px] py-2 text-sm whitespace-nowrap transition-colors duration-150 ease-ui",
+                  tab === l ? "border-felt font-bold text-heading" : "border-transparent font-semibold text-muted-foreground hover:text-foreground",
+                )}
               >
                 {t(`admin.lang.${l}` as MessageKey)}
                 {l !== "en" && <span className="ml-1 text-xs text-muted-foreground">· {t(`admin.translation.${draft.translationStatus[l]}` as MessageKey)}</span>}
-                {shown.some((i) => i.lang === l) && <span className="ml-1 text-destructive">●</span>}
+                {shown.some((i) => i.lang === l) && <i aria-hidden="true" className="ml-2 inline-block size-2 rounded-full bg-card-red align-middle" />}
               </button>
             ))}
           </div>
@@ -204,10 +206,10 @@ export function CardForm({
 
         {draft.flags.length > 0 && (
           <section className="flex flex-col gap-2 text-sm">
-            <h2 className="font-medium">{t("admin.flags")}</h2>
+            <h2 className="font-bold">{t("admin.flags")}</h2>
             <ul className="flex flex-wrap gap-2">
               {draft.flags.map((f) => (
-                <li key={f} className="flex items-center gap-1 rounded-md border px-2 py-1">
+                <li key={f} className="flex items-center gap-1 rounded-xl border-2 py-1 pr-1 pl-3">
                   <span className="font-mono text-xs">{f}</span>
                   <Button type="button" size="sm" variant="ghost" onClick={() => set({ flags: draft.flags.filter((x) => x !== f) })}>
                     {t("admin.flagResolved")}
@@ -219,19 +221,26 @@ export function CardForm({
         )}
 
         {tried && issues.length > 0 && (
-          <p role="alert" className="text-sm text-destructive">
+          <Banner tone="error" role="alert" icon={<TriangleAlert />}>
             {t("admin.fixIssues", { n: issues.length })}
-          </p>
+          </Banner>
         )}
         {serverMessage && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
-            <p>{t(serverMessage)}</p>
-            {serverMessage === "admin.conflict" && onReload && (
-              <Button type="button" size="sm" variant="outline" onClick={onReload}>
-                {t("admin.reload")}
-              </Button>
-            )}
-          </div>
+          <Banner
+            tone="error"
+            role="alert"
+            icon={<TriangleAlert />}
+            actions={
+              serverMessage === "admin.conflict" &&
+              onReload && (
+                <Button type="button" size="sm" variant="secondary" onClick={onReload}>
+                  {t("admin.reload")}
+                </Button>
+              )
+            }
+          >
+            {t(serverMessage)}
+          </Banner>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -255,12 +264,12 @@ export function CardForm({
       <aside className="flex flex-col gap-4">
         <CardPreview card={preview} />
         {duplicates.length > 0 && (
-          <section className="flex flex-col gap-2 rounded-lg border p-4 text-sm" role="status">
-            <h2 className="font-semibold">{t("admin.duplicates")}</h2>
+          <Panel className="flex flex-col gap-2 text-sm" role="status">
+            <h2 className="font-bold">{t("admin.duplicates")}</h2>
             <ul className="flex flex-col gap-2">
               {duplicates.map(({ card, similarity }) => (
                 <li key={card.card.id}>
-                  <Link to="/admin/cards/$id" params={{ id: card.card.id }} className="font-mono text-xs underline">
+                  <Link to="/admin/cards/$id" params={{ id: card.card.id }} className="font-mono text-xs font-bold underline underline-offset-4">
                     {card.card.id}
                   </Link>{" "}
                   <span className="text-xs text-muted-foreground">({Math.round(similarity * 100)} %)</span>
@@ -268,7 +277,7 @@ export function CardForm({
                 </li>
               ))}
             </ul>
-          </section>
+          </Panel>
         )}
         {draft.type === "open" && <OralTest card={preview} bank={bank} />}
       </aside>
@@ -278,11 +287,11 @@ export function CardForm({
 
 function Field({ label, id, children, hint, error }: { readonly label: string; readonly id: string; readonly children: ReactNode; readonly hint?: string; readonly error?: string | undefined }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {hint && <FieldHint>{hint}</FieldHint>}
+      {error && <FieldError>{error}</FieldError>}
     </div>
   )
 }
@@ -318,36 +327,36 @@ function LocaleFields({
 
       {draft.type === "true_false" && lang === "en" && (
         <fieldset className="flex flex-col gap-2 text-sm">
-          <legend className="mb-1 font-medium">{t("admin.verdict")}</legend>
+          <legend className="mb-1 font-bold">{t("admin.verdict")}</legend>
           <div className="flex gap-4">
             {[0, 1].map((i) => (
-              <label key={i} className="flex items-center gap-2">
-                <input type="radio" name="verdict" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
+              <label key={i} className="flex cursor-pointer items-center gap-2 font-semibold">
+                <input type="radio" className="size-5 accent-felt" name="verdict" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
                 {t(i === 0 ? "game.true" : "game.false")}
               </label>
             ))}
           </div>
-          {message("verdictRequired") && <p className="text-xs text-destructive">{message("verdictRequired")}</p>}
+          {message("verdictRequired") && <p className="text-sm font-semibold text-error-text">{message("verdictRequired")}</p>}
         </fieldset>
       )}
 
       {draft.type === "mcq" && (
         <fieldset className="flex flex-col gap-2 text-sm">
-          <legend className="mb-1 font-medium">{t("game.options")}</legend>
+          <legend className="mb-1 font-bold">{t("game.options")}</legend>
           {choices.map((c, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-5 font-mono">{"ABCDE"[i]}.</span>
+              <span className="w-6 shrink-0 font-display text-heading">{"ABCDE"[i]}.</span>
               <Input value={c} aria-label={t("admin.option", { letter: "ABCDE"[i] ?? "" })} onChange={(e) => setLocale(lang, { choices: choices.map((x, j) => (j === i ? e.target.value : x)) })} />
               {lang === "en" ? (
                 <>
-                  <label className="flex items-center gap-1 whitespace-nowrap">
-                    <input type="radio" name="correct" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
+                  <label className="flex cursor-pointer items-center gap-2 font-semibold whitespace-nowrap">
+                    <input type="radio" className="size-5 accent-felt" name="correct" checked={loc.correctIndex === i} onChange={() => setLocale("en", { correctIndex: i })} />
                     {t("admin.correct")}
                   </label>
                   {choices.length > 2 && (
                     <Button
                       type="button"
-                      size="sm"
+                      size="icon-sm"
                       variant="ghost"
                       aria-label={t("admin.removeOption", { letter: "ABCDE"[i] ?? "" })}
                       onClick={() =>
@@ -357,25 +366,29 @@ function LocaleFields({
                         })
                       }
                     >
-                      ✕
+                      <X />
                     </Button>
                   )}
                 </>
               ) : (
-                i === en.correctIndex && <span className="whitespace-nowrap text-xs text-muted-foreground">✓ {t("admin.correct")}</span>
+                i === en.correctIndex && <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground">
+                    <Check className="size-4" />
+                    {t("admin.correct")}
+                  </span>
               )}
             </div>
           ))}
           {lang === "en" && choices.length < MAX_CHOICES && (
             <div>
               <Button type="button" size="sm" variant="outline" onClick={() => setLocale("en", { choices: [...choices, ""] })}>
+                <Plus />
                 {t("admin.addOption")}
               </Button>
             </div>
           )}
           {lang !== "en" && <p className="text-xs text-muted-foreground">{t("admin.optionsFollowEnglish")}</p>}
           {message("choicesCount", "choiceEmpty", "choicesDuplicate", "correctRequired", "choicesMismatch", "correctMismatch") && (
-            <p className="text-xs text-destructive">{message("choicesCount", "choiceEmpty", "choicesDuplicate", "correctRequired", "choicesMismatch", "correctMismatch")}</p>
+            <p className="text-sm font-semibold text-error-text">{message("choicesCount", "choiceEmpty", "choicesDuplicate", "correctRequired", "choicesMismatch", "correctMismatch")}</p>
           )}
         </fieldset>
       )}

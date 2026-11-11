@@ -2,6 +2,8 @@ import type { AdminCard } from "@vet-rounds/api"
 import type { Card, Locale } from "@vet-rounds/domain"
 import { barFor, makeIndex, score } from "@vet-rounds/judge"
 import { useMemo, useState } from "react"
+import { Panel } from "@/components/ui/panel"
+import { Status } from "@/components/ui/status"
 import { Input, Select } from "@/components/ui/input"
 import { useI18n } from "@/i18n"
 
@@ -19,12 +21,12 @@ export function OralTest({ card, bank }: { readonly card: Card; readonly bank: R
   const result = heard.trim() ? score(heard, { question: loc.prompt, answer: loc.answer, accept: loc.accept }, { index, need: barFor(card.difficulty), lang }) : null
 
   return (
-    <section className="flex flex-col gap-2 rounded-lg border p-4 text-sm">
-      <h2 className="font-semibold">{t("admin.oralTest")}</h2>
+    <Panel className="flex flex-col gap-3 text-sm">
+      <h2 className="font-bold">{t("admin.oralTest")}</h2>
       <p className="text-xs text-muted-foreground">{t("admin.oralTestLead")}</p>
       <div className="flex gap-2">
         <Input value={heard} onChange={(e) => setHeard(e.target.value)} placeholder={t("admin.oralTestPlaceholder")} aria-label={t("admin.oralTest")} />
-        <Select value={lang} onChange={(e) => setLang(e.target.value as Locale)} aria-label={t("admin.previewLanguage")}>
+        <Select className="shrink-0" value={lang} onChange={(e) => setLang(e.target.value as Locale)} aria-label={t("admin.previewLanguage")}>
           <option value="en">EN</option>
           <option value="fr">FR</option>
           <option value="es">ES</option>
@@ -32,10 +34,10 @@ export function OralTest({ card, bank }: { readonly card: Card; readonly bank: R
       </div>
       {result && (
         <p role="status">
-          <strong>{result.pass ? t("admin.oralPass") : t("admin.oralFail")}</strong> · {t("admin.oralScore", { score: Math.round(result.score * 100), need: Math.round(result.need * 100) })}
+          <Status tone={result.pass ? "good" : "alert"}>{result.pass ? t("admin.oralPass") : t("admin.oralFail")}</Status> · {t("admin.oralScore", { score: Math.round(result.score * 100), need: Math.round(result.need * 100) })}
           {result.missed.length > 0 && <span className="block text-xs text-muted-foreground">{t("admin.oralMissed", { terms: result.missed.join(", ") })}</span>}
         </p>
       )}
-    </section>
+    </Panel>
   )
 }

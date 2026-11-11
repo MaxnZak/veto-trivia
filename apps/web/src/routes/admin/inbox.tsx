@@ -5,7 +5,9 @@ import { useAdminCards, useAdminReports, useSetReportStatus } from "@/api/querie
 import { CardForm } from "@/admin/components/card-form"
 import { draftOf } from "@/admin/draft"
 import { groupByCard } from "@/admin/reports"
+import { ArrowRight, Inbox as InboxIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Status, type StatusTone } from "@/components/ui/status"
 import { Select } from "@/components/ui/input"
 import { useCpdFormat } from "@/cpd/format"
 import { useI18n } from "@/i18n"
@@ -60,7 +62,7 @@ function Inbox() {
   return (
     <div className={cn("grid gap-8", open && "xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]")}>
       <section className="flex flex-col gap-4" aria-label={t("inbox.title")}>
-        <h1 className="text-2xl font-semibold">{t("inbox.title")}</h1>
+        <h1 className="text-[2.5rem] leading-tight">{t("inbox.title")}</h1>
         <div className="flex flex-wrap gap-2">
           <Select aria-label={t("admin.status")} value={search.status ?? "open"} onChange={(e) => setSearch({ status: e.target.value === "open" ? undefined : e.target.value })}>
             <option value="open">{t("inbox.filter.open")}</option>
@@ -80,25 +82,30 @@ function Inbox() {
             ))}
           </Select>
         </div>
-        {groups.length === 0 && <p className="text-sm text-muted-foreground">{t("inbox.empty")}</p>}
+        {groups.length === 0 && (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center">
+            <InboxIcon aria-hidden="true" className="size-10 text-muted-foreground" />
+            <p className="text-muted-foreground">{t("inbox.empty")}</p>
+          </div>
+        )}
         <ul className="flex flex-col gap-4">
           {groups.map((g) => {
             const card = cards.data.find((c) => c.card.id === g.cardId)
             return (
-              <li key={g.cardId} className={cn("flex flex-col gap-2 rounded-lg border p-4", search.card === g.cardId && "border-primary")}>
+              <li key={g.cardId} className={cn("flex flex-col gap-3 rounded-2xl border-2 border-transparent bg-muted p-5 [.light_&]:border-border", search.card === g.cardId && "border-brass [.light_&]:border-felt")}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-mono text-sm">{g.cardId}</span>
+                  <span className="font-mono font-bold">{g.cardId}</span>
                   <span className="text-xs text-muted-foreground">{t("inbox.count", { n: g.reports.length })}</span>
                 </div>
                 <p className="text-sm">{card?.card.locales.en.prompt ?? t("admin.notFound")}</p>
                 {card && (
                   <div>
-                    <Button size="sm" variant={search.card === g.cardId ? "secondary" : "outline"} onClick={() => setSearch({ card: search.card === g.cardId ? undefined : g.cardId })}>
+                    <Button size="sm" variant={search.card === g.cardId ? "secondary" : "outline"} aria-pressed={search.card === g.cardId} onClick={() => setSearch({ card: search.card === g.cardId ? undefined : g.cardId })}>
                       {search.card === g.cardId ? t("inbox.closeCard") : t("inbox.openCard")}
                     </Button>
                   </div>
                 )}
-                <ul className="flex flex-col divide-y">
+                <ul className="flex flex-col">
                   {g.reports.map((r) => (
                     <ReportRow key={r.id} report={r} currentVersion={card?.version ?? null} />
                   ))}
@@ -112,9 +119,10 @@ function Inbox() {
       {open && (
         <section className="flex flex-col gap-3" aria-label={open.card.id}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-mono text-xl font-semibold">{open.card.id}</h2>
-            <Link to="/admin/cards/$id" params={{ id: open.card.id }} className="text-sm underline">
+            <h2 className="font-mono text-[1.75rem] font-bold text-heading">{open.card.id}</h2>
+            <Link to="/admin/cards/$id" params={{ id: open.card.id }} className="inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
               {t("inbox.fullPage")}
+              <ArrowRight className="size-4" />
             </Link>
           </div>
           <CardForm key={open.card.id} initial={draftOf(open)} existing={open} bank={cards.data} onSaved={() => undefined} />
@@ -123,6 +131,9 @@ function Inbox() {
     </div>
   )
 }
+
+/** New needs attention, in progress is being handled, resolved is done, dismissed no longer counts. */
+const REPORT_TONE: Record<ReportStatus, StatusTone> = { new: "alert", in_progress: "progress", resolved: "good", dismissed: "off" }
 
 const NEXT: Readonly<Record<ReportStatus, ReadonlyArray<{ status: ReportStatus; label: MessageKey }>>> = {
   new: [
@@ -145,10 +156,10 @@ function ReportRow({ report: r, currentVersion }: { readonly report: CardReport;
   const f = useCpdFormat()
   const set = useSetReportStatus()
   return (
-    <li className="flex flex-col gap-1 py-2 text-sm">
+    <li className="flex flex-col gap-2 border-t pt-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={cn("rounded px-1.5 text-xs", r.status === "new" ? "bg-destructive text-white" : "border")}>{t(`inbox.status.${r.status}` as MessageKey)}</span>
-        <span className="font-medium">{t(`report.reason.${r.reason}` as MessageKey)}</span>
+        <Status tone={REPORT_TONE[r.status]}>{t(`inbox.status.${r.status}` as MessageKey)}</Status>
+        <span className="font-bold">{t(`report.reason.${r.reason}` as MessageKey)}</span>
         <span className="text-xs text-muted-foreground">
           {r.lang.toUpperCase()} · {f.stamp(r.createdAt)}
         </span>
@@ -159,7 +170,7 @@ function ReportRow({ report: r, currentVersion }: { readonly report: CardReport;
         {currentVersion !== null && r.cardVersion !== currentVersion && ` · ${t("inbox.olderVersion", { v: r.cardVersion })}`}
         {r.handledBy && r.handledAt !== null && ` · ${t("inbox.handled", { by: r.handledBy, stamp: f.stamp(r.handledAt) })}`}
       </p>
-      <div className="flex flex-wrap gap-1">
+      <div className="-ml-3 flex flex-wrap gap-1">
         {NEXT[r.status].map((n) => (
           <Button key={n.status} size="sm" variant="ghost" disabled={set.isPending} onClick={() => set.mutate({ id: r.id, status: n.status })}>
             {t(n.label)}

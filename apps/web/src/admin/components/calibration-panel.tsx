@@ -2,6 +2,7 @@ import type { AdminCard, CardStats } from "@vet-rounds/api"
 import { calibrationOf, type CalibrationThresholds } from "@vet-rounds/domain"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
+import { Panel } from "@/components/ui/panel"
 import { cn } from "cn"
 
 /**
@@ -30,32 +31,32 @@ export function CalibrationPanel({ card, stats, thresholds }: { readonly card: A
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-md border p-4 text-sm" aria-label={t("calib.title")}>
-      <h2 className="text-lg font-semibold">{t("calib.title")}</h2>
+    <Panel role="region" className="flex flex-col gap-3 text-sm" aria-label={t("calib.title")}>
+      <h2 className="text-2xl">{t("calib.title")}</h2>
       <p className="text-xs text-muted-foreground">{t("calib.lead")}</p>
       {current ? line(current) : <p className="text-muted-foreground">{t("calib.none")}</p>}
       {earlier.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-xs text-muted-foreground">{t("calib.earlier", { n: earlier.length })}</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">{t("calib.earlier", { n: earlier.length })}</summary>
           <ul className="mt-2 flex flex-col gap-3">
             {earlier.map((s) => (
               <li key={s.statsVersion}>
-                <p className="mb-1 text-xs font-medium">{t("calib.wording", { v: s.statsVersion })}</p>
+                <p className="mb-1 text-xs font-bold">{t("calib.wording", { v: s.statsVersion })}</p>
                 {line(s)}
               </li>
             ))}
           </ul>
         </details>
       )}
-    </section>
+    </Panel>
   )
 }
 
 function Stat({ label, value, strong }: { readonly label: string; readonly value: string; readonly strong?: boolean }) {
   return (
     <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("tabular-nums", strong && "font-semibold text-destructive")}>{value}</dd>
+      <dt className="text-xs font-bold text-muted-foreground">{label}</dt>
+      <dd className={cn("text-base tabular-nums", strong && "font-bold text-error-text")}>{value}</dd>
     </div>
   )
 }

@@ -8,7 +8,10 @@ import { useThresholds } from "@/admin/calibration"
 import { CalibrationPanel } from "@/admin/components/calibration-panel"
 import { CardForm } from "@/admin/components/card-form"
 import { draftOf } from "@/admin/draft"
+import { ArrowLeft, Check } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
+import { Panel } from "@/components/ui/panel"
 import { useCpdFormat } from "@/cpd/format"
 import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
@@ -40,20 +43,21 @@ function EditCard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/admin/cards" className="text-sm text-muted-foreground underline">
-        ← {t("admin.cards")}
+      <Link to="/admin/cards" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" />
+        {t("admin.cards")}
       </Link>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="font-mono text-2xl font-semibold">{id}</h1>
+        <h1 className="font-mono text-[2rem] leading-tight font-bold text-heading">{id}</h1>
         <p className="text-sm text-muted-foreground">
           {t("admin.versionLine", { v: current.version, stamp: f.stamp(current.updatedAt), by: current.updatedBy ?? "—" })}
         </p>
       </div>
       <StatusBar card={current} onChange={() => setSavedAt(Date.now())} />
       {savedAt && (
-        <p role="status" className="text-sm">
-          ✓ {t("admin.saved")}
-        </p>
+        <Banner tone="good" icon={<Check />}>
+          {t("admin.saved")}
+        </Banner>
       )}
       <CardForm
         key={`${id}-${formKey}`}
@@ -85,7 +89,7 @@ function StatusBar({ card, onChange }: { readonly card: AdminCard; readonly onCh
         ? [{ status: "draft", label: "admin.unpublish" }, { status: "retired", label: "admin.retire" }]
         : [{ status: "published", label: "admin.restore" }]
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
+    <Panel className="flex flex-wrap items-center gap-3 py-4 text-sm">
       <span>
         {t("admin.status")}: <strong>{t(`admin.status.${card.status}` as MessageKey)}</strong> · {t(`admin.statusHint.${card.status}` as MessageKey)}
       </span>
@@ -97,11 +101,11 @@ function StatusBar({ card, onChange }: { readonly card: AdminCard; readonly onCh
         ))}
       </span>
       {setStatus.isError && (
-        <p role="alert" className="w-full text-destructive">
+        <p role="alert" className="w-full font-bold text-error-text">
           {t("admin.conflict")}
         </p>
       )}
-    </div>
+    </Panel>
   )
 }
 
@@ -121,13 +125,13 @@ function History({ card, onReverted }: { readonly card: AdminCard; readonly onRe
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">{t("admin.history")}</h2>
+      <h2 className="text-2xl">{t("admin.history")}</h2>
       {history.data?.length === 0 && <p className="text-sm text-muted-foreground">{t("admin.noHistory")}</p>}
-      <ul className="flex flex-col divide-y rounded-md border text-sm">
+      <ul className="flex flex-col divide-y rounded-2xl bg-muted text-sm [.light_&]:border">
         {history.data?.map((v) => (
           <li key={v.version} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-medium">v{v.version}</span>
+              <span className="font-bold">v{v.version}</span>
               <span className="text-muted-foreground">
                 {f.stamp(v.editedAt)} · {v.editedBy ?? "—"} · {t(`admin.status.${v.status}` as MessageKey)}
               </span>
@@ -141,8 +145,8 @@ function History({ card, onReverted }: { readonly card: AdminCard; readonly onRe
               </span>
             </div>
             {open === v.version && (
-              <div className="rounded-md bg-muted p-3">
-                <p className="font-medium">{v.card.locales.en.prompt}</p>
+              <div className="surface flex flex-col gap-1 rounded-xl p-4">
+                <p className="font-bold">{v.card.locales.en.prompt}</p>
                 {v.card.locales.en.choices && <p className="text-muted-foreground">{v.card.locales.en.choices.join(" · ")}</p>}
                 <p>{v.card.locales.en.answer}</p>
               </div>
@@ -151,7 +155,7 @@ function History({ card, onReverted }: { readonly card: AdminCard; readonly onRe
         ))}
       </ul>
       {revert.isError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm font-bold text-error-text">
           {t("admin.conflict")}
         </p>
       )}

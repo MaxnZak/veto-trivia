@@ -4,6 +4,8 @@ import { useState } from "react"
 import { useAdminCards } from "@/api/queries"
 import { CardForm } from "@/admin/components/card-form"
 import { newDraft } from "@/admin/draft"
+import { ArrowLeft, Check } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { useI18n } from "@/i18n"
 
 export const Route = createFileRoute("/admin/cards/new")({ component: NewCard })
@@ -26,18 +28,19 @@ function NewCard() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link to="/admin/cards" className="text-sm text-muted-foreground underline">
-        ← {t("admin.cards")}
+    <div className="flex flex-col gap-6">
+      <Link to="/admin/cards" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" />
+        {t("admin.cards")}
       </Link>
-      <h1 className="text-2xl font-semibold">{t("admin.newCard")}</h1>
+      <h1 className="text-[2.5rem] leading-tight">{t("admin.newCard")}</h1>
       {last && (
-        <p role="status" className="rounded-md border p-3 text-sm">
+        <Banner tone="good" icon={<Check />}>
           {t("admin.savedAs", { id: last.card.id })}{" "}
-          <Link to="/admin/cards/$id" params={{ id: last.card.id }} className="underline">
+          <Link to="/admin/cards/$id" params={{ id: last.card.id }} className="font-bold underline underline-offset-4">
             {t("admin.open")}
           </Link>
-        </p>
+        </Banner>
       )}
       <CardForm key={form.key} initial={form.initial} existing={null} bank={cards.data ?? []} onSaved={onSaved} />
     </div>

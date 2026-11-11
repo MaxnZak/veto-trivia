@@ -7,7 +7,11 @@ import { colourRates, currentTallies, useThresholds } from "@/admin/calibration"
 import { Input } from "@/components/ui/input"
 import { counters, inventoryCsv, piles, WEAK_PILE } from "@/admin/inventory"
 import type { CardFilters } from "@/admin/filters"
+import { Braces, Download } from "lucide-react"
+import { Chip } from "@/components/game/chip"
+import { DisciplineIcon } from "@/components/game/game-icon"
 import { Button } from "@/components/ui/button"
+import { Segmented } from "@/components/ui/segmented"
 import { download } from "@/cpd/format"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
@@ -35,16 +39,20 @@ function Inventory() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t("admin.inventory")}</h1>
-        <div className="flex flex-wrap gap-2">
-          <div className="flex gap-1" role="group" aria-label={t("admin.bank")}>
-            {(["full", "demo"] as const).map((b) => (
-              <Button key={b} size="sm" variant={b === bank ? "secondary" : "ghost"} aria-pressed={b === bank} onClick={() => setBank(b)}>
-                {t(b === "full" ? "admin.bank.full" : "admin.bank.demo")}
-              </Button>
-            ))}
-          </div>
+        <h1 className="text-[2.5rem] leading-tight">{t("admin.inventory")}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            size="sm"
+            label={t("admin.bank")}
+            value={bank}
+            onChange={setBank}
+            options={[
+              { value: "full", label: t("admin.bank.full") },
+              { value: "demo", label: t("admin.bank.demo") },
+            ]}
+          />
           <Button size="sm" variant="outline" onClick={() => download(`the-vet-rounds-cards-${today}.csv`, inventoryCsv(cards.data), "text/csv;charset=utf-8")}>
+            <Download />
             {t("admin.exportCsv")}
           </Button>
           <Button
@@ -52,18 +60,19 @@ function Inventory() {
             variant="outline"
             onClick={() => download(`the-vet-rounds-cards-${today}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), cards: cards.data }, null, 2), "application/json")}
           >
+            <Braces />
             {t("admin.exportJson")}
           </Button>
         </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        <Link to="/admin/inbox" className="flex flex-col rounded-md border p-3 hover:bg-muted">
-          <dt className="text-xs text-muted-foreground">{t("admin.count.openReports")}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">{reports.data?.filter((r) => r.status === "new" || r.status === "in_progress").length ?? "…"}</dd>
+        <Link to="/admin/inbox" className={count}>
+          <dt className="text-sm font-bold text-muted-foreground">{t("admin.count.openReports")}</dt>
+          <dd className="font-display text-3xl leading-none text-heading tabular-nums">{reports.data?.filter((r) => r.status === "new" || r.status === "in_progress").length ?? "…"}</dd>
         </Link>
         <Count bank={bank} label={t("admin.count.total")} value={c.total} search={{}} />
-        <Count bank={bank} label={t("admin.status.published")} value={c.published} search={{ status: "published" }} />
+        <Count bank={bank} label={t("admin.status.published")} value={c.published} search={{ status: "published" }} lead />
         <Count bank={bank} label={t("admin.status.draft")} value={c.drafts} search={{ status: "draft" }} />
         <Count bank={bank} label={t("admin.status.retired")} value={c.retired} search={{ status: "retired" }} />
         <Count bank={bank} label={t("admin.flags")} value={c.flagged} search={{ flagged: true }} />
@@ -76,19 +85,22 @@ function Inventory() {
       </dl>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t("admin.grid")}</h2>
+        <h2 className="text-2xl">{t("admin.grid")}</h2>
         <p className="text-sm text-muted-foreground">{t("admin.gridLead", { n: WEAK_PILE[bank] })}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm tabular-nums">
             <thead>
-              <tr className="border-b">
-                <th className="py-2 pr-3 font-medium">{t("record.discipline")}</th>
+              <tr className="border-b-2 border-brass [.light_&]:border-felt">
+                <th className="py-2 pr-3 font-bold">{t("record.discipline")}</th>
                 {DIFFICULTIES.map((d) => (
-                  <th key={d} className="px-2 font-medium">
-                    {labels.difficulty(d)}
+                  <th key={d} className="px-2 font-bold">
+                    <span className="inline-flex items-center gap-2">
+                      <Chip difficulty={d} size={22} />
+                      {labels.difficulty(d)}
+                    </span>
                   </th>
                 ))}
-                <th className="px-2 font-medium">{t("record.total")}</th>
+                <th className="px-2 font-bold">{t("record.total")}</th>
               </tr>
             </thead>
             <tbody>
@@ -96,7 +108,12 @@ function Inventory() {
                 const row = grid.filter((p) => p.discipline === discipline)
                 return (
                   <tr key={discipline} className="border-b">
-                    <td className="py-1 pr-3">{labels.discipline(discipline)}</td>
+                    <td className="py-2 pr-3">
+                      <span className="inline-flex items-center gap-2">
+                        <DisciplineIcon discipline={discipline} className="size-5" />
+                        {labels.discipline(discipline)}
+                      </span>
+                    </td>
                     {row.map((p) => (
                       <td key={p.difficulty} className="px-1 py-1">
                         <Link
@@ -104,9 +121,9 @@ function Inventory() {
                           search={{ bank, discipline, difficulty: p.difficulty, status: "published" }}
                           aria-label={t("admin.pileLabel", { discipline: labels.discipline(discipline), difficulty: labels.difficulty(p.difficulty), n: p.published })}
                           className={cn(
-                            "block rounded-md px-2 py-1 hover:bg-muted",
-                            p.level === "empty" && "bg-destructive/15 font-semibold text-destructive",
-                            p.level === "weak" && "bg-destructive/5 font-semibold",
+                            "block rounded-lg px-2 py-1 transition-colors duration-150 ease-ui hover:bg-muted",
+                            p.level === "empty" && "bg-card-red/25 font-bold text-error-text",
+                            p.level === "weak" && "bg-card-red/10 font-bold text-error-text",
                           )}
                         >
                           {p.published}
@@ -119,7 +136,7 @@ function Inventory() {
                 )
               })}
               <tr>
-                <td className="py-1 pr-3 font-medium">{t("record.total")}</td>
+                <td className="py-1 pr-3 font-bold">{t("record.total")}</td>
                 {DIFFICULTIES.map((d) => (
                   <td key={d} className="px-2 font-medium">
                     {grid.filter((p) => p.difficulty === d).reduce((s, p) => s + p.published, 0)}
@@ -133,34 +150,39 @@ function Inventory() {
       </section>
 
       <section className="flex flex-col gap-3" aria-label={t("calib.title")}>
-        <h2 className="text-lg font-semibold">{t("calib.title")}</h2>
+        <h2 className="text-2xl">{t("calib.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("calib.overviewLead")}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm tabular-nums">
             <thead>
-              <tr className="border-b">
-                <th className="py-2 pr-3 font-medium">{t("admin.difficulty")}</th>
-                <th className="pr-3 font-medium">{t("calib.real")}</th>
-                <th className="pr-3 font-medium">{t("calib.expected")}</th>
-                <th className="pr-3 font-medium">{t("calib.answersLabel")}</th>
-                <th className="pr-3 font-medium">{t("calib.easier")}</th>
-                <th className="pr-3 font-medium">{t("calib.harder")}</th>
+              <tr className="border-b-2 border-brass [.light_&]:border-felt">
+                <th className="py-2 pr-3 font-bold">{t("admin.difficulty")}</th>
+                <th className="pr-3 font-bold">{t("calib.real")}</th>
+                <th className="pr-3 font-bold">{t("calib.expected")}</th>
+                <th className="pr-3 font-bold">{t("calib.answersLabel")}</th>
+                <th className="pr-3 font-bold">{t("calib.easier")}</th>
+                <th className="pr-3 font-bold">{t("calib.harder")}</th>
               </tr>
             </thead>
             <tbody>
               {rates.map((r) => (
                 <tr key={r.difficulty} className="border-b">
-                  <td className="py-2 pr-3">{labels.difficulty(r.difficulty)}</td>
+                  <td className="py-2 pr-3">
+                    <span className="inline-flex items-center gap-2">
+                      <Chip difficulty={r.difficulty} size={22} />
+                      {labels.difficulty(r.difficulty)}
+                    </span>
+                  </td>
                   <td className="pr-3 font-medium">{pct(r.rate)}</td>
                   <td className="pr-3">{pct(r.expected)}</td>
                   <td className="pr-3">{r.answers}</td>
                   <td className="pr-3">
-                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "easier", sort: "gap" }} className="underline">
+                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "easier", sort: "gap" }} className="font-bold underline underline-offset-4 hover:text-brass [.light_&]:hover:text-felt">
                       {r.easier}
                     </Link>
                   </td>
                   <td className="pr-3">
-                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "harder", sort: "gap" }} className="underline">
+                    <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "harder", sort: "gap" }} className="font-bold underline underline-offset-4 hover:text-brass [.light_&]:hover:text-felt">
                       {r.harder}
                     </Link>
                   </td>
@@ -171,11 +193,11 @@ function Inventory() {
         </div>
         <div className="flex flex-wrap items-end gap-4 text-sm">
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">{t("calib.minAnswers")}</span>
+            <span className="font-bold">{t("calib.minAnswers")}</span>
             <Input type="number" min={1} max={1000} className="w-28" value={thresholds.minAnswers} onChange={(e) => setThresholds({ ...thresholds, minAnswers: Math.max(1, Math.min(1000, Math.round(Number(e.target.value) || 1))) })} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">{t("calib.gapPoints")}</span>
+            <span className="font-bold">{t("calib.gapPoints")}</span>
             <Input type="number" min={1} max={100} className="w-28" value={thresholds.gapPoints} onChange={(e) => setThresholds({ ...thresholds, gapPoints: Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))) })} />
           </label>
         </div>
@@ -185,11 +207,14 @@ function Inventory() {
 }
 
 /** One figure of the inventory; it opens the list of the cards it counts. */
-function Count({ bank, label, value, search }: { readonly bank: BankName; readonly label: string; readonly value: number; readonly search: CardFilters }) {
+function Count({ bank, label, value, search, lead }: { readonly bank: BankName; readonly label: string; readonly value: number; readonly search: CardFilters; readonly lead?: boolean | undefined }) {
   return (
-    <Link to="/admin/cards" search={{ bank, ...search }} className="flex flex-col rounded-md border p-3 hover:bg-muted">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+    <Link to="/admin/cards" search={{ bank, ...search }} className={count}>
+      <dt className="text-sm font-bold text-muted-foreground">{label}</dt>
+      <dd className={cn("font-display text-3xl leading-none text-heading tabular-nums", lead && "text-brass [.light_&]:text-[#8c7116]")}>{value}</dd>
     </Link>
   )
 }
+
+/** A figure tile: a panel of the table that lights its outline on hover. */
+const count = "flex flex-col gap-2 rounded-2xl border-2 border-transparent bg-muted p-4 transition-colors duration-150 ease-ui hover:border-brass [.light_&]:border-border [.light_&]:hover:border-felt"
