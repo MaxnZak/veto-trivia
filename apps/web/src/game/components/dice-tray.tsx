@@ -1,4 +1,5 @@
-import { DIFFICULTIES, DISCIPLINES, type GameState } from "@vet-rounds/domain"
+import type { DifficultyFace, DisciplineFace, GameState } from "@vet-rounds/domain"
+import { DIFFICULTY_DIE, DISCIPLINE_DIE } from "@vet-rounds/engine"
 import { useState } from "react"
 import { choiceFace, Die, difficultyFace, disciplineFace, restFace } from "@/components/game/die"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
@@ -15,16 +16,24 @@ import { useLabels } from "../labels"
  * answer when the rules allow (SPEC JEU-30..41) and fade at zero.
  *
  * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12, see
- * `Die`): they come in from the table, each on its own path, and the
+ * `Die`): cubes that come in from the table, each on its own path, and the
  * discipline die comes to rest first, so the eye reads one result, then the
  * other. Dice already down when the tray appears, after a reload for
  * instance, just lie there.
  */
 
-/** Three faces other than the one landed on, a different trio at each throw. */
-const glimpsed = <T,>(faces: ReadonlyArray<T>, landed: unknown, throws: number): Array<T> => {
-  const others = faces.filter((f) => f !== landed)
-  return [0, 1, 2].map((i) => others[(throws + i) % others.length] as T)
+/**
+ * The five other faces of the cube, from the real faces of that die (SPEC
+ * §4.2) once the landed one is taken out: each different face first, then the
+ * doubles ("choose" is on a die more than once). A die with more than five
+ * different ones left shows another hand at each throw.
+ */
+const otherFaces = <T,>(die: ReadonlyArray<T>, landed: T, throws: number): Array<T> => {
+  const rest = die.filter((_, i) => i !== die.indexOf(landed))
+  const distinct = [...new Set(rest)]
+  const doubles = rest.filter((f, i) => rest.indexOf(f) !== i)
+  if (distinct.length < 5) return [...distinct, ...doubles].slice(0, 5)
+  return [0, 1, 2, 3, 4].map((i) => distinct[(throws + i) % distinct.length] as T)
 }
 
 export function DiceTray({ state, act, size = 112, compact = false, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the card's corners already say the discipline and the points. */ readonly compact?: boolean; readonly className?: string | undefined }) {
@@ -37,6 +46,8 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
   if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws })
   const throws = seen.down === down ? seen.throws : 0
   const rollOf = (die: keyof typeof ROLL_MS, faces: ReadonlyArray<React.ReactNode>) => (throws > 0 ? { roll: { ms: ROLL_MS[die], faces, from: throwPath(die, throws) } } : {})
+  const disciplineSide = (f: DisciplineFace) => (f === "choose" ? choiceFace() : disciplineFace(f))
+  const difficultySide = (f: DifficultyFace) => (f === "choose" ? choiceFace() : difficultyFace(f, size))
   const holder = state.players.find((p) => p.id === state.turn.holderId)
   const untouched = !state.turn.answerShown && state.turn.attempts.length === 0
   const canMonkey = state.phase === "question" && untouched && !state.turn.monkeyUsed && state.players.length > 1 && (holder?.monkeys ?? 0) > 0
@@ -51,18 +62,29 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
     </figure>
   ) : !dice ? (
     <Die key="discipline" face={restFace()} size={size} tilt={-4} />
-  ) : dice.discipline === "choose" || dice.discipline === null ? (
-    <Die key={`discipline-${throws}`} {...rollOf("discipline", glimpsed(DISCIPLINES, null, throws).map(disciplineFace))} face={choiceFace()} size={size} tilt={-6} label={discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")} />
   ) : (
-    <Die key={`discipline-${throws}`} {...rollOf("discipline", glimpsed(DISCIPLINES, dice.discipline, throws).map(disciplineFace))} face={disciplineFace(dice.discipline)} size={size} tilt={-7} label={labels.discipline(dice.discipline)} />
+    // A one-discipline game never gets here with a null face; it reads as "choose" if it did.
+    <Die
+      key={`discipline-${throws}`}
+      {...rollOf("discipline", otherFaces(DISCIPLINE_DIE, dice.discipline ?? "choose", throws).map(disciplineSide))}
+      face={disciplineSide(dice.discipline ?? "choose")}
+      size={size}
+      tilt={dice.discipline === "choose" || dice.discipline === null ? -6 : -7}
+      label={dice.discipline === "choose" || dice.discipline === null ? (discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")) : labels.discipline(dice.discipline)}
+    />
   )
 
   const difficultyDie = !dice ? (
     <Die key="difficulty" face={restFace()} size={size} tilt={5} />
-  ) : dice.difficulty === "choose" ? (
-    <Die key={`difficulty-${throws}`} {...rollOf("difficulty", glimpsed(DIFFICULTIES, null, throws).map((f) => difficultyFace(f, size)))} face={choiceFace()} size={size} tilt={4} label={difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")} />
   ) : (
-    <Die key={`difficulty-${throws}`} {...rollOf("difficulty", glimpsed(DIFFICULTIES, dice.difficulty, throws).map((f) => difficultyFace(f, size)))} face={difficultyFace(dice.difficulty, size)} size={size} tilt={5} label={labels.difficulty(dice.difficulty)} />
+    <Die
+      key={`difficulty-${throws}`}
+      {...rollOf("difficulty", otherFaces(DIFFICULTY_DIE, dice.difficulty, throws).map(difficultySide))}
+      face={difficultySide(dice.difficulty)}
+      size={size}
+      tilt={dice.difficulty === "choose" ? 4 : 5}
+      label={dice.difficulty === "choose" ? (difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")) : labels.difficulty(dice.difficulty)}
+    />
   )
 
   const tokens = holder && (

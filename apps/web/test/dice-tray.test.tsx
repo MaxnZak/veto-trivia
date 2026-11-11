@@ -81,10 +81,10 @@ describe("the dice tray", () => {
     rerender(tray(rolled))
     const thrown = [...container.querySelectorAll<HTMLElement>(".die-thrown")]
     expect(thrown.map((die) => die.style.getPropertyValue("--roll"))).toEqual(["700ms", "900ms"])
-    // Each shows three other faces on the way, then the one it landed on, named underneath.
+    // Each is a cube: five other faces, hidden from assistive technology, and the one it landed on, named underneath.
     for (const die of thrown) {
-      expect(die.querySelectorAll(".die-ghost")).toHaveLength(3)
-      expect(die.querySelectorAll(".die-landed")).toHaveLength(1)
+      expect(die.querySelectorAll(".die-side[aria-hidden='true']")).toHaveLength(5)
+      expect(die.querySelectorAll(".die-top")).toHaveLength(1)
     }
     expect(screen.getByText("Cardiology")).toBeTruthy()
 

@@ -268,8 +268,7 @@
     box-shadow: 0 0 calc(var(--s) * 0.04) calc(var(--s) * 0.014) #f5f0e1;
   }
   /* Engraved: a light lower edge and a dark upper edge. */
-  .die-face > svg,
-  .die-side > svg {
+  .die-face > svg {
     filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -1px 0.6px rgb(26 23 18 / 0.38));
   }
   .die-face .die-question {
@@ -297,16 +296,53 @@
  * result. With reduced motion none of this exists: things are simply there.
  */
 @layer components {
-  /* A thrown die stacks the faces it shows while tumbling under the one it lands on. */
-  .die-side {
-    grid-area: 1 / 1;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
+  /*
+   * A thrown die is a cube (SPEC TRV-12, see components/game/die.tsx).
+   *   .die-lift    holds the resting tilt and the eye: a perspective from
+   *                straight above the die, so a die lying flat hides its sides
+   *   .die-cube-x  the cube, pushed back half a die so the face towards the
+   *   .die-cube-y  eye lies in the plane of the screen, at its exact size
+   *   .die-top     the face it landed on; .die-side the five others, each a
+   *                little darker than the last so the cube reads in the air
+   *   .die-core    plain ivory inside, seen through the rounded corners
+   * Everything but the top face only shows while the throw plays: a die that
+   * is not moving (at rest, reduced motion) is the flat die, nothing else.
+   */
+  .die-lift {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--a)) scale(var(--k));
+    perspective: calc(var(--s) * 4.5);
   }
-  .die-ghost {
-    display: none;
+  .die-cube {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .die-cube-x {
+    translate: 0 0 calc(var(--s) * -0.5);
+  }
+  .die-cube .die-body {
+    transform: translateZ(calc(var(--s) * 0.5));
+    backface-visibility: hidden;
+  }
+  .die-side::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #1a1712;
+    opacity: var(--shade);
+  }
+  .die-core {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+    background: #d9cfb2;
+  }
+  .die-side,
+  .die-core {
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -319,36 +355,41 @@
      * 90 %), and slides the last few pixels to rest at 100 %.
      *   .die         the path over the table: straight between two impacts,
      *                half as fast after each one
-     *   .die-body    the spin (--spin, slowing the same way, ending a few
-     *                degrees past the resting angle) and the height (scale)
-     *   .die-shadow  the same spin, on the table: far, wide and faint under a
-     *                high die, tight and dark as it lands
-     * It shows two other faces in the air, a third between the first two
-     * impacts, then its own; its name fades in as it comes to rest. `rotate`,
-     * `scale` and `translate` add to the resting transform, so the die ends
-     * exactly where it lies.
+     *   .die-lift    the spin flat on the table (--spin, ending a few degrees
+     *                past the resting angle) and the height (scale)
+     *   .die-cube-x  the tumble, head over heels on the two other axes (--rx,
+     *   .die-cube-y  --ry). Each turns at a steady speed in the air and loses
+     *                most of it at each impact; the die tips onto its face
+     *                during the last hop and is flat from 90 %
+     *   .die-shadow  the spin again, on the table: far, wide and faint under
+     *                a high die, tight and dark as it lands
+     * The sides and the inside of the cube fade out once it lies flat; its
+     * name fades in as it comes to rest. `rotate`, `scale` and `translate`
+     * add to the resting transform, so the die ends exactly where it lies.
      */
     .die-thrown .die {
       z-index: 30; /* it flies over the card, and over a pack still being shuffled, on its way to the tray */
       animation: die-fly var(--roll) linear;
     }
-    .die-thrown .die-body {
+    .die-thrown .die-lift {
       animation:
         die-spin var(--roll) linear,
         die-height var(--roll);
+    }
+    .die-thrown .die-cube-x {
+      animation: die-tumble-x var(--roll) linear;
+    }
+    .die-thrown .die-cube-y {
+      animation: die-tumble-y var(--roll) linear;
     }
     .die-thrown .die-shadow {
       animation:
         die-spin var(--roll) linear,
         die-shadow-height var(--roll);
     }
-    .die-thrown .die-ghost {
-      display: grid;
-      opacity: 0;
-      animation: die-side-on calc(var(--roll) * var(--dur)) step-end calc(var(--roll) * var(--on));
-    }
-    .die-thrown .die-landed {
-      animation: die-side-off calc(var(--roll) * 0.72) step-end;
+    .die-thrown .die-side,
+    .die-thrown .die-core {
+      animation: die-cube-out var(--roll) linear;
     }
     .die-thrown > figcaption {
       animation: die-name 180ms var(--ease) calc(var(--roll) - 180ms) backwards;
@@ -391,6 +432,21 @@
       animation: confetti-rain var(--t) linear var(--d) both;
     }
   }
+}
+
+/*
+ * Reduced motion, on request: the animation lab (lab/lab.tsx) shows what a
+ * device asking for it sees, without changing the device. Same result as the
+ * media query above: nothing plays, nothing made for a motion is shown.
+ */
+.motion-still *,
+.motion-still *::before,
+.motion-still *::after {
+  animation: none !important;
+}
+.motion-still .deck-card,
+.motion-still .card-flip-back {
+  display: none !important;
 }
 
 /* Paper and chips thrown over the table. Invisible unless animated: nothing shows under reduced motion. */
@@ -441,7 +497,7 @@
 }
 
 /*
- * The four tracks of a throw share their beats: impacts at 45 %, 72 % and
+ * The six tracks of a throw share their beats: impacts at 45 %, 72 % and
  * 90 %, the tops of the two bounces at 58.5 % and 81 %. Falling speeds up and
  * rising slows down (the two halves of a parabola).
  */
@@ -549,15 +605,47 @@
     opacity: var(--o);
   }
 }
-@keyframes die-side-on {
-  from,
-  to {
-    opacity: 1;
+/*
+ * The tumble. Both turns unwind to zero, where the landed face is towards the
+ * eye. The x turn is nearly spent by the second impact, so the last hop tips
+ * the die over one edge, the way it was rolling.
+ */
+@keyframes die-tumble-x {
+  0% {
+    rotate: x var(--rx);
+  }
+  45% {
+    rotate: x calc(var(--rx) * 0.3);
+  }
+  72% {
+    rotate: x calc(var(--rx) * 0.04);
+  }
+  90%,
+  100% {
+    rotate: x 0deg;
   }
 }
-@keyframes die-side-off {
-  from,
-  to {
+@keyframes die-tumble-y {
+  0% {
+    rotate: y var(--ry);
+  }
+  45% {
+    rotate: y calc(var(--ry) * 0.4);
+  }
+  72% {
+    rotate: y calc(var(--ry) * 0.13);
+  }
+  90%,
+  100% {
+    rotate: y 0deg;
+  }
+}
+@keyframes die-cube-out {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
     opacity: 0;
   }
 }

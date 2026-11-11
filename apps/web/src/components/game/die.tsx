@@ -9,55 +9,75 @@ import { DisciplineIcon, GameIcon } from "./game-icon"
  * set down underneath on the felt. `tilt` is its resting angle; `scale` and
  * `lift` raise it (a lifted die is bigger, its shadow further away).
  *
- * A die given a `roll` has just been thrown (SPEC TRV-12): it comes in from
- * `from`, high above the felt, hits the table, bounces twice and comes to rest
- * on `face` at `tilt` after `ms`. It shows the other `faces` on the way, one
- * per stretch of the flight, and changes face when it hits the table; the face
- * it lands on is given, never chosen here. The motion is in styles.css. Give
- * the die a new `key` for each throw, so the throw plays again.
+ * A die given a `roll` has just been thrown (SPEC TRV-12): it is a real cube,
+ * six faces in 3D. It comes in from `from`, high above the felt, tumbling on
+ * three axes, hits the table, bounces twice and tips onto `face`, which ends
+ * flat to the eye: at rest the cube is exactly the die seen from above. The
+ * face it lands on is given, never chosen here; `faces` are the five others.
+ * The motion is in styles.css. Give the die a new `key` for each throw, so
+ * the throw plays again.
  */
 export interface DieRoll {
   /** How long the die takes to come to rest, in milliseconds. */
   readonly ms: number
-  /** Other faces glimpsed while it tumbles. */
+  /** The five other faces of the cube (fewer are repeated). */
   readonly faces: ReadonlyArray<React.ReactNode>
-  /** Where it comes from, in die sizes from where it rests, and how many degrees it turns on the way. */
-  readonly from?: { readonly x: number; readonly y: number; readonly spin: number } | undefined
+  /** Where it comes from and how it tumbles (see game/throw-paths.ts). */
+  readonly from?: ThrowPath | undefined
 }
 
+/** In die sizes from where it rests (x right, y down), and the degrees it turns on each axis before lying still. */
+export interface ThrowPath {
+  readonly x: number
+  readonly y: number
+  /** Flat on the table, around the vertical axis. */
+  readonly spin: number
+  /** Head over heels, around the two axes of the table. */
+  readonly rx: number
+  readonly ry: number
+}
+
+const half = "calc(var(--s) * 0.5)"
+/* Where the five other faces sit on the cube; the landed face is the one towards the eye. */
+const SIDES = ["rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-90deg)", "rotateY(180deg)"].map((turn, i) => ({ transform: `${turn} translateZ(${half})`, shade: [0.07, 0.16, 0.04, 0.2, 0.12][i] }))
 /*
- * When each glimpsed face shows, as fractions of the roll: two in the air,
- * the third from the first impact (45 %, LAND_AT in game/cues.ts) to the
- * second (72 %). The real face shows from there on.
+ * The faces are rounded, so they leave a hole at each corner of the cube.
+ * Plain ivory sheets inside, four across each axis (the outer ones smaller,
+ * and none reaching the faces, which they would cut through), fill the holes
+ * and round the corners off.
  */
-const GLIMPSES = [
-  { on: 0, dur: 0.25 },
-  { on: 0.25, dur: 0.2 },
-  { on: 0.45, dur: 0.27 },
-] as const
+const CORE = ["", "rotateY(90deg)", "rotateX(90deg)"].flatMap((turn) => [-0.4, -0.28, 0.28, 0.4].map((at) => `${turn} translateZ(calc(var(--s) * ${at})) scale(${Math.abs(at) > 0.3 ? 0.86 : 0.97})`))
 
 export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, roll, className }: { readonly face: React.ReactNode; readonly size?: number | undefined; readonly tilt?: number | undefined; readonly scale?: number | undefined; readonly lift?: number | undefined; readonly label?: string | undefined; readonly roll?: DieRoll | undefined; readonly className?: string | undefined }) {
-  const from = roll?.from ?? { x: 1.2, y: -1.4, spin: -500 }
+  const from = roll?.from ?? { x: 1.2, y: -1.4, spin: -500, rx: 400, ry: 560 }
+  const top = (
+    <div className="die-body die-top">
+      <div className="die-face">{face}</div>
+    </div>
+  )
   return (
-    <figure className={cn("inline-flex flex-col items-center gap-5 p-2", roll && "die-thrown", className)} style={roll ? ({ "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg` } as React.CSSProperties) : undefined}>
+    <figure className={cn("inline-flex flex-col items-center gap-5 p-2", roll && "die-thrown", className)} style={roll ? ({ "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg`, "--rx": `${from.rx}deg`, "--ry": `${from.ry}deg` } as React.CSSProperties) : undefined}>
       <div className="die" style={{ "--s": `${size}px`, "--a": `${tilt}deg`, "--k": scale, "--l": lift } as React.CSSProperties}>
         <div className="die-shadow" />
-        <div className="die-body">
-          <div className="die-face">
-            {roll ? (
-              <>
-                {roll.faces.slice(0, GLIMPSES.length).map((ghost, i) => (
-                  <span key={i} aria-hidden="true" className="die-side die-ghost" style={{ "--on": GLIMPSES[i]?.on, "--dur": GLIMPSES[i]?.dur } as React.CSSProperties}>
-                    {ghost}
-                  </span>
+        {roll ? (
+          <div className="die-lift">
+            <div className="die-cube die-cube-x">
+              <div className="die-cube die-cube-y">
+                {CORE.map((transform) => (
+                  <div key={transform} aria-hidden="true" className="die-core" style={{ transform }} />
                 ))}
-                <span className="die-side die-landed">{face}</span>
-              </>
-            ) : (
-              face
-            )}
+                {SIDES.map((side, i) => (
+                  <div key={side.transform} aria-hidden="true" className="die-body die-side" style={{ transform: side.transform, "--shade": side.shade } as React.CSSProperties}>
+                    <div className="die-face">{roll.faces[i % Math.max(roll.faces.length, 1)]}</div>
+                  </div>
+                ))}
+                {top}
+              </div>
+            </div>
           </div>
-        </div>
+        ) : (
+          top
+        )}
       </div>
       {label && <figcaption className="text-sm font-bold text-ivory [.light_&]:text-ink">{label}</figcaption>}
     </figure>

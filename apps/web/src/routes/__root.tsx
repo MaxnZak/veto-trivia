@@ -23,8 +23,18 @@ function Root() {
   const reports = useAdminReports(isAdmin)
   const unread = reports.data?.filter((r) => r.status === "new").length ?? 0
   useCpdAccount()
-  // The game and the admin space lay things side by side: they get a wider table.
-  const wide = useLocation({ select: (l) => l.pathname.startsWith("/game") || l.pathname.startsWith("/admin") })
+  // The game, its animation lab and the admin space lay things side by side: they get a wider table.
+  const wide = useLocation({ select: (l) => l.pathname.startsWith("/game") || l.pathname.startsWith("/admin") || l.pathname === "/lab" })
+  // The animation lab inside its phone frame is the table alone (see routes/lab.tsx).
+  const bare = useLocation({ select: (l) => l.pathname === "/lab" && (l.search as { frame?: string }).frame === "phone" })
+  if (bare)
+    return (
+      <ConfirmProvider>
+        <main className="min-h-dvh px-4 py-4">
+          <Outlet />
+        </main>
+      </ConfirmProvider>
+    )
   return (
     <ConfirmProvider>
       <div className="min-h-dvh">

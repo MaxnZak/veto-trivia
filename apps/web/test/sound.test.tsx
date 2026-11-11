@@ -77,7 +77,7 @@ describe("what an action sounds like", () => {
     ])
     // The picture agrees: every track of the throw has its first impact at that fraction of the roll.
     const css = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8")
-    for (const track of ["die-fly", "die-spin", "die-height", "die-shadow-height"]) {
+    for (const track of ["die-fly", "die-spin", "die-tumble-x", "die-tumble-y", "die-height", "die-shadow-height"]) {
       const frames = css.slice(css.indexOf(`@keyframes ${track} {`)).split("@keyframes")[1] ?? ""
       expect(frames, track).toContain(`\n  ${LAND_AT * 100}% {`)
     }

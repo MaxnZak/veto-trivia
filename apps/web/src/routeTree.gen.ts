@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SetupRouteImport } from './routes/setup'
@@ -51,6 +52,11 @@ const GameRoute = GameRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
+  '/lab': typeof LabRoute
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
+  '/lab': typeof LabRoute
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
+  '/lab': typeof LabRoute
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/setup': typeof SetupRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/game'
     | '/home'
+    | '/lab'
     | '/onboarding'
     | '/practice'
     | '/setup'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/game'
     | '/home'
+    | '/lab'
     | '/onboarding'
     | '/practice'
     | '/setup'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/game'
     | '/home'
+    | '/lab'
     | '/onboarding'
     | '/practice'
     | '/setup'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   GameRoute: typeof GameRoute
   HomeRoute: typeof HomeRoute
+  LabRoute: typeof LabRoute
   OnboardingRoute: typeof OnboardingRoute
   PracticeRoute: typeof PracticeRoute
   SetupRoute: typeof SetupRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -412,6 +432,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   GameRoute: GameRoute,
   HomeRoute: HomeRoute,
+  LabRoute: LabRoute,
   OnboardingRoute: OnboardingRoute,
   PracticeRoute: PracticeRoute,
   SetupRoute: SetupRoute,
