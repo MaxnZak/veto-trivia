@@ -7,15 +7,35 @@ import { api } from "@/api/client"
 
 export type BankSource = "full" | "demo"
 
+/*
+ * The offline copy is a convenience, never a requirement: without IndexedDB
+ * (some private browsing modes) idb-keyval throws before returning a promise,
+ * so both calls are guarded, and the bank still loads from the network.
+ */
+const keep = async (key: string, cards: ReadonlyArray<Card>): Promise<void> => {
+  try {
+    await set(key, cards)
+  } catch {
+    // no offline copy this time
+  }
+}
+const kept = async (key: string): Promise<unknown> => {
+  try {
+    return await get(key)
+  } catch {
+    return undefined
+  }
+}
+
 /** The bank fetched from the API, kept in IndexedDB so a game can start without network (SPEC CPT-35). */
 const loadCards = async (source: BankSource): Promise<ReadonlyArray<Card>> => {
   const key = `vet-rounds.cards.${source}`
   try {
     const { cards } = await api((c) => (source === "full" ? c.bank.full() : c.demo.bank()))
-    await set(key, cards).catch(() => undefined)
+    await keep(key, cards)
     return cards
   } catch (error) {
-    const cached = decodeCards(await get(key).catch(() => undefined))
+    const cached = decodeCards(await kept(key))
     if (cached) return cached
     throw error
   }

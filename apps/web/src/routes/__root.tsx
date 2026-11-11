@@ -62,6 +62,13 @@ function Root() {
         <main className="mx-auto w-full max-w-5xl px-6 py-8 print:max-w-none print:p-0">
           <Outlet />
         </main>
+        <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground print:hidden">
+          {t("footer.iconCredits")}{" "}
+          <a href="https://game-icons.net" className="underline underline-offset-2">
+            game-icons.net
+          </a>{" "}
+          (CC BY 3.0)
+        </footer>
       </div>
     </ConfirmProvider>
   )

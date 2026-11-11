@@ -1,3 +1,5 @@
+import { Check, Hourglass, RefreshCw, WifiOff } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { useCpdFormat } from "../format"
@@ -27,17 +29,21 @@ export function SyncState({ sessionId }: { readonly sessionId?: string }) {
           : t("sync.savedOnPractice")
 
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 text-sm print:hidden">
-      <span className={waiting > 0 ? "font-medium" : "text-muted-foreground"}>
-        {waiting > 0 ? "● " : "✓ "}
-        {message}
-        {status.phase === "failed" && waiting > 0 && ` ${t("sync.offline")}`}
-      </span>
-      {waiting > 0 && status.phase !== "syncing" && (
-        <Button size="sm" variant="outline" onClick={() => void syncNow()}>
-          {t("sync.retry")}
-        </Button>
-      )}
-    </div>
+    <Banner
+      tone={waiting > 0 ? "info" : "good"}
+      icon={status.phase === "syncing" ? <RefreshCw /> : waiting > 0 ? status.phase === "failed" ? <WifiOff /> : <Hourglass /> : <Check />}
+      className="print:hidden"
+      actions={
+        waiting > 0 &&
+        status.phase !== "syncing" && (
+          <Button size="sm" variant="secondary" onClick={() => void syncNow()}>
+            {t("sync.retry")}
+          </Button>
+        )
+      }
+    >
+      {message}
+      {status.phase === "failed" && waiting > 0 && ` ${t("sync.offline")}`}
+    </Banner>
   )
 }

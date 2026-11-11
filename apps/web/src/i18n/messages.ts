@@ -510,6 +510,9 @@ const en = {
   "theme.toFelt": "Felt theme",
   "game.leaveAnyway": "Leave without records",
   "game.stayForRecords": "Stay and make them",
+  "footer.iconCredits": "Game engravings by Lorc and Delapouite,",
+  "onboarding.kicker": "First sign-in",
+  "setup.summaryPlayers": "{n} players",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -1021,6 +1024,9 @@ const fr: Messages = {
   "theme.toFelt": "Thème tapis",
   "game.leaveAnyway": "Partir sans attestations",
   "game.stayForRecords": "Rester pour les créer",
+  "footer.iconCredits": "Gravures du jeu : Lorc et Delapouite,",
+  "onboarding.kicker": "Première connexion",
+  "setup.summaryPlayers": "{n} joueurs",
 }
 
 const es: Messages = {
@@ -1529,6 +1535,9 @@ const es: Messages = {
   "theme.toFelt": "Tema tapete",
   "game.leaveAnyway": "Salir sin registros",
   "game.stayForRecords": "Quedarme para crearlos",
+  "footer.iconCredits": "Grabados del juego: Lorc y Delapouite,",
+  "onboarding.kicker": "Primer inicio de sesión",
+  "setup.summaryPlayers": "{n} jugadores",
 }
 
 export const MESSAGES = { en, fr, es } as const

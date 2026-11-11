@@ -3,7 +3,9 @@ import { useState, type FormEvent } from "react"
 import { useCreatePractice, useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input, Select } from "@/components/ui/input"
+import { TriangleAlert } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
+import { FieldHint, Input, Select } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
@@ -32,8 +34,9 @@ function Onboarding() {
   }
 
   return (
-    <Card className="mx-auto w-full max-w-xl">
+    <Card className="mx-auto w-full max-w-xl -rotate-[0.6deg]">
       <CardHeader>
+        <p className="text-sm font-semibold text-muted-foreground">{t("onboarding.kicker")}</p>
         <CardTitle>{t("onboarding.title")}</CardTitle>
         <CardDescription>{t("onboarding.lead")}</CardDescription>
       </CardHeader>
@@ -46,6 +49,7 @@ function Onboarding() {
           <div className="flex flex-col gap-2">
             <Label htmlFor="display-name">{t("onboarding.displayName")}</Label>
             <Input id="display-name" required maxLength={18} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            <FieldHint>{t("join.nameHint")}</FieldHint>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="country">{t("onboarding.country")}</Label>
@@ -57,11 +61,16 @@ function Onboarding() {
               ))}
             </Select>
           </div>
-          {create.isError && <p role="alert" className="text-sm text-destructive">{t("error.generic")}</p>}
-          <Button type="submit" disabled={create.isPending}>
+          {create.isError && (
+            <Banner tone="error" role="alert" icon={<TriangleAlert />}>
+              {t("error.generic")}
+            </Banner>
+          )}
+          <Button type="submit" className="self-start" disabled={create.isPending}>
             {t("onboarding.submit")}
           </Button>
         </form>
+        <p className="text-sm text-muted-foreground">{t("landing.disclaimer")}</p>
       </CardContent>
     </Card>
   )

@@ -4,7 +4,10 @@ import { ApiError } from "@/api/client"
 import { useInvitationPreview, useJoin, useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Info, TriangleAlert } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
+import { FieldHint, Input } from "@/components/ui/input"
+import { Panel } from "@/components/ui/panel"
 import { Label } from "@/components/ui/label"
 import { useCpdFormat } from "@/cpd/format"
 import { useI18n } from "@/i18n"
@@ -34,7 +37,7 @@ function Join() {
   const preview = useInvitationPreview(token)
 
   const shell = (body: React.ReactNode, title = t("join.title")) => (
-    <Card className="mx-auto w-full max-w-xl">
+    <Card className="mx-auto w-full max-w-xl -rotate-[0.6deg]">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
@@ -46,8 +49,10 @@ function Join() {
   if (preview.isError) {
     return shell(
       <>
-        <p role="alert">{t(invalidReason(preview.error) ?? "error.generic")}</p>
-        <Button variant="outline" asChild>
+        <Banner tone="error" role="alert" icon={<TriangleAlert />}>
+          {t(invalidReason(preview.error) ?? "error.generic")}
+        </Banner>
+        <Button variant="outline" className="self-start" asChild>
           <Link to="/">{t("join.toLanding")}</Link>
         </Button>
       </>,
@@ -59,8 +64,10 @@ function Join() {
   if (me.data?.membership) {
     return shell(
       <>
-        <p role="alert">{t("join.alreadyMember", { practice: me.data.membership.practiceName })}</p>
-        <Button asChild>
+        <Banner role="alert" icon={<Info />}>
+          {t("join.alreadyMember", { practice: me.data.membership.practiceName })}
+        </Banner>
+        <Button className="self-start" asChild>
           <Link to="/home">{t("join.toHome")}</Link>
         </Button>
       </>,
@@ -69,19 +76,24 @@ function Join() {
   }
 
   return (
-    <Card className="mx-auto w-full max-w-xl">
+    <Card className="mx-auto w-full max-w-xl -rotate-[0.6deg]">
       <CardHeader>
-        <CardDescription>{t("join.kicker")}</CardDescription>
-        <CardTitle className="text-2xl">{practiceName}</CardTitle>
+        <CardDescription className="text-sm font-semibold">{t("join.kicker")}</CardDescription>
+        <CardTitle>{practiceName}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p>{t("join.lead", { practice: practiceName })}</p>
-        <p className="rounded-md border p-3 text-sm">{t("join.ownerReads")}</p>
-        <p className="text-xs text-muted-foreground">{t("join.expires", { date: f.date(expiresAt) })}</p>
+        <Panel className="flex items-start gap-3 text-sm">
+          <Info className="mt-0.5 size-[18px] shrink-0 text-heading" />
+          <p>{t("join.ownerReads")}</p>
+        </Panel>
+        <p className="text-sm text-muted-foreground">{t("join.expires", { date: f.date(expiresAt) })}</p>
         {session === null ? (
           <>
-            <Button onClick={() => void signInWithGoogle(`${window.location.origin}/join/${encodeURIComponent(token)}`)}>{t("landing.signIn")}</Button>
-            <p className="text-xs text-muted-foreground">{t("join.googleNote")}</p>
+            <Button className="self-start" onClick={() => void signInWithGoogle(`${window.location.origin}/join/${encodeURIComponent(token)}`)}>
+              {t("landing.signIn")}
+            </Button>
+            <p className="text-sm text-muted-foreground">{t("join.googleNote")}</p>
           </>
         ) : (
           <JoinForm token={token} practiceName={practiceName} googleName={String(session.user.user_metadata["full_name"] ?? "")} />
@@ -107,14 +119,14 @@ function JoinForm({ token, practiceName, googleName }: { readonly token: string;
       <div className="flex flex-col gap-2">
         <Label htmlFor="display-name">{t("onboarding.displayName")}</Label>
         <Input id="display-name" required maxLength={18} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-        <p className="text-xs text-muted-foreground">{t("join.nameHint")}</p>
+        <FieldHint>{t("join.nameHint")}</FieldHint>
       </div>
       {joinError && (
-        <p role="alert" className="text-sm text-destructive">
+        <Banner tone="error" role="alert" icon={<TriangleAlert />}>
           {t(joinError)}
-        </p>
+        </Banner>
       )}
-      <Button type="submit" disabled={join.isPending || !displayName.trim()}>
+      <Button type="submit" className="self-start" disabled={join.isPending || !displayName.trim()}>
         {t("join.submit", { practice: practiceName })}
       </Button>
     </form>

@@ -205,6 +205,88 @@
   }
 }
 
+/*
+ * Game objects (Tapis): chips, dice. Physical things set down on the table,
+ * so they keep their own materials whatever the theme. The die is seen from
+ * above, as designed with Fable 5.2: --s size, --a tilt, --k scale (lifted),
+ * --l height of its shadow (1 = resting). Light and shadow never rotate with
+ * it. The roll animation drives these variables.
+ */
+@layer components {
+  .chip {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--t, #fff);
+    border: 2px dashed rgb(255 255 255 / 0.75);
+    outline: 2px solid var(--c);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .chip-stack {
+    display: inline-flex;
+  }
+  .chip-stack > .chip + .chip {
+    margin-left: -8px;
+  }
+  .die {
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    flex: none;
+    --a: 0deg;
+    --k: 1;
+    --l: 1;
+  }
+  .die-shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+    background: #000;
+    opacity: calc(0.5 - var(--l) * 0.07);
+    filter: blur(calc(var(--s) * 0.035 * (1 + var(--l))));
+    transform: translate(calc(var(--s) * 0.035 * var(--l)), calc(var(--s) * 0.06 * var(--l))) rotate(var(--a)) scale(var(--k));
+  }
+  .die-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+    transform: rotate(var(--a)) scale(var(--k));
+    background: linear-gradient(calc(135deg - var(--a)), #fffdf6 0%, #f3ecd9 38%, #ddd3b6 72%, #bfb390 100%);
+    box-shadow: 0 0 0 1px rgb(26 23 18 / 0.22);
+  }
+  .die-face {
+    position: absolute;
+    inset: 7.5%;
+    display: grid;
+    place-items: center;
+    border-radius: 17%;
+    background: radial-gradient(circle at 34% 30%, #fffcf3, #f4efe0 78%);
+    box-shadow: 0 0 calc(var(--s) * 0.04) calc(var(--s) * 0.014) #f5f0e1;
+  }
+  /* Engraved: a light lower edge and a dark upper edge. */
+  .die-face > svg {
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -1px 0.6px rgb(26 23 18 / 0.38));
+  }
+  .die-face > .die-question {
+    font-family: var(--font-display);
+    font-size: calc(var(--s) * 0.6);
+    line-height: 1;
+    color: var(--card-red);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.95), 0 -1px 1px rgb(26 23 18 / 0.4);
+  }
+  .die-well {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    padding: calc(var(--s) * 0.04);
+    background: #e4dcc4;
+    box-shadow: inset 1px 2px 3px rgb(26 23 18 / 0.42), inset -1px -1px 0 rgb(255 255 255 / 0.9);
+  }
+}
+
 /* CPD records print on A4, one person per page, on white with a green band (SPEC §7.4, CPD-33). */
 @page {
   size: A4;
