@@ -7,7 +7,7 @@ import { CardBack } from "./playing-card"
  *
  * When a game starts the pack is shuffled once, with cards of the real size,
  * where the card to draw will lie. There are several shuffles to choose from
- * (the lab at /lab shows them side by side); the game plays GAME_SHUFFLE.
+ * (the lab at /lab shows them side by side); the game plays one of GAME_SHUFFLES.
  * Their motion is in shuffles.css; each lasts 1.3 to 1.4 s:
  *   riffle    the pack is cut in two packets that lean away from each other,
  *             then the cards hop back on the middle one by one, alternately
@@ -31,8 +31,12 @@ import { CardBack } from "./playing-card"
 export const SHUFFLES = ["riffle", "bridge", "wash", "overhand"] as const
 export type Shuffle = (typeof SHUFFLES)[number]
 
-/** The shuffle the game plays: change this one word to change it. */
+/** The shuffles the game plays, one drawn at random for each game (the owner kept these two). */
+export const GAME_SHUFFLES: ReadonlyArray<Shuffle> = ["riffle", "wash"]
+/** The first of them: what the lab shows first. */
 export const GAME_SHUFFLE: Shuffle = "riffle"
+/** One of the game's shuffles, at random. */
+export const gameShuffle = (random: () => number = Math.random): Shuffle => GAME_SHUFFLES[Math.floor(random() * GAME_SHUFFLES.length)] ?? GAME_SHUFFLE
 
 const PACK = [0, 1, 2, 3, 4, 5, 6, 7]
 /*

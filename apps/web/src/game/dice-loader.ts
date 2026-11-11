@@ -24,6 +24,11 @@ let tables = 0
 let status: DiceStatus = "idle"
 const watchers = new Set<() => void>()
 
+/** Why the dice are unavailable on this device, for the lab to say. */
+let reason: string | null = null
+/** Why three.js cannot draw the dice here, when it cannot. */
+export const diceUnavailableReason = (): string | null => reason
+
 const set = (next: DiceStatus) => {
   if (status === next) return
   status = next
@@ -51,6 +56,7 @@ const canDraw = (): boolean => {
 export const fetchDice = (): Promise<typeof DiceScene | null> => {
   if (fetched) return fetched
   if (reducedMotion() || !canDraw()) {
+    reason = reducedMotion() ? "motion" : typeof WebGL2RenderingContext === "undefined" ? "no-webgl2" : "webgl2-refused"
     set("unavailable")
     return Promise.resolve(null)
   }
@@ -79,6 +85,7 @@ export const layDice = (): (() => void) => {
     ready = fetching.then((loaded) => {
       if (!loaded || tables === 0) return
       scene = loaded.warmUp() ? loaded : null
+      if (!scene) reason = `start: ${loaded.lastWarmUpError() ?? "?"}`
       set(scene ? "ready" : "unavailable")
     })
   }

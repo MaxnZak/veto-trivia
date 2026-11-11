@@ -12,7 +12,7 @@ import { DiceTray } from "@/game/components/dice-tray"
 import { GAME_CARD, QuestionPanel, TurnStrip } from "@/game/components/question"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
-import { diceSettled, diceStatus, throwStyle, watchDice, type DiceStatus, type ThrowStyle } from "@/game/dice-loader"
+import { diceSettled, diceStatus, diceUnavailableReason, throwStyle, watchDice, type DiceStatus, type ThrowStyle } from "@/game/dice-loader"
 import { useLabels } from "@/game/labels"
 import { playSound } from "@/game/sound"
 import { setTheme, useTheme } from "@/lib/theme"
@@ -65,7 +65,7 @@ const TEXT = {
   flip: "Retourner la carte",
   putBack: "Reposer la carte",
   // What the dice are drawn with: where the loading of three.js is, then what the last throw was really shown with.
-  loading: { idle: "", loading: "three.js en chargement…", ready: "three.js prêt.", unavailable: "three.js indisponible sur cet appareil (WebGL ou mouvement réduit) : dé CSS." } satisfies Record<DiceStatus, string>,
+  loading: { idle: "", loading: "three.js en chargement…", ready: "three.js prêt.", unavailable: "three.js indisponible, dé CSS." } satisfies Record<DiceStatus, string>,
   waiting: "Le lancer part dès que three.js est chargé…",
   lastThrow: "Dernier lancer :",
   played: { three: "three.js", css: "CSS", still: "aucun (mouvement réduit)" } satisfies Record<ThrowStyle, string>,
@@ -74,6 +74,18 @@ const TEXT = {
 } as const
 
 const SPEEDS = ["1", "0.5", "0.25", "0.1"] as const
+/** The cause, in words: the system asks for less motion, the browser has no WebGL 2, refuses it, or three.js failed to start. */
+const whyUnavailable = (reason: string | null): string =>
+  reason === "motion"
+    ? "Cause : le système demande de réduire les animations (Réglages > Accessibilité > Affichage)."
+    : reason === "no-webgl2"
+      ? "Cause : ce navigateur n’a pas WebGL 2."
+      : reason === "webgl2-refused"
+        ? "Cause : le navigateur refuse WebGL 2 (accélération matérielle désactivée ?)."
+        : reason?.startsWith("start: ")
+          ? `Cause : three.js n’a pas démarré (${reason.slice(7)}).`
+          : ""
+
 const systemStill = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** A control and its name. */
@@ -255,6 +267,7 @@ function LabTable() {
           <Segmented size="sm" label={TEXT.diceShown} value={renderer} onChange={setRenderer} options={[{ value: "three", label: TEXT.three }, { value: "css", label: TEXT.css }]} />
           <p role="status" className="w-full text-sm text-muted-foreground">
             {waiting ? TEXT.waiting : TEXT.loading[loading]}
+            {loading === "unavailable" && ` ${whyUnavailable(diceUnavailableReason())}`}
             {played && !waiting && (
               <>
                 {" "}

@@ -4,7 +4,7 @@ import { makeIndex } from "@vet-rounds/judge"
 import { Dices } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { Chip, ChipStack } from "@/components/game/chip"
-import { Deck } from "@/components/game/deck"
+import { Deck, gameShuffle } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { CardImage } from "@/components/game/card-image"
 import { PlayingCard } from "@/components/game/playing-card"
@@ -176,6 +176,8 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
   // Shuffled once: it goes on to its end even if the dice are thrown before, which ends the "fresh" game.
   const fresh = useFreshGame()
   const [shuffle, setShuffle] = useState(fresh)
+  // Riffle or spread on the felt, drawn once for this table (the owner likes both).
+  const [variant] = useState(() => gameShuffle())
   if (fresh && !shuffle) setShuffle(true)
   const go = () => act(opening ? { type: "roll" } : { type: "draw" })
   useKeys({ primary: go })
@@ -191,7 +193,7 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
       ) : (
         <TurnStrip state={state} />
       )}
-      <Deck shuffle={shuffle} className={GAME_CARD} />
+      <Deck shuffle={shuffle} variant={variant} className={GAME_CARD} />
       <div className="flex flex-wrap items-center justify-center gap-4">
         <span className="text-muted-foreground">
           {opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`}

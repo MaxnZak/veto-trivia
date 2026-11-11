@@ -168,12 +168,20 @@ export const warmUp = (): boolean => {
     studio = build()
     studio.renderer.setSize(1, 1, false)
     studio.renderer.render(studio.scene, studio.camera)
+    warmUpError = null
     return true
-  } catch {
+  } catch (e) {
     studio = null
+    // Kept for the lab, which says why the dice fell back to CSS.
+    warmUpError = e instanceof Error ? e.message : String(e)
+    console.error("three.js dice could not start", e)
     return false
   }
 }
+
+let warmUpError: string | null = null
+/** Why the last warm-up failed, if it did. */
+export const lastWarmUpError = (): string | null => warmUpError
 
 /** Gives everything back: the table is left. */
 export const release = (): void => {
