@@ -399,12 +399,15 @@
     /*
      * The throw drawn by three.js (game/components/dice-flight.tsx): really
      * thrown dice on a canvas over the table. The flat die stays out of sight
-     * until the last die lies still, then takes over (--fade, to --end) while
-     * the canvas fades away; its name appears when its own die stops (--rest).
-     * `dice-clock` moves nothing: it is the time the canvas draws by.
+     * until the dice drawn lie still and are seen from straight above. It is
+     * then put down at once, under the canvas, which fades away over it
+     * (--fade, to --end): two pictures crossing over would both be half there
+     * halfway, and the die would go grey for an instant. Its name appears when
+     * the tray says (--rest): its own die stopped, the eye nearly above it. `dice-clock` moves nothing: it is the time
+     * the canvas draws by.
      */
     .die-flown .die {
-      animation: die-arrive var(--fade) linear calc(var(--end) - var(--fade)) backwards;
+      animation: die-arrive 1ms linear calc(var(--end) - var(--fade)) backwards;
     }
     .die-flown > figcaption {
       animation: die-name 180ms var(--ease) calc(var(--rest) - 60ms) backwards;

@@ -53,6 +53,9 @@ export default defineConfig({
       },
     }),
   ],
+  // Known from the start in development: found only when the dice are first fetched, Vite would stop to bundle
+  // three.js then and reload the page, and that first throw would be the CSS die's.
+  optimizeDeps: { include: ["three", "three/addons/geometries/RoundedBoxGeometry.js"] },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     // IPv4 loopback only: what `tailscale serve` and the Supabase redirect URLs point at.

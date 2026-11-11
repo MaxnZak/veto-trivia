@@ -3,7 +3,7 @@ import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/
 import { describe, expect, it } from "vitest"
 import { cuesFor } from "@/game/cues"
 import { FRAME_MS, tumble } from "@/game/dice-physics"
-import { HANDOVER_MS, lastRestMs, planThrow, REST_TILT, throwOf, type Flight } from "@/game/throw"
+import { endMs, planThrow, REST_TILT, throwOf, type Flight } from "@/game/throw"
 import { makeCards } from "./fixtures"
 
 /* The thrown dice (SPEC TRV-12): real physics, dressed in the result the engine chose. */
@@ -83,7 +83,8 @@ describe("a planned throw", () => {
       }
       // The discipline die settles first (hardly ever no pair of throws suits, and it may not).
       if (plan.difficulty.restMs - plan.discipline.restMs < 100) late++
-      expect(lastRestMs(plan) + HANDOVER_MS).toBeLessThan(1700)
+      // The eye above the dice and the flat dice in their place: the whole of it.
+      expect(endMs(plan)).toBeLessThan(1800)
     }
     expect(late).toBeLessThan(8)
   })

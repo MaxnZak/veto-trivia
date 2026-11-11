@@ -1,7 +1,7 @@
 import { DIFFICULTIES, DISCIPLINES, type DifficultyFace, type DisciplineFace, type GameState } from "@vet-rounds/domain"
 import { makeIndex } from "@vet-rounds/judge"
 import { Dices, Pause, Play, StepBack, StepForward } from "lucide-react"
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 import { Deck, GAME_SHUFFLE, SHUFFLES, type Shuffle } from "@/components/game/deck"
 import { Button } from "@/components/ui/button"
@@ -12,7 +12,7 @@ import { DiceTray } from "@/game/components/dice-tray"
 import { GAME_CARD, QuestionPanel, TurnStrip } from "@/game/components/question"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
-import { throwStyle } from "@/game/dice-loader"
+import { diceSettled, diceStatus, throwStyle, watchDice, type DiceStatus, type ThrowStyle } from "@/game/dice-loader"
 import { useLabels } from "@/game/labels"
 import { playSound } from "@/game/sound"
 import { setTheme, useTheme } from "@/lib/theme"
@@ -64,6 +64,12 @@ const TEXT = {
   shuffles: { riffle: "Riffle (actuel)", bridge: "Riffle et pont", wash: "Étalé", overhand: "À la main" } satisfies Record<Shuffle, string>,
   flip: "Retourner la carte",
   putBack: "Reposer la carte",
+  // What the dice are drawn with: where the loading of three.js is, then what the last throw was really shown with.
+  loading: { idle: "", loading: "three.js en chargement…", ready: "three.js prêt.", unavailable: "three.js indisponible sur cet appareil (WebGL ou mouvement réduit) : dé CSS." } satisfies Record<DiceStatus, string>,
+  waiting: "Le lancer part dès que three.js est chargé…",
+  lastThrow: "Dernier lancer :",
+  played: { three: "three.js", css: "CSS", still: "aucun (mouvement réduit)" } satisfies Record<ThrowStyle, string>,
+  cssUnasked: "(three.js indisponible)",
   noDiceOnPhone: "Sur un téléphone, le jeu ne montre pas les dés, seulement les jetons.",
 } as const
 
@@ -121,6 +127,10 @@ function LabTable() {
   const index = useMemo(() => makeIndex([]), [])
   const [renderer, setRenderer] = useState<"three" | "css">("three")
   const [shuffle, setShuffle] = useState<Shuffle>(GAME_SHUFFLE)
+  // three.js takes a moment to arrive, and a throw made before it has is the CSS die's: the lab says where it is.
+  const loading = useSyncExternalStore(watchDice, diceStatus, diceStatus)
+  const [played, setPlayed] = useState<ThrowStyle | null>(null)
+  const [waiting, setWaiting] = useState(false)
   const rate = Number(speed)
   const still = reduced || systemStill()
   // How this throw is shown: as the game would on this device, unless the CSS die is asked for.
@@ -131,13 +141,24 @@ function LabTable() {
   const sound = (cue: Parameters<typeof playSound>[0], delayMs = 0) => {
     if (!paused) playSound(cue, delayMs / rate)
   }
-  const throwDice = () => {
+  const throwNow = () => {
     // The dice are picked up, then thrown: the tray animates dice that land on an empty table.
     const before = labTable(dice)
     const after = thrown(before, want)
-    flushSync(() => setTable(before))
+    flushSync(() => {
+      setTable(before)
+      setPlayed(shown())
+      setWaiting(false)
+    })
     setTable(after)
     for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, shown()).sounds) sound(cue, delayMs)
+  }
+  const throwDice = () => {
+    // The game would throw the CSS die meanwhile. Here three.js was asked for: the throw waits for it.
+    if (renderer === "three" && !still && diceStatus() === "loading") {
+      setWaiting(true)
+      void diceSettled().then(throwNow)
+    } else throwNow()
   }
   const turnOver = () => {
     setCard((c) => ({ face: true, shuffle: false, n: c.n + 1 }))
@@ -232,6 +253,16 @@ function LabTable() {
         </Field>
         <Field label={TEXT.diceShown}>
           <Segmented size="sm" label={TEXT.diceShown} value={renderer} onChange={setRenderer} options={[{ value: "three", label: TEXT.three }, { value: "css", label: TEXT.css }]} />
+          <p role="status" className="w-full text-sm text-muted-foreground">
+            {waiting ? TEXT.waiting : TEXT.loading[loading]}
+            {played && !waiting && (
+              <>
+                {" "}
+                {TEXT.lastThrow} <b className="text-foreground">{TEXT.played[played]}</b>
+                {played === "css" && renderer === "three" && ` ${TEXT.cssUnasked}`}
+              </>
+            )}
+          </p>
         </Field>
         {dice === "both" && (
           <Field label={TEXT.discipline}>

@@ -33,9 +33,17 @@ export interface Throw {
   readonly difficulty: Flight
 }
 
-/** How long the dice drawn in the air take to hand over to the flat dice of the tray, once the last one lies still. */
-export const HANDOVER_MS = 160
 export const lastRestMs = (plan: Throw): number => Math.max(plan.discipline?.restMs ?? 0, plan.difficulty.restMs)
+/**
+ * The end of a throw drawn in the air (dice-scene.ts). The dice are watched
+ * from the side of the table; once the last one lies still the eye takes
+ * ABOVE_MS more to be straight above them, where they are the flat dice of
+ * the tray, which then take over in HANDOVER_MS.
+ */
+export const ABOVE_MS = 140
+export const HANDOVER_MS = 160
+export const aboveMs = (plan: Throw): number => lastRestMs(plan) + ABOVE_MS
+export const endMs = (plan: Throw): number => aboveMs(plan) + HANDOVER_MS
 
 /** The angle a die rests at in the tray, in degrees clockwise. */
 export const REST_TILT: Readonly<Record<DieName, number>> = { discipline: -7, difficulty: 5 }
@@ -93,8 +101,8 @@ const toss = (random: () => number) => {
   const speed = 8 + random() * 4
   return tumble({
     height: 1.6 + random() * 0.6,
-    // Tossed forwards and a little up, rolling the way it goes, with some spin of its own.
-    velocity: [-speed, (random() - 0.5) * 2, 2 + random() * 5],
+    // Tossed forwards and up, so it is seen to rise, fall and bounce; rolling the way it goes, with some spin of its own.
+    velocity: [-speed, (random() - 0.5) * 2, 4 + random() * 5],
     spin: [(random() - 0.5) * 10, -(5 + random() * 7), (random() - 0.5) * 10],
     orientation: [Math.sqrt(1 - u) * Math.sin(a), Math.sqrt(1 - u) * Math.cos(a), Math.sqrt(u) * Math.sin(b), Math.sqrt(u) * Math.cos(b)],
   })

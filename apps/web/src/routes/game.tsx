@@ -1,7 +1,7 @@
 import { buildSession } from "@vet-rounds/cpd"
 import { startGame, tallies } from "@vet-rounds/engine"
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cpdStore, useCpdCopy } from "@/cpd/store"
 import { requestSync } from "@/cpd/sync"
@@ -15,7 +15,7 @@ import { Confetti } from "@/game/components/confetti"
 import { DiceTray } from "@/game/components/dice-tray"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
-import { throwStyle } from "@/game/dice-loader"
+import { fetchDice, throwStyle } from "@/game/dice-loader"
 import { playSound } from "@/game/sound"
 import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
@@ -39,6 +39,11 @@ function Game() {
   const copy = useCpdCopy()
   const navigate = useNavigate()
   const confirm = useConfirm()
+  // three.js is on its way while the cards load, so the first throw is already a real one (SPEC TRV-12).
+  // Only where the dice are shown: the tray below is `lg:` and up, a phone has the tokens alone.
+  useEffect(() => {
+    if (typeof matchMedia === "function" && matchMedia("(min-width: 64rem)").matches) void fetchDice()
+  }, [])
   const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)

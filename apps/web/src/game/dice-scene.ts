@@ -12,9 +12,14 @@ import type { Flight } from "./throw"
  * game pays for it.
  *
  * It draws what the physics recorded (throw.ts), over the table, on a canvas
- * with nothing behind the dice: the felt is the page's. The eye is straight
- * above the dice and the light a little to the top left, as for the flat die
- * (styles.css), so the die that comes to rest is the one left lying there.
+ * with nothing behind the dice: the felt is the page's. While they fly the
+ * eye is that of a player at the table: near, and leaning well back from the
+ * vertical, so it looks across the felt and sees the sides of the dice, their
+ * height above their shadows, every bounce and every edge they roll over. A
+ * die seen from straight above is a square that turns, whatever it does. Only
+ * when the dice are down does the eye rise to straight above them, far up,
+ * with the light a little to the top left as for the flat die (styles.css): so
+ * the die that comes to rest is the one left lying there.
  * Rounded ivory cubes, matt, each with the flat die's own soft shadow on the
  * felt (nearer and darker as it comes down), nothing that glows or shines.
  *
@@ -32,10 +37,13 @@ const RADIUS = 0.22
 /** The side of a face's picture, and the width of the die in it: RoundedBoxGeometry spreads a picture over the flat of a face and half of each rounded edge. */
 const PICTURE = 320
 const DIE_IN_PICTURE = PICTURE / ((Math.PI * RADIUS) / 2 + 1 - 2 * RADIUS)
-/** How high the eye is above the dice, in dice: near while they fly (height shows as size), then far, where a die at rest hides its sides. */
+/** How far the eye is from the dice, in dice: near while they fly (height shows as size), then far, where a die at rest hides its sides. */
 const EYE_NEAR = 9
 const EYE_FAR = 400
-const EYE_RISE_MS = 450
+/** How far it leans back from the vertical while they fly, towards the bottom of the screen (where the players sit), in radians. */
+const EYE_LEAN = (42 * Math.PI) / 180
+/** How long it takes to rise to straight above the dice. It gets there when the stage says (`aboveMs`), not before the last die is down. */
+const EYE_RISE_MS = 460
 /** How flat the faces read: 1 is the true rounded shape, more is flatter faces and a narrower bevel. */
 const BEVEL = 2.5
 /**
@@ -70,8 +78,8 @@ export interface Stage {
   readonly dice: ReadonlyArray<FlyingDie>
   /** The time of the throw, in milliseconds since it left the hand. */
   readonly clock: () => number
-  /** When the last die lies still, and when the canvas has handed over to the flat dice. */
-  readonly restMs: number
+  /** When the eye is straight above the dice (the last die lies still a little before), and when the canvas has handed over to the flat dice. */
+  readonly aboveMs: number
   readonly endMs: number
   readonly onEnd: () => void
 }
@@ -195,16 +203,29 @@ export const play = (stage: Stage): (() => void) => {
   const { renderer, scene, camera, dice, shadows, faces } = studio as Studio
   const { host, size } = stage
 
-  // The eye is above the middle of the resting dice: they are the ones that must be seen dead on.
+  // The eye looks at the middle of the resting dice, at the height of their faces (z = 1): that point never moves on
+  // the screen, and a face lying there is seen at its true size once the eye is straight above.
   const midX = stage.dice.reduce((sum, d) => sum + d.x, 0) / Math.max(1, stage.dice.length)
   const midY = stage.dice.reduce((sum, d) => sum + d.y, 0) / Math.max(1, stage.dice.length)
-  // The canvas: around everywhere the dice will be seen (a die up in the air is seen further from the middle), within the window.
+  /** Where the eye is at a time of the throw: how far from that point, and how far it leans back. */
+  const eyeAt = (ms: number) => {
+    const rise = Math.min(1, Math.max(0, (ms - (stage.aboveMs - EYE_RISE_MS)) / EYE_RISE_MS))
+    const eased = rise * rise * (3 - 2 * rise)
+    return { far: 1 / (1 / EYE_NEAR + eased * (1 / EYE_FAR - 1 / EYE_NEAR)), lean: EYE_LEAN * (1 - eased) }
+  }
+  // The canvas: around everywhere the dice will be seen, by that moving eye, within the window.
   const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
   for (const { flight, x, y } of stage.dice) {
-    for (let at = 0; at < flight.count * 7; at += 7) {
-      const seen = EYE_NEAR / (EYE_NEAR + 1 - (flight.frames[at + 2] as number))
-      const px = midX + (x + (flight.frames[at] as number) * size - midX) * seen
-      const py = midY + (y - (flight.frames[at + 1] as number) * size - midY) * seen
+    for (let i = 0; i * FRAME_MS <= stage.aboveMs; i++) {
+      const at = Math.min(i, flight.count - 1) * 7
+      const { far, lean } = eyeAt(i * FRAME_MS)
+      // From the point looked at, in dice: across the screen, up it, and up from the table.
+      const dx = (x - midX) / size + (flight.frames[at] as number)
+      const dy = (midY - y) / size + (flight.frames[at + 1] as number)
+      const dz = (flight.frames[at + 2] as number) - 1
+      const seen = far / (far + dy * Math.sin(lean) - dz * Math.cos(lean))
+      const px = midX + dx * seen * size
+      const py = midY - (dy * Math.cos(lean) + dz * Math.sin(lean)) * seen * size
       box.left = Math.min(box.left, px - MARGIN * size * seen)
       box.right = Math.max(box.right, px + MARGIN * size * seen)
       box.top = Math.min(box.top, py - MARGIN * size * seen)
@@ -236,14 +257,15 @@ export const play = (stage: Stage): (() => void) => {
   const turned = new Matrix4()
 
   const pose = (ms: number) => {
-    // The eye: straight down, on the plane of the faces of dice at rest (z = 1), so a die at rest never changes size as the eye rises.
-    const rise = Math.min(1, Math.max(0, (ms - (stage.restMs - EYE_RISE_MS)) / EYE_RISE_MS))
-    const eased = rise * rise * (3 - 2 * rise)
-    const eye = 1 / (1 / EYE_NEAR + eased * (1 / EYE_FAR - 1 / EYE_NEAR))
-    const near = Math.max(0.5, eye - 6)
-    const k = near / eye
-    camera.position.set(eyeX, eyeY, 1 + eye)
-    camera.projectionMatrix.makePerspective((0 - eyeX) * k, (width - eyeX) * k, (0 - eyeY) * k, (-height - eyeY) * k, near, eye + 2)
+    // The eye turns about the point it looks at, which stays put on the canvas. The canvas is a window in the plane
+    // through that point, square to the eye: once the eye is straight above, that plane is the faces of the dice at
+    // rest (z = 1), drawn pixel for pixel where the flat dice lie.
+    const { far, lean } = eyeAt(ms)
+    const near = Math.max(0.5, far - 8)
+    const k = near / far
+    camera.position.set(eyeX, eyeY - far * Math.sin(lean), 1 + far * Math.cos(lean))
+    camera.rotation.set(lean, 0, 0)
+    camera.projectionMatrix.makePerspective((0 - eyeX) * k, (width - eyeX) * k, (0 - eyeY) * k, (-height - eyeY) * k, near, far + 8)
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 
     stage.dice.forEach((flying, i) => {

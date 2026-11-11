@@ -22,7 +22,7 @@ const INNER = 0.5 - DIE_RADIUS
 /** Gravity in dice per second squared: that of a large die, which falls and settles at a pace the eye can follow. */
 const GRAVITY = 120
 /** How much of its speed a die keeps when it bounces on felt, and below which speed it no longer bounces. */
-const BOUNCE = 0.55
+const BOUNCE = 0.6
 const BOUNCE_MIN = 1.2
 /** The grip of the felt. */
 const FRICTION = 0.4

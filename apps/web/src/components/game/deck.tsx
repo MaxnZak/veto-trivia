@@ -8,9 +8,9 @@ import { CardBack } from "./playing-card"
  * When a game starts the pack is shuffled once, with cards of the real size,
  * where the card to draw will lie. There are several shuffles to choose from
  * (the lab at /lab shows them side by side); the game plays GAME_SHUFFLE.
- * Their motion is in shuffles.css; each lasts 1.15 to 1.4 s:
+ * Their motion is in shuffles.css; each lasts 1.3 to 1.4 s:
  *   riffle    the pack is cut in two packets that lean away from each other,
- *             then the cards fall back on the middle one by one, alternately
+ *             then the cards hop back on the middle one by one, alternately
  *   bridge    a riffle that ends as hands end it: two packets side by side,
  *             the cards slid in alternately until the halves are laced,
  *             then the arch of the bridge, which falls square
@@ -18,8 +18,11 @@ import { CardBack } from "./playing-card"
  *             and gathered back into one pack
  *   overhand  the pack is lifted off the table and dropped back on it a few
  *             cards at a time
- * Each ends as one face-down card: the pack squared, seen from above. The
- * card underneath is that card, and never moves, so the layout does not either.
+ * A shuffle is watched from the side of the table, in perspective: the pack
+ * leans back, the cards have a height above the felt and a shadow on it.
+ * Each ends as one face-down card: the pack squared, seen from straight
+ * above. The card underneath is that card; it leans with the table but keeps
+ * its place, so the layout never moves.
  *
  * It is decoration (hidden from assistive technology) and never holds the
  * game: the dice can be thrown while it plays. With `shuffle` off, or with
@@ -51,8 +54,8 @@ const WASH = [
 
 export function Deck({ shuffle = false, variant = GAME_SHUFFLE, className }: { readonly shuffle?: boolean | undefined; readonly variant?: Shuffle | undefined; readonly className?: string | undefined }) {
   return (
-    // The cards travel less on a phone, where the card is as wide as the screen.
-    <div aria-hidden="true" className={cn("deck relative aspect-[5/7] [--lift:-30%] [--reach:0.3] [--spread:11%] lg:[--lift:-48%] lg:[--reach:0.62] lg:[--spread:30%]", shuffle && `deck-shuffle deck-${variant}`, className)}>
+    // The cards travel less, rise less and are seen less from the side on a phone, where the card is as wide as the screen.
+    <div aria-hidden="true" className={cn("deck relative aspect-[5/7] [--eye:1000px] [--reach:0.3] [--rise:0.5] [--spread:11%] [--tilt:30deg] lg:[--eye:1500px] lg:[--reach:0.62] lg:[--rise:1] lg:[--spread:30%] lg:[--tilt:38deg]", shuffle && `deck-shuffle deck-${variant}`, className)}>
       <CardBack className="size-full" />
       {shuffle &&
         PACK.map((j) => {

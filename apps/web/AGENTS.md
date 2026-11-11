@@ -42,11 +42,17 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
 
 - The thrown dice are real: a small rigid-body simulation (`src/game/dice-physics.ts`), planned so each die
   ends in its place on the face the engine chose (`src/game/throw.ts`), drawn by three.js
-  (`src/game/dice-scene.ts`). **three.js is only imported there**, and that file only through
-  `src/game/dice-loader.ts`, which fetches it when a dice tray is on screen: no other screen pays for it. The
-  service worker precaches the chunk, so it works offline. Without WebGL the CSS die is thrown; with reduced
-  motion, nothing is.
-- The shuffles are in `src/shuffles.css`; the game plays `GAME_SHUFFLE` (`src/components/game/deck.tsx`).
+  (`src/game/dice-scene.ts`). While they fly they are seen from the side of the table, in perspective (sides,
+  height, bounces); the eye rises to straight above them at the end, where they are exactly the flat dice of the
+  tray. **three.js is only imported there**, and that file only through `src/game/dice-loader.ts`: the game and
+  the lab start fetching it as they open (`fetchDice`), no other screen pays for it. A throw made before it has
+  arrived is the CSS die's, as it is without WebGL; with reduced motion, nothing is thrown. The service worker
+  precaches the chunk, so it works offline.
+- The shuffles are in `src/shuffles.css`, in perspective too: the pack leans back for the time of a shuffle,
+  cards have a height (`--h`) and a shadow, and it ends flat. The game plays `GAME_SHUFFLE`
+  (`src/components/game/deck.tsx`).
+- Screenshots of the dice from a headless browser come out empty unless a screencast is running (the canvas is
+  only presented to a compositor that is asked for frames): record with `Page.startScreencast`.
 - `/lab` (not linked from the app) replays the dice, the shuffles and the card flip in slow motion, with the
   game's own components.
 

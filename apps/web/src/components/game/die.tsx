@@ -52,7 +52,7 @@ const SIDES = ["rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-
  */
 const CORE = ["", "rotateY(90deg)", "rotateX(90deg)"].flatMap((turn) => [-0.4, -0.28, 0.28, 0.4].map((at) => `${turn} translateZ(calc(var(--s) * ${at})) scale(${Math.abs(at) > 0.3 ? 0.86 : 0.97})`))
 
-/** When the die drawn by three.js lies still (its name appears), and when it has handed over to this one. */
+/** When its name may appear (the die drawn by three.js lies still, and is seen from nearly above), and when that die has handed over to this one. */
 export interface DieFlown {
   readonly restMs: number
   readonly endMs: number

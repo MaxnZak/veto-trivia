@@ -8,7 +8,7 @@ import { cn } from "cn"
 import type { Act } from "../act"
 import { ROLL_MS } from "../cues"
 import { layDice, throwStyle, type ThrowStyle } from "../dice-loader"
-import { HANDOVER_MS, lastRestMs, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
+import { aboveMs, endMs, HANDOVER_MS, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
 import { throwPath } from "../throw-paths"
 import { useLabels } from "../labels"
 import { DiceFlight } from "./dice-flight"
@@ -20,12 +20,15 @@ import { DiceFlight } from "./dice-flight"
  *
  * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12):
  * rigid bodies tossed on the felt from the middle of the table (throw.ts),
- * drawn by three.js (`DiceFlight`), which then hand over to the flat dice
- * here. The discipline die comes to rest first, so the eye reads one result,
+ * drawn by three.js (`DiceFlight`) as a player sees them across the felt,
+ * then from straight above, where they hand over to the flat dice here. The discipline die comes to rest first, so the eye reads one result,
  * then the other. Where WebGL is not to be had, the CSS cube of `Die` is
  * thrown instead (dice-loader.ts says which). Dice already down when the tray
  * appears, after a reload for instance, just lie there.
  */
+
+/** How long before the eye is straight above the dice their names may appear: by then it leans too little to matter. */
+const NAME_LEAD_MS = 200
 
 /**
  * The five other faces of the cube, from the real faces of that die (SPEC
@@ -71,10 +74,11 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws, plan: down && !compact && (shown ?? throwStyle()) === "three" ? throwOf(state) : null })
   const throws = seen.down === down ? seen.throws : 0
   const plan = seen.down === down ? seen.plan : null
-  const endMs = plan ? lastRestMs(plan) + HANDOVER_MS : 0
+  const end = plan ? endMs(plan) : 0
   const thrown = (die: DieName, others: ReadonlyArray<DieSide>) => {
     const flight = plan?.[die]
-    if (flight) return { flown: { restMs: flight.restMs, endMs, fadeMs: HANDOVER_MS } }
+    // Its name waits for the die to stop, and for the eye to be nearly above it: seen from the side of the table, a die hides the felt its name is written on.
+    if (flight && plan) return { flown: { restMs: Math.max(flight.restMs, aboveMs(plan) - NAME_LEAD_MS), endMs: end, fadeMs: HANDOVER_MS } }
     return throws > 0 ? { roll: { ms: ROLL_MS[die], faces: others.map((side) => sideFace(side, size)), from: throwPath(die, throws) } } : {}
   }
   const landed = { discipline: dice?.discipline ?? "choose", difficulty: dice?.difficulty ?? "choose" } as const

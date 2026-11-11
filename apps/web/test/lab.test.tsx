@@ -78,6 +78,14 @@ describe("the animation lab", () => {
     expect(screen.getByRole("radio", { name: "CSS (actuel)" })).toBeTruthy()
   })
 
+  it("TRV-12 says what each throw was really shown with: here, without WebGL, the CSS die", async () => {
+    const user = userEvent.setup()
+    show()
+    expect(screen.getByRole("status").textContent).toContain("three.js indisponible")
+    await user.click(screen.getByRole("button", { name: "Lancer" }))
+    expect(screen.getByRole("status").textContent).toContain("Dernier lancer : CSS (three.js indisponible)")
+  })
+
   it("TRV-12 simulated reduced motion stills the table", async () => {
     const user = userEvent.setup()
     const { container } = show()

@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DiceTray } from "@/game/components/dice-tray"
-import { HANDOVER_MS, lastRestMs, throwOf } from "@/game/throw"
+import { aboveMs, endMs, throwOf } from "@/game/throw"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
 
@@ -119,11 +119,13 @@ describe("the dice tray", () => {
     // No CSS cube: the flat dice, timed on the planned flights, and the canvas's place over the table.
     expect(container.querySelector(".die-thrown")).toBeNull()
     const plan = throwOf(rolled)
-    const end = `${lastRestMs(plan) + HANDOVER_MS}ms`
+    const end = `${endMs(plan)}ms`
+    // A die is named once it lies still and the eye is nearly above it (200 ms before it is).
+    const named = (restMs: number) => Math.max(restMs, aboveMs(plan) - 200)
     const flown = [...container.querySelectorAll<HTMLElement>(".die-flown")]
     expect(flown.map((die) => [die.style.getPropertyValue("--rest"), die.style.getPropertyValue("--end")])).toEqual([
-      [`${plan.discipline?.restMs}ms`, end],
-      [`${plan.difficulty.restMs}ms`, end],
+      [`${named(plan.discipline?.restMs ?? 0)}ms`, end],
+      [`${named(plan.difficulty.restMs)}ms`, end],
     ])
     expect(container.querySelector<HTMLElement>(".dice-flight[aria-hidden='true']")?.style.getPropertyValue("--end")).toBe(end)
     expect(screen.getByText("Cardiology")).toBeTruthy()
