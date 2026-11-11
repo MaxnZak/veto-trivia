@@ -6,6 +6,7 @@ import { CardForm } from "@/admin/components/card-form"
 import { draftOf } from "@/admin/draft"
 import { groupByCard } from "@/admin/reports"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/input"
 import { useCpdFormat } from "@/cpd/format"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
@@ -61,7 +62,7 @@ function Inbox() {
       <section className="flex flex-col gap-4" aria-label={t("inbox.title")}>
         <h1 className="text-2xl font-semibold">{t("inbox.title")}</h1>
         <div className="flex flex-wrap gap-2">
-          <select className="h-9 rounded-md border bg-transparent px-2 text-sm" aria-label={t("admin.status")} value={search.status ?? "open"} onChange={(e) => setSearch({ status: e.target.value === "open" ? undefined : e.target.value })}>
+          <Select aria-label={t("admin.status")} value={search.status ?? "open"} onChange={(e) => setSearch({ status: e.target.value === "open" ? undefined : e.target.value })}>
             <option value="open">{t("inbox.filter.open")}</option>
             <option value="all">{t("inbox.filter.all")}</option>
             {REPORT_STATUSES.map((s) => (
@@ -69,15 +70,15 @@ function Inbox() {
                 {t(`inbox.status.${s}` as MessageKey)}
               </option>
             ))}
-          </select>
-          <select className="h-9 rounded-md border bg-transparent px-2 text-sm" aria-label={t("inbox.reason")} value={search.reason ?? ""} onChange={(e) => setSearch({ reason: e.target.value || undefined })}>
+          </Select>
+          <Select aria-label={t("inbox.reason")} value={search.reason ?? ""} onChange={(e) => setSearch({ reason: e.target.value || undefined })}>
             <option value="">{t("inbox.reason")}</option>
             {REPORT_REASONS.map((r) => (
               <option key={r} value={r}>
                 {t(`report.reason.${r}` as MessageKey)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         {groups.length === 0 && <p className="text-sm text-muted-foreground">{t("inbox.empty")}</p>}
         <ul className="flex flex-col gap-4">

@@ -2,6 +2,7 @@ import { DIFFICULTIES, DISCIPLINES, type CpdRecord, type CpdSession } from "@vet
 import { bandVerb, footer, OUTCOME_COUNT, outcomesPreamble, outcomeText } from "@vet-rounds/cpd"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/input"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
@@ -225,12 +226,12 @@ function Reflection({ session, record }: { readonly session: CpdSession; readonl
         <label htmlFor={id}>{t("record.reflection")}</label>
       </h3>
       <p className="text-muted-foreground">{t("record.reflectionLead")}</p>
-      <textarea
+      <Textarea
         id={id}
         ref={area}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-40 w-full resize-none rounded-md border bg-transparent p-3 leading-relaxed print:hidden"
+        className="min-h-40 resize-none print:hidden"
       />
       <div className="hidden whitespace-pre-wrap leading-relaxed print:block">{text}</div>
       {record.reflectionEditedAt !== null && <p className="text-xs text-muted-foreground">{t("record.reflectionEdited", { stamp: f.stamp(record.reflectionEditedAt) })}</p>}

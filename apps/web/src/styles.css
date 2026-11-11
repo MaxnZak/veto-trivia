@@ -1,96 +1,230 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource/alfa-slab-one/400.css";
+@import "@fontsource-variable/karla/wght.css";
 
 /*
- * Neutral shadcn theme until Max picks a design direction: the chosen
- * direction's tokens (exported from Doop as Tailwind v4) replace these values.
- * Components only ever use the semantic names below, never raw colours.
+ * Direction "Tapis", chosen by Max: a felt card table in the evening, after
+ * clinic. Green felt, ivory cards and dice, brass, playing-card red, ink.
+ * The mockups of every screen are on the Doop canvas, pages "Tapis · 1" to "7".
+ *
+ * Components only use the semantic names below (bg-primary, text-heading…),
+ * never raw colours. An ivory surface (the `surface` class: cards, records,
+ * dialogs) redefines those names for everything inside it, so a button or a
+ * muted text placed on a card adapts on its own. The `light` class on <html>
+ * is the light theme: the card first, the felt kept for accents.
+ *
+ * Brass is the accent and stays rare: the primary action, the player whose
+ * turn it is, and one key figure per screen. Never a coloured stripe on one
+ * side of a box.
  */
-@custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* The palette. Components use the semantic names, not these. */
+  --felt: #0e4d3a;
+  --felt-night: #093427;
+  --ivory: #f4efe0;
+  --ivory-raised: #fffbf0;
+  --brass: #c9a227;
+  --card-red: #c4242c;
+  --ink: #1a1712;
+
+  --radius: 1rem;
+  --font-display: "Alfa Slab One", Rockwell, serif;
+  --font-body: "Karla Variable", "Karla", system-ui, sans-serif;
+  /* One curve for the whole interface. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* On the felt (the default theme). */
+  --background: var(--felt);
+  --foreground: var(--ivory);
+  --heading: var(--ivory);
+  --muted: var(--felt-night);
+  --muted-foreground: #b6cbbd;
+  --border: #2c6c56;
+  --ring: #ffffff;
+  --primary: var(--brass);
+  --primary-foreground: var(--ink);
+  --primary-shadow: #8c7116;
+  --secondary: var(--ivory);
+  --secondary-foreground: var(--ink);
+  --secondary-shadow: #c7bea3;
+  --accent: var(--felt-night);
+  --accent-foreground: var(--ivory);
+  --destructive: var(--card-red);
+  --destructive-foreground: #ffffff;
+  --destructive-shadow: #84161c;
+  /* Error text: a light red reads on the felt, the card red on ivory. */
+  --error-text: #ffb3b3;
+  --success: #2e9e5b;
+  --success-foreground: #ffffff;
+  --success-shadow: #1d6b3c;
+  --input: var(--ivory);
+  --input-foreground: var(--ink);
+  --input-border: transparent;
+  --card: var(--ivory);
+  --card-foreground: var(--ink);
+  --card-shadow: 0 8px 0 var(--felt-night);
+  --popover: var(--ivory);
+  --popover-foreground: var(--ink);
+
+  /* The seven suits of the game, printed on ivory. */
+  --cardio: #c4242c;
+  --neuro: #2b7a4b;
+  --infect: #c8601a;
+  --git: #a07c10;
+  --nephro: #1f5fa8;
+  --endo: #6c3a9c;
+  --emergency: #0e7f86;
+  /* The four chips: 1, 2, 3 and 4 points. */
+  --chip-green: #2e9e5b;
+  --chip-yellow: #e9c22e;
+  --chip-orange: #e67e22;
+  --chip-red: #c4242c;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+/* An ivory surface, or the whole page in the light theme. */
+.surface,
+.light {
+  --background: var(--ivory);
+  --foreground: var(--ink);
+  --heading: var(--felt);
+  --muted: var(--ivory-raised);
+  --muted-foreground: #5f5a4c;
+  --border: #d6cdb2;
+  --ring: var(--felt);
+  --secondary: var(--felt);
+  --secondary-foreground: var(--ivory);
+  --secondary-shadow: var(--felt-night);
+  --accent: var(--ivory-raised);
+  --accent-foreground: var(--ink);
+  --error-text: var(--card-red);
+  --input: var(--ivory-raised);
+  --input-border: #d6cdb2;
+}
+.surface {
+  background: var(--background);
+  color: var(--foreground);
+}
+.light {
+  --primary: var(--felt);
+  --primary-foreground: var(--ivory);
+  --primary-shadow: var(--felt-night);
+  --border: #cfc7ae;
+  --card: var(--ivory-raised);
+  --card-shadow: 0 1px 0 #d6cdb2, 0 10px 30px rgb(26 23 18 / 0.08);
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --ease-ui: var(--ease);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-shadow: var(--primary-shadow);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-shadow: var(--secondary-shadow);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-shadow: var(--destructive-shadow);
+  --color-error-text: var(--error-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-shadow: var(--success-shadow);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
+  --color-felt: var(--felt);
+  --color-felt-night: var(--felt-night);
+  --color-ivory: var(--ivory);
+  --color-ivory-raised: var(--ivory-raised);
+  --color-brass: var(--brass);
+  --color-card-red: var(--card-red);
+  --color-ink: var(--ink);
+  --color-cardio: var(--cardio);
+  --color-neuro: var(--neuro);
+  --color-infect: var(--infect);
+  --color-git: var(--git);
+  --color-nephro: var(--nephro);
+  --color-endo: var(--endo);
+  --color-emergency: var(--emergency);
+  --color-chip-green: var(--chip-green);
+  --color-chip-yellow: var(--chip-yellow);
+  --color-chip-orange: var(--chip-orange);
+  --color-chip-red: var(--chip-red);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+  html,
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  /* Alfa Slab One has a single weight: never ask it for bold. */
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--heading);
+    line-height: 1.08;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 
-/* CPD records print on A4, one person per page (SPEC §7.4, CPD-33). */
+/* CPD records print on A4, one person per page, on white with a green band (SPEC §7.4, CPD-33). */
 @page {
   size: A4;
   margin: 16mm 14mm;
 }
 @media print {
+  html,
+  body {
+    --background: #ffffff;
+    --foreground: var(--ink);
+    --heading: var(--felt);
+    --muted-foreground: #5f5a4c;
+    --border: #cfc7ae;
+    background: #ffffff;
+  }
+  .surface {
+    --background: #ffffff;
+    box-shadow: none !important;
+    transform: none !important;
+  }
   .record-sheet {
     break-after: page;
   }

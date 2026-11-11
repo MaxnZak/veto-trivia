@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react"
+import { Info } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
@@ -28,11 +30,17 @@ export function NoticeBar() {
   const key = useSyncExternalStore(subscribe, () => current, () => null)
   if (!key) return null
   return (
-    <div role="status" className="mx-auto flex w-full max-w-5xl items-start justify-between gap-4 rounded-md border px-4 py-3 text-sm print:hidden">
-      <p>{t(key)}</p>
-      <Button size="sm" variant="ghost" onClick={() => set(null)}>
-        {t("common.dismiss")}
-      </Button>
+    <div className="mx-auto w-full max-w-5xl px-6 print:hidden">
+      <Banner
+        icon={<Info />}
+        actions={
+          <Button size="sm" variant="ghost" onClick={() => set(null)}>
+            {t("common.dismiss")}
+          </Button>
+        }
+      >
+        {t(key)}
+      </Banner>
     </div>
   )
 }

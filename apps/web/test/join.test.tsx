@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react"
+import { cleanup, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeServer, renderApp } from "./app"
@@ -119,7 +119,6 @@ describe("the owner's page (SPEC CPT-11, CPT-18)", () => {
   it("makes a link shown once, withdraws links, and removes a member after confirming", async () => {
     const user = userEvent.setup()
     google.session = { access_token: "t", user: { id: "u-owen", user_metadata: {} } }
-    vi.stubGlobal("confirm", vi.fn(() => true))
     const owner = { ...joined, userId: "u-owen", membership: { ...joined.membership, role: "owner" as const, displayName: "Owen" } }
     const made = { id: "i-1", createdAt: Date.UTC(2026, 10, 9), expiresAt: EXPIRES }
     let links: Array<typeof made> = []
@@ -151,12 +150,17 @@ describe("the owner's page (SPEC CPT-11, CPT-18)", () => {
     expect(((await screen.findByRole("textbox", { name: "Invitation link" })) as HTMLInputElement).value).toBe(`${window.location.origin}/join/${TOKEN}`)
 
     await user.click(await screen.findByRole("button", { name: "Withdraw" }))
+    // Confirmed in the Tapis window, not the browser's: withdrawing is destructive, so focus starts on Cancel.
+    const ask = await screen.findByRole("alertdialog", { name: "Withdraw" })
+    expect(document.activeElement?.textContent).toBe("Cancel")
+    await user.click(within(ask).getByRole("button", { name: "Withdraw" }))
     expect(await screen.findByText("No active links.")).toBeTruthy()
     expect(screen.queryByRole("textbox", { name: "Invitation link" })).toBeNull()
 
     // Only members can be removed: the owner has no button.
     expect(screen.getAllByRole("button", { name: "Remove" })).toHaveLength(1)
     await user.click(screen.getByRole("button", { name: "Remove" }))
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Remove" })).getByRole("button", { name: "Remove" }))
     expect(requests.some((r) => r.method === "DELETE" && r.url.endsWith("/api/practice/members/u-mia"))).toBe(true)
   })
 })

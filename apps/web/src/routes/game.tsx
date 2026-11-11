@@ -12,6 +12,7 @@ import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sid
 import { useCards } from "@/game/cards"
 import { gameStore, useSavedGame } from "@/game/store"
 import { localeOf } from "@/game/view"
+import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
 import { useMe } from "@/api/queries"
 import { useSession } from "@/lib/auth"
@@ -26,6 +27,7 @@ function Game() {
   const cards = useCards(saved?.source ?? "demo", !!saved)
   const copy = useCpdCopy()
   const navigate = useNavigate()
+  const confirm = useConfirm()
   const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)
@@ -66,11 +68,11 @@ function Game() {
   const atRisk = !demo && answered && !recorded && !declined
 
   /** Leaving now would lose the evidence: ask first (SPEC JEU-92). */
-  const leave = (go: () => void) => {
-    if (!atRisk || window.confirm(t("game.recordsLost"))) go()
+  const leave = async (go: () => void) => {
+    if (!atRisk || (await confirm({ title: t("game.createRecords"), body: t("game.recordsLost"), confirmLabel: t("game.leaveAnyway"), cancelLabel: t("game.stayForRecords"), destructive: true }))) go()
   }
   const playAgain = () =>
-    leave(() => {
+    void leave(() => {
       const result = startGame(saved.setup, { bank, random: Math.random, now: Date.now() })
       if (result.ok) {
         setDeclined(false)
@@ -78,13 +80,13 @@ function Game() {
       }
     })
   const changeSetup = () =>
-    leave(() => {
+    void leave(() => {
       gameStore.clear()
       void navigate({ to: "/setup", search: demo ? { demo: true } : {} })
     })
-  const quit = () => {
+  const quit = async () => {
     if (demo || !answered) {
-      if (window.confirm(t("game.quitConfirm"))) act({ type: "endGame" })
+      if (await confirm({ title: t("game.quitConfirm"), confirmLabel: t("game.quit"), cancelLabel: t("game.keepPlaying") })) act({ type: "endGame" })
     } else setStep("ending")
   }
 
@@ -144,7 +146,7 @@ function Game() {
             {demo && ` · ${t("game.demoBadge")}`}
           </span>
           {!over && step === "play" && (
-            <Button size="sm" variant="ghost" onClick={quit}>
+            <Button size="sm" variant="ghost" onClick={() => void quit()}>
               {t("game.quit")}
             </Button>
           )}

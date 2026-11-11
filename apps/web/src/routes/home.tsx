@@ -4,6 +4,7 @@ import { useBank, useMe } from "@/api/queries"
 import { signOutSafely } from "@/cpd/account"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
 
@@ -16,6 +17,7 @@ function Home() {
   const me = useMe(!!session)
   const bank = useBank(!!me.data?.membership)
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
 
   if (session === null) return <Navigate to="/" />
   if (me.data && !me.data.membership) return <Navigate to="/onboarding" />
@@ -43,7 +45,12 @@ function Home() {
             <Link to="/practice">{t("nav.practice")}</Link>
           </Button>
         )}
-        <Button variant="ghost" onClick={() => window.confirm(t("home.signOutConfirm")) && void signOutSafely(queryClient)}>
+        <Button
+          variant="ghost"
+          onClick={async () => {
+            if (await confirm({ title: t("home.signOut"), body: t("home.signOutConfirm"), confirmLabel: t("home.signOut") })) await signOutSafely(queryClient)
+          }}
+        >
           {t("home.signOut")}
         </Button>
       </CardContent>

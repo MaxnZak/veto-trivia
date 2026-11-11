@@ -18,7 +18,7 @@ import { useDeferredValue, useState, type ReactNode } from "react"
 import { ApiError } from "@/api/client"
 import { useCreateCard, useUpdateCard } from "@/api/queries"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Input, Select, Textarea } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
@@ -31,7 +31,6 @@ import { OralTest } from "./oral-test"
 
 type Translated = Exclude<Locale, "en">
 const TYPES: ReadonlyArray<CardType> = ["open", "true_false", "mcq"]
-const textarea = "min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-sm"
 
 /**
  * One form to create and edit a card (SPEC ADM-20..24). The rules are those of
@@ -114,28 +113,28 @@ export function CardForm({
       >
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Field label={t("admin.bank")} id="bank">
-            <select id="bank" className="h-9 rounded-md border bg-transparent px-2" value={draft.bank} onChange={(e) => set({ bank: e.target.value as CardDraft["bank"] })}>
+            <Select id="bank" className="w-full" value={draft.bank} onChange={(e) => set({ bank: e.target.value as CardDraft["bank"] })}>
               <option value="full">{t("admin.bank.full")}</option>
               <option value="demo">{t("admin.bank.demo")}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t("record.discipline")} id="discipline">
-            <select id="discipline" className="h-9 rounded-md border bg-transparent px-2" value={draft.category} onChange={(e) => set({ category: e.target.value as CardDraft["category"] })}>
+            <Select id="discipline" className="w-full" value={draft.category} onChange={(e) => set({ category: e.target.value as CardDraft["category"] })}>
               {DISCIPLINES.map((d) => (
                 <option key={d} value={d}>
                   {labels.discipline(d)}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label={t("admin.difficulty")} id="difficulty">
-            <select id="difficulty" className="h-9 rounded-md border bg-transparent px-2" value={draft.difficulty} onChange={(e) => set({ difficulty: e.target.value as CardDraft["difficulty"] })}>
+            <Select id="difficulty" className="w-full" value={draft.difficulty} onChange={(e) => set({ difficulty: e.target.value as CardDraft["difficulty"] })}>
               {DIFFICULTIES.map((d) => (
                 <option key={d} value={d}>
                   {labels.difficulty(d)} · +{POINTS[d]}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label={t("admin.image")} id="image">
             <Input id="image" value={draft.image ?? ""} placeholder="images/…" onChange={(e) => set({ image: e.target.value || null })} />
@@ -176,9 +175,8 @@ export function CardForm({
             <>
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <Label htmlFor={`status-${tab}`}>{t("admin.translationStatus")}</Label>
-                <select
+                <Select
                   id={`status-${tab}`}
-                  className="h-9 rounded-md border bg-transparent px-2"
                   value={draft.translationStatus[tab]}
                   onChange={(e) => set({ translationStatus: { ...draft.translationStatus, [tab]: e.target.value } as CardDraft["translationStatus"] })}
                 >
@@ -187,7 +185,7 @@ export function CardForm({
                       {t(`admin.translation.${s}` as MessageKey)}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <Button type="button" size="sm" variant="ghost" onClick={() => setDraft((d) => removeTranslation(d, tab))}>
                   {t("admin.removeTranslation")}
                 </Button>
@@ -238,10 +236,10 @@ export function CardForm({
 
         <div className="flex flex-wrap items-center gap-2">
           {!existing && (
-            <select className="h-9 rounded-md border bg-transparent px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value as CardStatus)} aria-label={t("admin.status")}>
+            <Select value={status} onChange={(e) => setStatus(e.target.value as CardStatus)} aria-label={t("admin.status")}>
               <option value="draft">{t("admin.status.draft")}</option>
               <option value="published">{t("admin.status.published")}</option>
-            </select>
+            </Select>
           )}
           <Button type="submit" disabled={pending}>
             {existing ? t("admin.saveChanges") : t("admin.save")}
@@ -315,7 +313,7 @@ function LocaleFields({
   return (
     <div className="flex flex-col gap-4">
       <Field label={t("game.question")} id={id("prompt")} error={message("promptRequired")}>
-        <textarea id={id("prompt")} className={textarea} value={loc.prompt} aria-invalid={!!message("promptRequired")} onChange={(e) => setLocale(lang, { prompt: e.target.value })} />
+        <Textarea id={id("prompt")} value={loc.prompt} aria-invalid={!!message("promptRequired")} onChange={(e) => setLocale(lang, { prompt: e.target.value })} />
       </Field>
 
       {draft.type === "true_false" && lang === "en" && (
@@ -383,10 +381,10 @@ function LocaleFields({
       )}
 
       <Field label={t("game.answer")} id={id("answer")} hint={t("admin.answerHint")} error={message("answerRequired")}>
-        <textarea id={id("answer")} className={textarea} value={loc.answer} aria-invalid={!!message("answerRequired")} onChange={(e) => setLocale(lang, { answer: e.target.value })} />
+        <Textarea id={id("answer")} value={loc.answer} aria-invalid={!!message("answerRequired")} onChange={(e) => setLocale(lang, { answer: e.target.value })} />
       </Field>
       <Field label={t("admin.explanation")} id={id("explanation")}>
-        <textarea id={id("explanation")} className={textarea} value={loc.explanation ?? ""} onChange={(e) => setLocale(lang, { explanation: e.target.value || null })} />
+        <Textarea id={id("explanation")} value={loc.explanation ?? ""} onChange={(e) => setLocale(lang, { explanation: e.target.value || null })} />
       </Field>
       {draft.type === "open" && (
         <Field label={t("admin.accept")} id={id("accept")} hint={t("admin.acceptHint")}>

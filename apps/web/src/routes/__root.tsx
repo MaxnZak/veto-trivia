@@ -1,6 +1,8 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router"
-import { useMe } from "@/api/queries"
+import { useAdminReports, useMe } from "@/api/queries"
+import { ConfirmProvider } from "@/components/confirm"
 import { LanguageSwitch } from "@/components/language-switch"
+import { ThemeSwitch } from "@/components/theme-switch"
 import { useCpdAccount } from "@/cpd/account"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
@@ -9,36 +11,58 @@ import { UpdateBanner } from "@/lib/update-banner"
 
 export const Route = createRootRoute({ component: Root })
 
+const navLink = "font-semibold text-muted-foreground transition-colors duration-150 ease-ui hover:text-foreground [&.active]:text-foreground [&.active]:underline [&.active]:decoration-brass [&.active]:decoration-[3px] [&.active]:underline-offset-8 [.light_&.active]:decoration-felt"
+
 function Root() {
   const { t } = useI18n()
   const session = useSession()
   const me = useMe(!!session)
+  const isAdmin = me.data?.isAdmin === true
+  const reports = useAdminReports(isAdmin)
+  const unread = reports.data?.filter((r) => r.status === "new").length ?? 0
   useCpdAccount()
   return (
-    <div className="min-h-dvh">
-      <header className="flex items-center justify-between gap-4 px-4 py-3 print:hidden">
-        <Link to={session ? "/home" : "/"} className="font-semibold">
-          {t("app.name")}
-        </Link>
-        <nav className="flex items-center gap-4 text-sm">
+    <ConfirmProvider>
+      <div className="min-h-dvh">
+        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 print:hidden">
+          <Link to={session ? "/home" : "/"} className="font-display text-2xl text-heading">
+            {t("app.name")}
+          </Link>
           {session && (
-            <Link to="/records" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
-              {t("nav.records")}
-            </Link>
+            <nav className="flex flex-wrap items-center gap-5 text-[15px]" aria-label={t("app.name")}>
+              <Link to="/setup" className={navLink}>
+                {t("home.play")}
+              </Link>
+              <Link to="/records" className={navLink}>
+                {t("nav.records")}
+              </Link>
+              {me.data?.membership?.role === "owner" && (
+                <Link to="/practice" className={navLink}>
+                  {t("nav.practice")}
+                </Link>
+              )}
+            </nav>
           )}
-          {me.data?.isAdmin && (
-            <Link to="/admin" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">
+          <span className="flex-1" />
+          {isAdmin && (
+            <Link to="/admin" className={`${navLink} inline-flex items-center gap-2`}>
               {t("admin.title")}
+              {unread > 0 && (
+                <span aria-hidden="true" className="inline-grid h-[22px] min-w-[22px] place-items-center rounded-full bg-card-red px-1.5 text-xs font-bold text-white">
+                  {unread}
+                </span>
+              )}
             </Link>
           )}
           <LanguageSwitch />
-        </nav>
-      </header>
-      <UpdateBanner />
-      <NoticeBar />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 print:max-w-none print:p-0">
-        <Outlet />
-      </main>
-    </div>
+          <ThemeSwitch />
+        </header>
+        <UpdateBanner />
+        <NoticeBar />
+        <main className="mx-auto w-full max-w-5xl px-6 py-8 print:max-w-none print:p-0">
+          <Outlet />
+        </main>
+      </div>
+    </ConfirmProvider>
   )
 }

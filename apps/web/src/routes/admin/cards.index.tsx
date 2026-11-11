@@ -6,7 +6,7 @@ import { currentTallies, useThresholds } from "@/admin/calibration"
 import { calibrationOf, emptyTally, type CalibrationThresholds, type CardTally, type Difficulty } from "@vet-rounds/domain"
 import { applyFilters, PAGE_SIZE, parseFilters, type CardFilters } from "@/admin/filters"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Input, Select } from "@/components/ui/input"
 import { useCpdFormat } from "@/cpd/format"
 import { useLabels } from "@/game/labels"
 import { useI18n } from "@/i18n"
@@ -40,8 +40,7 @@ function CardList() {
   const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const select = <K extends keyof CardFilters>(key: K, label: string, options: ReadonlyArray<{ value: string; label: string }>) => (
-    <select
-      className="h-9 rounded-md border bg-transparent px-2 text-sm"
+    <Select
       aria-label={label}
       value={String(filters[key] ?? "")}
       onChange={(e) => setFilter({ [key]: e.target.value || undefined })}
@@ -52,7 +51,7 @@ function CardList() {
           {o.label}
         </option>
       ))}
-    </select>
+    </Select>
   )
   const tr = (key: string) => t(key as MessageKey)
 

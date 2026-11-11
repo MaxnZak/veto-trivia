@@ -4,6 +4,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/input"
 import { SyncState } from "@/cpd/components/sync-state"
 import { download, useCpdFormat } from "@/cpd/format"
 import { useCpdCopy } from "@/cpd/store"
@@ -68,14 +69,14 @@ function Dashboard({ sessions }: { readonly sessions: ReadonlyArray<CpdSession> 
           {allYears.length > 1 && (
             <label className="flex items-center gap-2 text-sm">
               {t("records.year")}
-              <select className="rounded-md border bg-transparent px-2 py-1" value={year ?? ""} onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}>
+              <Select value={year ?? ""} onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}>
                 <option value="">{t("records.allYears")}</option>
                 {allYears.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           <Button variant="outline" onClick={() => download(`the-vet-rounds-cpd-${year ?? today}.csv`, toCsv(sessions, period), "text/csv;charset=utf-8")}>

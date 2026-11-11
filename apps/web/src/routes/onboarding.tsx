@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react"
 import { useCreatePractice, useMe } from "@/api/queries"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Input, Select } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
@@ -49,13 +49,13 @@ function Onboarding() {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="country">{t("onboarding.country")}</Label>
-            <select id="country" className="h-9 rounded-md border bg-transparent px-3" value={country} onChange={(e) => setCountry(e.target.value)}>
+            <Select id="country" className="w-full" value={country} onChange={(e) => setCountry(e.target.value)}>
               {COUNTRIES.map((c) => (
                 <option key={c} value={c}>
                   {new Intl.DisplayNames([locale], { type: "region" }).of(c)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {create.isError && <p role="alert" className="text-sm text-destructive">{t("error.generic")}</p>}
           <Button type="submit" disabled={create.isPending}>

@@ -1,4 +1,6 @@
 import { useRegisterSW } from "virtual:pwa-register/react"
+import { RefreshCw, WifiOff } from "lucide-react"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 
@@ -23,25 +25,32 @@ export function UpdateBanner() {
   })
   if (!needRefresh && !offlineReady) return null
   return (
-    <div role="status" className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm print:hidden">
-      <p>{needRefresh ? t("pwa.update") : t("pwa.offlineReady")}</p>
-      <div className="flex gap-2">
-        {needRefresh && (
-          <Button size="sm" onClick={() => void updateServiceWorker(true)}>
-            {t("pwa.reload")}
-          </Button>
-        )}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setNeedRefresh(false)
-            setOfflineReady(false)
-          }}
-        >
-          {needRefresh ? t("pwa.later") : t("common.dismiss")}
-        </Button>
-      </div>
+    <div className="mx-auto w-full max-w-5xl px-6 print:hidden">
+      <Banner
+        tone="good"
+        icon={needRefresh ? <RefreshCw /> : <WifiOff />}
+        actions={
+          <>
+            {needRefresh && (
+              <Button size="sm" onClick={() => void updateServiceWorker(true)}>
+                {t("pwa.reload")}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setNeedRefresh(false)
+                setOfflineReady(false)
+              }}
+            >
+              {needRefresh ? t("pwa.later") : t("common.dismiss")}
+            </Button>
+          </>
+        }
+      >
+        {needRefresh ? t("pwa.update") : t("pwa.offlineReady")}
+      </Banner>
     </div>
   )
 }

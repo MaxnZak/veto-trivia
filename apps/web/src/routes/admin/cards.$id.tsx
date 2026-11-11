@@ -10,6 +10,7 @@ import { CardForm } from "@/admin/components/card-form"
 import { draftOf } from "@/admin/draft"
 import { Button } from "@/components/ui/button"
 import { useCpdFormat } from "@/cpd/format"
+import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
 
@@ -72,8 +73,9 @@ function EditCard() {
 function StatusBar({ card, onChange }: { readonly card: AdminCard; readonly onChange: () => void }) {
   const { t } = useI18n()
   const setStatus = useSetCardStatus(card.card.id)
-  const go = (status: CardStatus) => {
-    if (status === "retired" && !window.confirm(t("admin.retireConfirm"))) return
+  const confirm = useConfirm()
+  const go = async (status: CardStatus) => {
+    if (status === "retired" && !(await confirm({ title: t("admin.retire"), body: t("admin.retireConfirm"), confirmLabel: t("admin.retire"), destructive: true }))) return
     setStatus.mutate({ status, version: card.version }, { onSuccess: onChange })
   }
   const actions: Array<{ status: CardStatus; label: MessageKey }> =
@@ -89,7 +91,7 @@ function StatusBar({ card, onChange }: { readonly card: AdminCard; readonly onCh
       </span>
       <span className="ml-auto flex gap-2">
         {actions.map((a) => (
-          <Button key={a.status} size="sm" variant={a.status === "published" ? "default" : "outline"} disabled={setStatus.isPending} onClick={() => go(a.status)}>
+          <Button key={a.status} size="sm" variant={a.status === "published" ? "default" : "outline"} disabled={setStatus.isPending} onClick={() => void go(a.status)}>
             {t(a.label)}
           </Button>
         ))}
@@ -109,10 +111,11 @@ function History({ card, onReverted }: { readonly card: AdminCard; readonly onRe
   const f = useCpdFormat()
   const history = useCardHistory(card.card.id)
   const revert = useRevertCard(card.card.id)
+  const confirm = useConfirm()
   const [open, setOpen] = useState<number | null>(null)
 
-  const restore = (v: CardVersion) => {
-    if (!window.confirm(t("admin.revertConfirm", { v: v.version }))) return
+  const restore = async (v: CardVersion) => {
+    if (!(await confirm({ title: t("admin.revert"), body: t("admin.revertConfirm", { v: v.version }), confirmLabel: t("admin.revert") }))) return
     revert.mutate({ to: v.version, version: card.version }, { onSuccess: onReverted })
   }
 
@@ -132,7 +135,7 @@ function History({ card, onReverted }: { readonly card: AdminCard; readonly onRe
                 <Button size="sm" variant="ghost" aria-expanded={open === v.version} onClick={() => setOpen(open === v.version ? null : v.version)}>
                   {open === v.version ? t("admin.hide") : t("admin.show")}
                 </Button>
-                <Button size="sm" variant="outline" disabled={revert.isPending} onClick={() => restore(v)}>
+                <Button size="sm" variant="outline" disabled={revert.isPending} onClick={() => void restore(v)}>
                   {t("admin.revert")}
                 </Button>
               </span>

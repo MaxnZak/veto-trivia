@@ -505,6 +505,11 @@ const en = {
   "pwa.update": "A new version of The Vet Rounds is ready. Reload when the table is between games: a game in progress resumes where it was.",
   "pwa.reload": "Reload now",
   "pwa.later": "Later",
+  "common.cancel": "Cancel",
+  "theme.toLight": "Light theme",
+  "theme.toFelt": "Felt theme",
+  "game.leaveAnyway": "Leave without records",
+  "game.stayForRecords": "Stay and make them",
 } as const
 
 export type MessageKey = keyof typeof en
@@ -1011,6 +1016,11 @@ const fr: Messages = {
   "pwa.update": "Une nouvelle version de The Vet Rounds est prête. Rechargez entre deux parties : une partie en cours reprend là où elle en était.",
   "pwa.reload": "Recharger maintenant",
   "pwa.later": "Plus tard",
+  "common.cancel": "Annuler",
+  "theme.toLight": "Thème clair",
+  "theme.toFelt": "Thème tapis",
+  "game.leaveAnyway": "Partir sans attestations",
+  "game.stayForRecords": "Rester pour les créer",
 }
 
 const es: Messages = {
@@ -1514,6 +1524,11 @@ const es: Messages = {
   "pwa.update": "Hay una nueva versión de The Vet Rounds. Recarga entre dos partidas: una partida en curso continúa donde estaba.",
   "pwa.reload": "Recargar ahora",
   "pwa.later": "Más tarde",
+  "common.cancel": "Cancelar",
+  "theme.toLight": "Tema claro",
+  "theme.toFelt": "Tema tapete",
+  "game.leaveAnyway": "Salir sin registros",
+  "game.stayForRecords": "Quedarme para crearlos",
 }
 
 export const MESSAGES = { en, fr, es } as const

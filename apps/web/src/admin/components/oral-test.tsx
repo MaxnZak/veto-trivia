@@ -2,7 +2,7 @@ import type { AdminCard } from "@vet-rounds/api"
 import type { Card, Locale } from "@vet-rounds/domain"
 import { barFor, makeIndex, score } from "@vet-rounds/judge"
 import { useMemo, useState } from "react"
-import { Input } from "@/components/ui/input"
+import { Input, Select } from "@/components/ui/input"
 import { useI18n } from "@/i18n"
 
 /**
@@ -24,11 +24,11 @@ export function OralTest({ card, bank }: { readonly card: Card; readonly bank: R
       <p className="text-xs text-muted-foreground">{t("admin.oralTestLead")}</p>
       <div className="flex gap-2">
         <Input value={heard} onChange={(e) => setHeard(e.target.value)} placeholder={t("admin.oralTestPlaceholder")} aria-label={t("admin.oralTest")} />
-        <select className="rounded-md border bg-transparent px-2" value={lang} onChange={(e) => setLang(e.target.value as Locale)} aria-label={t("admin.previewLanguage")}>
+        <Select value={lang} onChange={(e) => setLang(e.target.value as Locale)} aria-label={t("admin.previewLanguage")}>
           <option value="en">EN</option>
           <option value="fr">FR</option>
           <option value="es">ES</option>
-        </select>
+        </Select>
       </div>
       {result && (
         <p role="status">

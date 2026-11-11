@@ -1,6 +1,7 @@
 import { REPORT_COMMENT_MAX, REPORT_REASONS, type Locale, type ReportReason } from "@vet-rounds/domain"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/input"
 import { useI18n } from "@/i18n"
 import type { MessageKey } from "@/i18n/messages"
 import { useSession } from "@/lib/auth"
@@ -62,7 +63,7 @@ export function ReportCard({ cardId, lang }: { readonly cardId: string; readonly
       </fieldset>
       <label className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">{t("report.comment")}</span>
-        <textarea className="min-h-16 rounded-md border bg-transparent p-2" maxLength={REPORT_COMMENT_MAX} value={comment} onChange={(e) => setComment(e.target.value)} />
+        <Textarea className="min-h-20" maxLength={REPORT_COMMENT_MAX} value={comment} onChange={(e) => setComment(e.target.value)} />
       </label>
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={!reason}>

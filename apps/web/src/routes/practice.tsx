@@ -5,6 +5,7 @@ import { useInvitations, useInvite, useMe, useMembers, useRemoveMember, useRevok
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useCpdFormat } from "@/cpd/format"
+import { useConfirm } from "@/components/confirm"
 import { useI18n } from "@/i18n"
 import { useSession } from "@/lib/auth"
 
@@ -40,6 +41,7 @@ function Invitations() {
   const invitations = useInvitations(true)
   const invite = useInvite()
   const revoke = useRevokeInvitation()
+  const confirm = useConfirm()
   // The secret is shown once, right after it is made; the server keeps only its hash.
   const [fresh, setFresh] = useState<NewInvitation | null>(null)
   const [copied, setCopied] = useState(false)
@@ -99,8 +101,8 @@ function Invitations() {
                 size="sm"
                 variant="ghost"
                 disabled={revoke.isPending}
-                onClick={() => {
-                  if (!window.confirm(t("practice.revokeConfirm"))) return
+                onClick={async () => {
+                  if (!(await confirm({ title: t("practice.revoke"), body: t("practice.revokeConfirm"), confirmLabel: t("practice.revoke"), destructive: true }))) return
                   revoke.mutate(i.id)
                   if (fresh?.id === i.id) setFresh(null)
                 }}
@@ -122,8 +124,9 @@ function Members() {
   const f = useCpdFormat()
   const members = useMembers(true)
   const remove = useRemoveMember()
-  const removeOne = (m: Member) => {
-    if (window.confirm(t("practice.removeConfirm", { name: m.displayName }))) remove.mutate(m.userId)
+  const confirm = useConfirm()
+  const removeOne = async (m: Member) => {
+    if (await confirm({ title: t("practice.remove"), body: t("practice.removeConfirm", { name: m.displayName }), confirmLabel: t("practice.remove"), destructive: true })) remove.mutate(m.userId)
   }
   return (
     <section className="flex flex-col gap-4">
@@ -147,7 +150,7 @@ function Members() {
                 </span>
               </span>
               {m.role === "member" && (
-                <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => removeOne(m)}>
+                <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => void removeOne(m)}>
                   {t("practice.remove")}
                 </Button>
               )}
