@@ -210,7 +210,7 @@
  * so they keep their own materials whatever the theme. The die is seen from
  * above, as designed with Fable 5.2: --s size, --a tilt, --k scale (lifted),
  * --l height of its shadow (1 = resting). Light and shadow never rotate with
- * it. The roll animation drives these variables.
+ * it. The roll (further down) moves the body and the shadow on top of these.
  */
 @layer components {
   .chip {
@@ -267,10 +267,11 @@
     box-shadow: 0 0 calc(var(--s) * 0.04) calc(var(--s) * 0.014) #f5f0e1;
   }
   /* Engraved: a light lower edge and a dark upper edge. */
-  .die-face > svg {
+  .die-face > svg,
+  .die-side > svg {
     filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -1px 0.6px rgb(26 23 18 / 0.38));
   }
-  .die-face > .die-question {
+  .die-face .die-question {
     font-family: var(--font-display);
     font-size: calc(var(--s) * 0.6);
     line-height: 1;
@@ -284,6 +285,185 @@
     padding: calc(var(--s) * 0.04);
     background: #e4dcc4;
     box-shadow: inset 1px 2px 3px rgb(26 23 18 / 0.42), inset -1px -1px 0 rgb(255 255 255 / 0.9);
+  }
+}
+
+/*
+ * Motion of the game objects: the dice roll, the card flip, the shuffle.
+ * Only transforms and opacity move. Each
+ * one plays once, when its element appears, and ends on the resting state the
+ * element would have had anyway: nothing waits for it, and a reload shows the
+ * result. With reduced motion none of this exists: things are simply there.
+ */
+@layer components {
+  /* A thrown die stacks the faces it shows while tumbling under the one it lands on. */
+  .die-side {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .die-ghost {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /*
+     * The roll, --roll long (700 ms for the discipline die, 900 ms for the
+     * difficulty die). The die leaves the table at once (bigger, its shadow
+     * further away and paler), spins a turn and a half while slowing down,
+     * falls back at 80 % a few degrees past its resting angle, and settles.
+     * It shows three other faces, then its own from the middle of the flight;
+     * its name fades in as it lands. `rotate`, `scale` and `translate` add
+     * to the resting transform, so the die ends exactly where it lies.
+     */
+    .die-thrown .die-body {
+      animation: die-tumble var(--roll);
+    }
+    .die-thrown .die-shadow {
+      animation:
+        die-tumble var(--roll),
+        die-shadow-away var(--roll);
+    }
+    .die-thrown .die-ghost {
+      display: grid;
+      opacity: 0;
+      animation: die-side-on calc(var(--roll) * 0.17) step-end calc(var(--roll) * 0.17 * var(--i));
+    }
+    .die-thrown .die-landed {
+      animation: die-side-off calc(var(--roll) * 0.51) step-end;
+    }
+    .die-thrown > figcaption {
+      animation: die-name 180ms var(--ease) calc(var(--roll) - 180ms) backwards;
+    }
+
+    /*
+     * The flip, 360 ms: the card turns on its vertical axis at a steady speed
+     * until it is edge-on (180 ms), swaps its back for its face there, and
+     * slows down as the face comes round. The two halves join at the same
+     * speed, so it reads as one ease-out. The card keeps its own tilt.
+     */
+    .card-flip {
+      animation: card-flip 360ms;
+    }
+    .card-flip-back {
+      animation: card-flip-back 180ms step-end forwards;
+    }
+
+    /*
+     * The shuffle, about 1 s (see components/game/deck.tsx): the pile is cut
+     * in two packets, then the cards fall back one by one, alternately.
+     */
+    .deck-shuffle > * {
+      animation:
+        deck-cut 260ms var(--ease) both,
+        deck-riffle 300ms var(--ease) calc(320ms + var(--j) * 80ms) forwards;
+    }
+  }
+}
+
+@keyframes die-tumble {
+  0% {
+    rotate: -560deg;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  20% {
+    scale: 1.22;
+    animation-timing-function: ease-in-out;
+  }
+  55% {
+    scale: 1.18;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  80% {
+    rotate: 4deg;
+    scale: 1;
+    animation-timing-function: var(--ease);
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@keyframes die-shadow-away {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  20% {
+    translate: calc(var(--s) * 0.12) calc(var(--s) * 0.21);
+    opacity: 0.18;
+    animation-timing-function: ease-in-out;
+  }
+  55% {
+    translate: calc(var(--s) * 0.105) calc(var(--s) * 0.18);
+    opacity: 0.2;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  80%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes die-side-on {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes die-side-off {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes die-name {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes card-flip {
+  0% {
+    transform: perspective(1400px) rotateY(0deg);
+    animation-timing-function: linear;
+  }
+  49.99% {
+    transform: perspective(1400px) rotateY(90deg);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: perspective(1400px) rotateY(-90deg);
+    animation-timing-function: cubic-bezier(0.33, 0.33, 0.3, 1);
+  }
+  100% {
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+@keyframes card-flip-back {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes deck-cut {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * 46%), -5%) rotate(calc(var(--side) * 6deg));
+  }
+}
+@keyframes deck-riffle {
+  from {
+    transform: translate(calc(var(--side) * 46%), -5%) rotate(calc(var(--side) * 6deg));
+  }
+  to {
+    transform: translate(0, 0) rotate(0deg);
   }
 }
 

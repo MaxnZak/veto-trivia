@@ -4,7 +4,7 @@ import { judgeTap } from "@vet-rounds/judge"
 import { Check, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { FixCard } from "@/admin/components/fix-card"
-import { PlayingCard } from "@/components/game/playing-card"
+import { CardBack, PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n"
 import { ReportCard } from "@/reports/report-card"
@@ -115,13 +115,42 @@ function Countdown({ seconds, running }: { readonly seconds: number; readonly ru
 }
 
 /**
+ * Above the card: who is playing it and in what context (bonus, streak, steal).
+ * The same strip, at the same height, sits above the face-down card and above
+ * the question, so the card does not move when it is turned over.
+ */
+export function TurnStrip({ state, children }: { readonly state: GameState; readonly children?: React.ReactNode }) {
+  const { t } = useI18n()
+  const labels = useLabels()
+  const turn = state.turn
+  const stealing = state.phase === "stealAnswer"
+  return (
+    <div className="flex min-h-8 w-full max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+      <span>
+        <b>{labels.player(state.players, spotlightId(state))}</b>
+      </span>
+      {turn.isBonus && <Tag>{t("game.bonus")}</Tag>}
+      {!turn.isBonus && turn.streak > 1 && !stealing && <Tag>{t("game.streak", { n: turn.streak, limit: state.rules.streakLimit })}</Tag>}
+      {stealing && <Tag>{t("game.steal")}</Tag>}
+      <span className="flex-1" />
+      {children}
+    </div>
+  )
+}
+
+/**
  * The card being answered, by the holder ("question") or a stealer ("stealAnswer").
  * Cards with options are tapped on the card: the game knows the right one and
  * books it after a short delay, while the table can still overrule (SPEC
  * REP-01..05, REP-26). Open cards are judged by the table before the answer is
  * shown (SPEC REP-10..13). Commands are on the table, below the card.
+ *
+ * `flip`: the card was drawn just now, on this screen. It is the face-down
+ * card of the previous view turning over: it starts covered by its back and
+ * swaps it for its face when edge-on (the motion is in styles.css). The card
+ * answers taps and keys from the first instant.
  */
-export function QuestionPanel({ state, card, act }: { readonly state: GameState; readonly card: Card; readonly act: Act }) {
+export function QuestionPanel({ state, card, act, flip = false }: { readonly state: GameState; readonly card: Card; readonly act: Act; readonly flip?: boolean }) {
   const { t, locale } = useI18n()
   const labels = useLabels()
   const view = localeOf(card, locale)
@@ -153,18 +182,12 @@ export function QuestionPanel({ state, card, act }: { readonly state: GameState;
 
   return (
     <section className="flex w-full flex-col items-center gap-4" aria-label={t("game.question")}>
-      <div className="flex w-full max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
-        <span>
-          <b>{labels.player(state.players, who)}</b>
-        </span>
-        {turn.isBonus && <Tag>{t("game.bonus")}</Tag>}
-        {!turn.isBonus && turn.streak > 1 && !stealing && <Tag>{t("game.streak", { n: turn.streak, limit: state.rules.streakLimit })}</Tag>}
-        {stealing && <Tag>{t("game.steal")}</Tag>}
-        <span className="flex-1" />
+      <TurnStrip state={state}>
         {state.rules.timerSeconds > 0 && <Countdown key={`${card.id}|${who}|${turn.escapesUsed}`} seconds={state.rules.timerSeconds} running={!turn.answerShown && attempts.length === 0} />}
-      </div>
+      </TurnStrip>
 
-      <PlayingCard discipline={discipline} difficulty={difficulty} className={GAME_CARD}>
+      <PlayingCard discipline={discipline} difficulty={difficulty} className={cn(GAME_CARD, flip && "card-flip")}>
+        {flip && <CardBack className="card-flip-back pointer-events-none absolute inset-0 z-10 hidden aspect-auto rotate-0 shadow-none motion-safe:grid" />}
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           {stealing && holder && <p className="text-[15px]">{t("game.stealIntro", { holder: holder.name, stealer: labels.player(state.players, who) })}</p>}
           <h2 className={cn("text-heading", turn.answerShown ? "text-[1.625rem]" : "text-[clamp(1.5rem,2.4vw,2.125rem)]")}>{view.prompt}</h2>

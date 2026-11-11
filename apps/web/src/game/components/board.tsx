@@ -1,8 +1,9 @@
 import { DIFFICULTIES, DISCIPLINES, POINTS, type Card, type GameState } from "@vet-rounds/domain"
 import { pileKey, pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
 import { Dices } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Chip, ChipStack } from "@/components/game/chip"
+import { Deck } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { CardBack, PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
@@ -11,9 +12,10 @@ import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
 import { useLabels } from "../labels"
+import { useFreshGame } from "../store"
 import { useKeys } from "../use-keys"
 import { localeOf } from "../view"
-import { AnswerBlock, CardActions, GAME_CARD, OptionList, QuestionPanel } from "./question"
+import { AnswerBlock, CardActions, GAME_CARD, OptionList, QuestionPanel, TurnStrip } from "./question"
 
 interface Props {
   readonly state: GameState
@@ -32,6 +34,10 @@ interface Props {
  */
 export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlot }: Props) {
   const card = state.turn.card ? byId.get(state.turn.card.id) : undefined
+  // A card drawn before our eyes is turned over; one found face up (a reload, a return from the Monkey) is not.
+  const [seen, setSeen] = useState({ phase: state.phase, drawn: false })
+  if (seen.phase !== state.phase) setSeen({ phase: state.phase, drawn: seen.phase === "ready" && state.phase === "question" })
+  const drawn = seen.phase === state.phase && seen.drawn
   switch (state.phase) {
     case "turnStart":
       return <TurnStart state={state} act={act} />
@@ -43,7 +49,7 @@ export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlo
       return <Ready state={state} act={act} />
     case "question":
     case "stealAnswer":
-      return card ? <QuestionPanel key={`${card.id}-${state.phase}`} state={state} card={card} act={act} /> : null
+      return card ? <QuestionPanel key={`${card.id}-${state.phase}`} state={state} card={card} act={act} flip={drawn} /> : null
     case "monkeyPick":
       return <MonkeyPick state={state} act={act} />
     case "monkeyJudge":
@@ -73,6 +79,9 @@ const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivo
 function TurnStart({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
   const bonus = state.turn.isBonus
+  // The deck waits on the table until something happens; a game started here sees it shuffled.
+  const opening = state.log[0]?._tag === "GameStarted"
+  const fresh = useFreshGame()
   const go = () => act(bonus ? { type: "beginBonusChoice" } : { type: "roll" })
   useKeys({ primary: go })
   return (
@@ -89,6 +98,7 @@ function TurnStart({ state, act }: { readonly state: GameState; readonly act: Ac
         </Button>
         <span className="text-sm text-muted-foreground">{t("game.keysHint")}</span>
       </div>
+      {opening && <Deck shuffle={fresh} className="mt-4 ml-12" />}
     </Stage>
   )
 }
@@ -158,7 +168,8 @@ function Ready({ state, act }: { readonly state: GameState; readonly act: Act })
   useKeys({ primary: draw })
   const { discipline, difficulty } = state.turn
   return (
-    <section className="flex w-full flex-col items-center gap-5" aria-label={t("game.dice")}>
+    <section className="flex w-full flex-col items-center gap-4" aria-label={t("game.dice")}>
+      <TurnStrip state={state} />
       <CardBack className={GAME_CARD} />
       <div className="flex flex-wrap items-center justify-center gap-4">
         <span className="text-muted-foreground">

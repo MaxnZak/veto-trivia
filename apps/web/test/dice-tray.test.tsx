@@ -1,4 +1,4 @@
-import { DEFAULT_RULES, toCardRef, type GameState } from "@vet-rounds/domain"
+import { DEFAULT_RULES, SOLO_TARGETS, toCardRef, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/engine"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -65,5 +65,56 @@ describe("the dice tray", () => {
   it("offers no Monkey to a player alone at the table", () => {
     show(step(step(begin(["Yann"]), { type: "roll" }), { type: "draw" }))
     expect((screen.getByRole("button", { name: /^Monkey \(\d\)$/ }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it("rolls the dice thrown in front of the table, the discipline die settling first, and not dice found already down", () => {
+    const start = begin(["Yann", "Camille"])
+    const rolled = step(start, { type: "roll" })
+    const tray = (state: GameState) => (
+      <I18nProvider>
+        <DiceTray state={state} act={vi.fn()} />
+      </I18nProvider>
+    )
+    const { container, rerender } = render(tray(start))
+    expect(container.querySelector(".die-thrown")).toBeNull()
+
+    rerender(tray(rolled))
+    const thrown = [...container.querySelectorAll<HTMLElement>(".die-thrown")]
+    expect(thrown.map((die) => die.style.getPropertyValue("--roll"))).toEqual(["700ms", "900ms"])
+    // Each shows three other faces on the way, then the one it landed on, named underneath.
+    for (const die of thrown) {
+      expect(die.querySelectorAll(".die-ghost")).toHaveLength(3)
+      expect(die.querySelectorAll(".die-landed")).toHaveLength(1)
+    }
+    expect(screen.getByText("Cardiology")).toBeTruthy()
+
+    // Another action leaves them alone; an Escape then a new throw rolls them again.
+    const first = thrown[0]
+    rerender(tray(step(rolled, { type: "draw" })))
+    expect(container.querySelector(".die-thrown")).toBe(first)
+    rerender(tray(step(rolled, { type: "escape" })))
+    expect(container.querySelector(".die-thrown")).toBeNull()
+    rerender(tray(step(step(rolled, { type: "escape" }), { type: "roll" })))
+    expect(container.querySelectorAll(".die-thrown")).toHaveLength(2)
+    expect(container.querySelector(".die-thrown")).not.toBe(first)
+    cleanup()
+
+    // A reload: the dice are already down.
+    const reloaded = render(tray(rolled))
+    expect(reloaded.container.querySelector(".die-thrown")).toBeNull()
+    expect(screen.getByText("Cardiology")).toBeTruthy()
+  })
+
+  it("throws only the difficulty die in a one-discipline game", () => {
+    const started = startGame({ playerNames: ["Yann"], rules: DEFAULT_RULES, challenge: { mode: "solo", discipline: "cardio", targetId: SOLO_TARGETS[0]?.id ?? "" } }, ctx)
+    if (!started.ok) throw new Error(started.error._tag)
+    const { container, rerender } = show(started.state)
+    rerender(
+      <I18nProvider>
+        <DiceTray state={step(started.state, { type: "roll" })} act={vi.fn()} />
+      </I18nProvider>,
+    )
+    const thrown = [...container.querySelectorAll<HTMLElement>(".die-thrown")]
+    expect(thrown.map((die) => die.style.getPropertyValue("--roll"))).toEqual(["900ms"])
   })
 })

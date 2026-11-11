@@ -30,6 +30,8 @@ const read = (): SavedGame | null => {
 }
 
 let current: SavedGame | null = typeof localStorage === "undefined" ? null : read()
+/** The state of a game started on this screen, until its first action. Never saved: a reload forgets it. */
+let fresh: GameState | null = null
 
 const write = (next: SavedGame | null) => {
   current = next
@@ -44,7 +46,10 @@ const write = (next: SavedGame | null) => {
 
 export const gameStore = {
   get: (): SavedGame | null => current,
-  start: (game: SavedGame) => write(game),
+  start: (game: SavedGame) => {
+    fresh = game.state
+    write(game)
+  },
   clear: () => write(null),
   /** Apply an engine action. Returns the reason when the engine refuses it. */
   dispatch: (action: Action, bank: Bank): string | null => {
@@ -61,3 +66,6 @@ export const gameStore = {
 }
 
 export const useSavedGame = (): SavedGame | null => useSyncExternalStore(gameStore.subscribe, gameStore.get, () => null)
+
+/** True from the moment a game is started here until its first action: the time to shuffle the deck. */
+export const useFreshGame = (): boolean => useSyncExternalStore(gameStore.subscribe, () => current !== null && current.state === fresh, () => false)

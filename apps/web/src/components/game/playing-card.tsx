@@ -47,12 +47,20 @@ export function PlayingCard({
   )
 }
 
-/** The back of a card: felt, an ivory border, a dashed brass frame, a paw. */
-export function CardBack({ className, style }: { readonly className?: string | undefined; readonly style?: React.CSSProperties | undefined }) {
+/** The back of a card: felt, an ivory border, a dashed brass frame, a paw. `small` is a card of the deck. */
+export function CardBack({ className, style, small }: { readonly className?: string | undefined; readonly style?: React.CSSProperties | undefined; readonly small?: boolean | undefined }) {
   return (
-    <article aria-hidden="true" className={cn("relative grid aspect-[5/7] -rotate-[0.6deg] place-items-center rounded-3xl border-[12px] border-ivory bg-felt p-5 shadow-[0_10px_0_var(--felt-night),0_24px_44px_rgb(0_0_0/0.35)]", className)} style={style}>
-      <div className="grid size-full place-items-center rounded-xl border-[3px] border-dashed border-brass bg-[repeating-linear-gradient(45deg,rgb(255_255_255/0.03)_0_12px,transparent_12px_24px)]">
-        <GameIcon name="pawPrint" className="size-24 text-brass" />
+    <article
+      aria-hidden="true"
+      className={cn(
+        "relative grid aspect-[5/7] place-items-center border-ivory bg-felt",
+        small ? "rounded-lg border-[5px] p-1 shadow-[0_2px_0_var(--felt-night)] [.light_&]:shadow-[0_2px_0_#d6cdb2]" : "-rotate-[0.6deg] rounded-3xl border-[12px] p-5 shadow-[0_10px_0_var(--felt-night),0_24px_44px_rgb(0_0_0/0.35)]",
+        className,
+      )}
+      style={style}
+    >
+      <div className={cn("grid size-full place-items-center border-dashed border-brass bg-[repeating-linear-gradient(45deg,rgb(255_255_255/0.03)_0_12px,transparent_12px_24px)]", small ? "rounded-[3px] border-2" : "rounded-xl border-[3px]")}>
+        <GameIcon name="pawPrint" className={cn("text-brass", small ? "size-7" : "size-24")} />
       </div>
     </article>
   )
