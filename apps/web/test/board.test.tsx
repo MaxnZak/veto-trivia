@@ -174,26 +174,36 @@ describe("the motion of the table", () => {
     expect(container.querySelector(".card-flip")).toBeNull()
   })
 
-  it("sets the deck on the table before the first throw and shuffles it only for a game started here", async () => {
+  it("TRV-12 lays the pack face down before the first throw and shuffles it once, only for a game started here", async () => {
     const user = userEvent.setup()
     const cards = makeCards("open")
     const { container } = render(table(cards, ["Yann", "Camille"]))
-    // Found as it is (a reload): the pile is there, squared.
-    expect(container.querySelectorAll(".deck > *")).toHaveLength(6)
+    // Found as it is (a reload): one face-down card, nothing shuffled.
+    expect(container.querySelector(".deck")).toBeTruthy()
     expect(container.querySelector(".deck-shuffle")).toBeNull()
+    expect(container.querySelectorAll(".deck-card")).toHaveLength(0)
 
-    // Started on this screen: it is shuffled, until the first action of the game.
+    // Started on this screen: the pack is shuffled, with cards of the size of the card in play.
     const setup = { playerNames: ["Yann", "Camille"], rules: DEFAULT_RULES, challenge: { mode: "spread", challengeId: "ch-short-1" } } as const
     act(() => gameStore.start({ source: "demo", setup, state: latest }))
-    expect(container.querySelector(".deck.deck-shuffle")).toBeTruthy()
-    act(() => void gameStore.dispatch({ type: "roll" }, makeBank(cards.map(toCardRef))))
-    expect(container.querySelector(".deck-shuffle")).toBeNull()
-    act(() => gameStore.clear())
+    expect(container.querySelectorAll(".deck.deck-shuffle > .deck-card")).toHaveLength(8)
+    const pack = container.querySelector(".deck")
 
-    // It never holds the game, and it leaves the table with the first throw.
+    // It never holds the game: the dice are thrown, and the shuffle goes on to its end on the same card.
+    act(() => void gameStore.dispatch({ type: "roll" }, makeBank(cards.map(toCardRef))))
     await user.click(screen.getByRole("button", { name: "Throw the dice" }))
     expect(latest.phase).toBe("ready")
-    expect(container.querySelector(".deck")).toBeNull()
+    expect(container.querySelector(".deck.deck-shuffle")).toBe(pack)
+    act(() => gameStore.clear())
+
+    // Once per game: the next card to draw is simply there.
+    await user.click(screen.getByRole("button", { name: "Draw the question" }))
+    await user.click(screen.getByRole("button", { name: "Got it" }))
+    await user.click(screen.getByRole("button", { name: /^Next/ }))
+    await user.click(screen.getByRole("button", { name: "Throw the dice" }))
+    expect(latest.phase).toBe("ready")
+    expect(container.querySelector(".deck")).toBeTruthy()
+    expect(container.querySelector(".deck-shuffle")).toBeNull()
   })
 
   it("scores a typed answer under the say-it-out-loud rule: two tries on an open card, then the steal", async () => {

@@ -9,8 +9,15 @@ import type { SoundCue } from "./sound-recipes"
  * tapped option, the table's buttons, the timer or a spoken answer.
  */
 
-/** How long each die takes to settle; the tray animates them for as long (see dice-tray.tsx). */
+/** How long each die takes to come to rest; the tray animates the throw for as long (see dice-tray.tsx). */
 export const ROLL_MS = { discipline: 700, difficulty: 900 } as const
+
+/**
+ * When a thrown die first hits the felt, as a fraction of its roll: the
+ * moment its landing is heard (a knock, then the softer bounce). The `die-*`
+ * keyframes in styles.css put that impact at 45 %; a test holds the two together.
+ */
+export const LAND_AT = 0.45
 
 export interface Cues {
   readonly sounds: ReadonlyArray<{ readonly cue: SoundCue; readonly delayMs: number }>
@@ -26,7 +33,7 @@ export const cuesFor = (before: GameState, after: GameState, action: Action, sti
 
   if (action.type === "roll") {
     // One landing per die thrown; a one-discipline game throws only the difficulty die.
-    const landings = [...(after.turn.dice?.discipline != null ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty]
+    const landings = [...(after.turn.dice?.discipline != null ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty].map((ms) => Math.round(ms * LAND_AT))
     return {
       sounds: still ? landings.map((_, i) => ({ cue: "land", delayMs: i * 140 })) : [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs }))],
       confetti: null,

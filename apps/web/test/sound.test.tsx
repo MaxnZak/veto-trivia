@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { DEFAULT_RULES, toCardRef, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/engine"
 import { act, cleanup, render, screen } from "@testing-library/react"
@@ -5,7 +7,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Confetti } from "@/game/components/confetti"
 import { SoundToggle } from "@/game/components/sound-toggle"
-import { cuesFor } from "@/game/cues"
+import { cuesFor, LAND_AT, ROLL_MS } from "@/game/cues"
 import { playSound, soundSettings } from "@/game/sound"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
@@ -67,12 +69,18 @@ describe("the sound switch", () => {
 describe("what an action sounds like", () => {
   const sounds = (actions: Array<Action>, still = false) => cuesAfter(actions, still).sounds.map((s) => s.cue)
 
-  it("TRV-11 the dice are thrown, then each lands when its roll ends", () => {
+  it("TRV-11 TRV-12 the dice are thrown, then each is heard when it hits the felt", () => {
     expect(cuesAfter([{ type: "roll" }]).sounds).toEqual([
       { cue: "throw", delayMs: 0 },
-      { cue: "land", delayMs: 700 },
-      { cue: "land", delayMs: 900 },
+      { cue: "land", delayMs: Math.round(ROLL_MS.discipline * LAND_AT) },
+      { cue: "land", delayMs: Math.round(ROLL_MS.difficulty * LAND_AT) },
     ])
+    // The picture agrees: every track of the throw has its first impact at that fraction of the roll.
+    const css = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8")
+    for (const track of ["die-fly", "die-spin", "die-height", "die-shadow-height"]) {
+      const frames = css.slice(css.indexOf(`@keyframes ${track} {`)).split("@keyframes")[1] ?? ""
+      expect(frames, track).toContain(`\n  ${LAND_AT * 100}% {`)
+    }
     // Without the tumble there is no throw to hear: the dice are set down.
     expect(sounds([{ type: "roll" }], true)).toEqual(["land", "land"])
   })

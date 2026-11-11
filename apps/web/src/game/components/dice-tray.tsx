@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
 import { ROLL_MS } from "../cues"
+import { throwPath } from "../throw-paths"
 import { useLabels } from "../labels"
 
 /*
@@ -13,9 +14,11 @@ import { useLabels } from "../labels"
  * Monkey and Escape tokens. The tokens are the buttons themselves; they only
  * answer when the rules allow (SPEC JEU-30..41) and fade at zero.
  *
- * Dice thrown while the tray is on screen roll (see `Die`): the discipline die
- * settles first, so the eye reads one result, then the other. Dice already
- * down when the tray appears, after a reload for instance, just lie there.
+ * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12, see
+ * `Die`): they come in from the table, each on its own path, and the
+ * discipline die comes to rest first, so the eye reads one result, then the
+ * other. Dice already down when the tray appears, after a reload for
+ * instance, just lie there.
  */
 
 /** Three faces other than the one landed on, a different trio at each throw. */
@@ -33,7 +36,7 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
   const [seen, setSeen] = useState({ down, throws: 0 })
   if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws })
   const throws = seen.down === down ? seen.throws : 0
-  const rollOf = (ms: number, faces: ReadonlyArray<React.ReactNode>) => (throws > 0 ? { roll: { ms, faces } } : {})
+  const rollOf = (die: keyof typeof ROLL_MS, faces: ReadonlyArray<React.ReactNode>) => (throws > 0 ? { roll: { ms: ROLL_MS[die], faces, from: throwPath(die, throws) } } : {})
   const holder = state.players.find((p) => p.id === state.turn.holderId)
   const untouched = !state.turn.answerShown && state.turn.attempts.length === 0
   const canMonkey = state.phase === "question" && untouched && !state.turn.monkeyUsed && state.players.length > 1 && (holder?.monkeys ?? 0) > 0
@@ -49,17 +52,17 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
   ) : !dice ? (
     <Die key="discipline" face={restFace()} size={size} tilt={-4} />
   ) : dice.discipline === "choose" || dice.discipline === null ? (
-    <Die key={`discipline-${throws}`} {...rollOf(ROLL_MS.discipline, glimpsed(DISCIPLINES, null, throws).map(disciplineFace))} face={choiceFace()} size={size} tilt={-6} label={discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")} />
+    <Die key={`discipline-${throws}`} {...rollOf("discipline", glimpsed(DISCIPLINES, null, throws).map(disciplineFace))} face={choiceFace()} size={size} tilt={-6} label={discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")} />
   ) : (
-    <Die key={`discipline-${throws}`} {...rollOf(ROLL_MS.discipline, glimpsed(DISCIPLINES, dice.discipline, throws).map(disciplineFace))} face={disciplineFace(dice.discipline)} size={size} tilt={-7} label={labels.discipline(dice.discipline)} />
+    <Die key={`discipline-${throws}`} {...rollOf("discipline", glimpsed(DISCIPLINES, dice.discipline, throws).map(disciplineFace))} face={disciplineFace(dice.discipline)} size={size} tilt={-7} label={labels.discipline(dice.discipline)} />
   )
 
   const difficultyDie = !dice ? (
     <Die key="difficulty" face={restFace()} size={size} tilt={5} />
   ) : dice.difficulty === "choose" ? (
-    <Die key={`difficulty-${throws}`} {...rollOf(ROLL_MS.difficulty, glimpsed(DIFFICULTIES, null, throws).map((f) => difficultyFace(f, size)))} face={choiceFace()} size={size} tilt={4} label={difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")} />
+    <Die key={`difficulty-${throws}`} {...rollOf("difficulty", glimpsed(DIFFICULTIES, null, throws).map((f) => difficultyFace(f, size)))} face={choiceFace()} size={size} tilt={4} label={difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")} />
   ) : (
-    <Die key={`difficulty-${throws}`} {...rollOf(ROLL_MS.difficulty, glimpsed(DIFFICULTIES, dice.difficulty, throws).map((f) => difficultyFace(f, size)))} face={difficultyFace(dice.difficulty, size)} size={size} tilt={5} label={labels.difficulty(dice.difficulty)} />
+    <Die key={`difficulty-${throws}`} {...rollOf("difficulty", glimpsed(DIFFICULTIES, dice.difficulty, throws).map((f) => difficultyFace(f, size)))} face={difficultyFace(dice.difficulty, size)} size={size} tilt={5} label={labels.difficulty(dice.difficulty)} />
   )
 
   const tokens = holder && (

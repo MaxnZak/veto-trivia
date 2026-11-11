@@ -2,32 +2,37 @@ import { cn } from "cn"
 import { CardBack } from "./playing-card"
 
 /*
- * The deck, set on the felt before the first throw of a game (Tapis).
+ * The face-down card on the table, at the size of the card in play, and the
+ * pack it comes from when a game starts (Tapis, SPEC TRV-12).
  *
- * The shuffle (spec): when a game starts, the pile is cut and riffled once,
- * in about one second.
- *   0 to 260 ms      the cut: every other card slides out to the left, the
- *                    others to the right, two packets leaning away from each
- *                    other (46 % of a card to each side, 6 degrees).
- *   320 to 1020 ms   the riffle: the cards fall back on the pile one by one,
- *                    alternately from each packet, 80 ms apart, 300 ms each.
- * It uses the table's single ease-out curve and moves transforms only. It is
- * decoration (hidden from assistive technology) and never holds the game: the
- * dice can be thrown while it plays. It plays only for a game started on this
- * screen (`shuffle`); after a reload, or with reduced motion, the pile is
- * simply there, squared.
+ * The shuffle: when a game starts, the pack is cut and riffled once, with
+ * cards of the real size, where the card to draw will lie. 1.15 s in all.
+ *   0 to 280 ms      the cut: every other card slides out to the left, the
+ *                    others to the right, two loose packets leaning away
+ *                    from each other.
+ *   340 to 1150 ms   the riffle: the cards fall back on the middle one by
+ *                    one, alternately from each packet, 75 ms apart, 280 ms
+ *                    each, the last one on top.
+ * It ends as one face-down card: the pack squared, seen from above. The card
+ * underneath is that card, and never moves, so the layout does not either.
+ *
+ * It is decoration (hidden from assistive technology) and never holds the
+ * game: the dice can be thrown while it plays. With `shuffle` off, or with
+ * reduced motion, the card is simply there.
  */
-const CARDS = [0, 1, 2, 3, 4, 5]
+const PACK = [0, 1, 2, 3, 4, 5, 6, 7]
 
 export function Deck({ shuffle = false, className }: { readonly shuffle?: boolean | undefined; readonly className?: string | undefined }) {
   return (
-    <div aria-hidden="true" className={cn("deck relative aspect-[5/7] w-[84px]", shuffle && "deck-shuffle", className)}>
-      {CARDS.map((j) => (
-        // Each card sits a little higher than the one below: the thickness of the pile.
-        <div key={j} className="absolute inset-0" style={{ "--j": j, "--side": j % 2 === 0 ? -1 : 1, translate: `${j * 0.5}px ${j * -1.5}px` } as React.CSSProperties}>
-          <CardBack small className="size-full" />
-        </div>
-      ))}
+    // The packets part less on a phone, where the card is as wide as the screen.
+    <div aria-hidden="true" className={cn("deck relative aspect-[5/7] [--spread:11%] lg:[--spread:30%]", shuffle && "deck-shuffle", className)}>
+      <CardBack className="size-full" />
+      {shuffle &&
+        PACK.map((j) => (
+          <div key={j} className="deck-card absolute inset-0 hidden motion-safe:block" style={{ "--j": j, "--side": j % 2 === 0 ? -1 : 1 } as React.CSSProperties}>
+            <CardBack loose className="size-full" />
+          </div>
+        ))}
     </div>
   )
 }

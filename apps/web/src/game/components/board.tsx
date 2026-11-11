@@ -7,7 +7,7 @@ import { Chip, ChipStack } from "@/components/game/chip"
 import { Deck } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { CardImage } from "@/components/game/card-image"
-import { CardBack, PlayingCard } from "@/components/game/playing-card"
+import { PlayingCard } from "@/components/game/playing-card"
 import { Button } from "@/components/ui/button"
 import { Card as Sheet } from "@/components/ui/card"
 import { useI18n } from "@/i18n"
@@ -45,13 +45,14 @@ export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlo
   const drawn = seen.phase === state.phase && seen.drawn
   switch (state.phase) {
     case "turnStart":
-      return <TurnStart state={state} act={act} />
+      // Nothing has happened yet: the pack is on the table. The same view as "ready", so a shuffle still playing is not cut short by the throw.
+      return state.log[0]?._tag === "GameStarted" ? <FaceDown state={state} act={act} /> : <TurnStart state={state} act={act} />
     case "chooseDiscipline":
       return <ChooseDiscipline state={state} act={act} />
     case "chooseDifficulty":
       return <ChooseDifficulty state={state} act={act} />
     case "ready":
-      return <Ready state={state} act={act} />
+      return <FaceDown state={state} act={act} />
     case "question":
     case "stealAnswer":
       return card ? <QuestionPanel key={`${card.id}-${state.phase}`} state={state} card={card} act={act} index={index} flip={drawn} /> : null
@@ -84,9 +85,6 @@ const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivo
 function TurnStart({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
   const bonus = state.turn.isBonus
-  // The deck waits on the table until something happens; a game started here sees it shuffled.
-  const opening = state.log[0]?._tag === "GameStarted"
-  const fresh = useFreshGame()
   const go = () => act(bonus ? { type: "beginBonusChoice" } : { type: "roll" })
   useKeys({ primary: go })
   return (
@@ -103,7 +101,6 @@ function TurnStart({ state, act }: { readonly state: GameState; readonly act: Ac
         </Button>
         <span className="text-sm text-muted-foreground">{t("game.keysHint")}</span>
       </div>
-      {opening && <Deck shuffle={fresh} className="mt-4 ml-12" />}
     </Stage>
   )
 }
@@ -165,23 +162,43 @@ function ChooseDifficulty({ state, act }: { readonly state: GameState; readonly 
   )
 }
 
-/** The dice have spoken: the card waits face down on the table (SPEC JEU-05). */
-function Ready({ state, act }: { readonly state: GameState; readonly act: Act }) {
+/**
+ * The card waits face down on the table, in two moments. When the dice have
+ * spoken, it is the card to draw (SPEC JEU-05). Before the first throw of a
+ * game, it is the pack: a game started on this screen sees it shuffled, once
+ * (SPEC TRV-12), and the dice can be thrown meanwhile. Both are this one
+ * view, so the card does not move between them.
+ */
+function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
   const labels = useLabels()
-  const draw = () => act({ type: "draw" })
-  useKeys({ primary: draw })
+  const opening = state.phase === "turnStart"
+  // Shuffled once: it goes on to its end even if the dice are thrown before, which ends the "fresh" game.
+  const fresh = useFreshGame()
+  const [shuffle, setShuffle] = useState(fresh)
+  if (fresh && !shuffle) setShuffle(true)
+  const go = () => act(opening ? { type: "roll" } : { type: "draw" })
+  useKeys({ primary: go })
   const { discipline, difficulty } = state.turn
   return (
-    <section className="flex w-full flex-col items-center gap-4" aria-label={t("game.dice")}>
-      <TurnStrip state={state} />
-      <CardBack className={GAME_CARD} />
+    <section className="flex w-full flex-col items-center gap-4" aria-label={opening ? t("game.roundTurn", { n: state.round }) : t("game.dice")}>
+      {opening ? (
+        // As tall as the strip above a card in play, so the card is already in its place.
+        <div className="flex min-h-8 w-full max-w-[560px] flex-wrap items-baseline gap-x-3 text-[15px]">
+          <h2 className="text-[1.75rem] leading-8">{state.players.find((p) => p.id === state.turn.holderId)?.name}</h2>
+          <span className="text-muted-foreground">{t("game.roundTurn", { n: state.round })}</span>
+        </div>
+      ) : (
+        <TurnStrip state={state} />
+      )}
+      <Deck shuffle={shuffle} className={GAME_CARD} />
       <div className="flex flex-wrap items-center justify-center gap-4">
         <span className="text-muted-foreground">
-          {discipline && labels.discipline(discipline)} · {difficulty && `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})`}
+          {opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`}
         </span>
-        <Button size="lg" onClick={draw}>
-          {t("game.draw")}
+        <Button size="lg" onClick={go}>
+          {opening && <Dices />}
+          {opening ? (state.soloDiscipline ? t("game.throwDie") : t("game.throwDice")) : t("game.draw")}
         </Button>
       </div>
     </section>
