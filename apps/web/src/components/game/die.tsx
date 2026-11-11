@@ -1,4 +1,4 @@
-import type { Difficulty, Discipline } from "@vet-rounds/domain"
+import { DIFFICULTIES, type Difficulty, type Discipline } from "@vet-rounds/domain"
 import { cn } from "cn"
 import { Chip } from "./chip"
 import { DisciplineIcon, GameIcon } from "./game-icon"
@@ -16,6 +16,10 @@ import { DisciplineIcon, GameIcon } from "./game-icon"
  * face it lands on is given, never chosen here; `faces` are the five others.
  * The motion is in styles.css. Give the die a new `key` for each throw, so
  * the throw plays again.
+ *
+ * A die given `flown` has been thrown too, but by the physics (game/throw.ts)
+ * and drawn by three.js over the table (game/dice-scene.ts): this one is the
+ * flat die it becomes, kept out of sight until the other has come to rest.
  */
 export interface DieRoll {
   /** How long the die takes to come to rest, in milliseconds. */
@@ -48,7 +52,14 @@ const SIDES = ["rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-
  */
 const CORE = ["", "rotateY(90deg)", "rotateX(90deg)"].flatMap((turn) => [-0.4, -0.28, 0.28, 0.4].map((at) => `${turn} translateZ(calc(var(--s) * ${at})) scale(${Math.abs(at) > 0.3 ? 0.86 : 0.97})`))
 
-export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, roll, className }: { readonly face: React.ReactNode; readonly size?: number | undefined; readonly tilt?: number | undefined; readonly scale?: number | undefined; readonly lift?: number | undefined; readonly label?: string | undefined; readonly roll?: DieRoll | undefined; readonly className?: string | undefined }) {
+/** When the die drawn by three.js lies still (its name appears), and when it has handed over to this one. */
+export interface DieFlown {
+  readonly restMs: number
+  readonly endMs: number
+  readonly fadeMs: number
+}
+
+export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, roll, flown, className }: { readonly face: React.ReactNode; readonly size?: number | undefined; readonly tilt?: number | undefined; readonly scale?: number | undefined; readonly lift?: number | undefined; readonly label?: string | undefined; readonly roll?: DieRoll | undefined; readonly flown?: DieFlown | undefined; readonly className?: string | undefined }) {
   const from = roll?.from ?? { x: 1.2, y: -1.4, spin: -500, rx: 400, ry: 560 }
   const top = (
     <div className="die-body die-top">
@@ -56,7 +67,10 @@ export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, ro
     </div>
   )
   return (
-    <figure className={cn("inline-flex flex-col items-center gap-5 p-2", roll && "die-thrown", className)} style={roll ? ({ "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg`, "--rx": `${from.rx}deg`, "--ry": `${from.ry}deg` } as React.CSSProperties) : undefined}>
+    <figure
+      className={cn("inline-flex flex-col items-center gap-5 p-2", roll && "die-thrown", flown && "die-flown", className)}
+      style={(roll ? { "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg`, "--rx": `${from.rx}deg`, "--ry": `${from.ry}deg` } : flown ? { "--rest": `${flown.restMs}ms`, "--end": `${flown.endMs}ms`, "--fade": `${flown.fadeMs}ms` } : undefined) as React.CSSProperties | undefined}
+    >
       <div className="die" style={{ "--s": `${size}px`, "--a": `${tilt}deg`, "--k": scale, "--l": lift } as React.CSSProperties}>
         <div className="die-shadow" />
         {roll ? (
@@ -84,7 +98,12 @@ export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, ro
   )
 }
 
-/* The faces, sized from the die. */
+/** What a face of a die shows: the suit of a discipline, the chip of a difficulty, or the "choose" mark. */
+export type DieSide = Discipline | Difficulty | "choose"
+export const isDifficulty = (side: DieSide): side is Difficulty => (DIFFICULTIES as ReadonlyArray<string>).includes(side)
+
+/* The faces, sized from the die. game/die-paint.ts paints the same ones for the die drawn by three.js: keep the two alike. */
+export const sideFace = (side: DieSide, size = 112) => (side === "choose" ? choiceFace() : isDifficulty(side) ? difficultyFace(side, size) : disciplineFace(side))
 export const disciplineFace = (d: Discipline) => <DisciplineIcon discipline={d} className="size-[56%]" />
 export const difficultyFace = (f: Difficulty, size = 112) => (
   <span className="die-well">

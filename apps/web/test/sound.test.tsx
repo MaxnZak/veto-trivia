@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Confetti } from "@/game/components/confetti"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor, LAND_AT, ROLL_MS } from "@/game/cues"
+import type { ThrowStyle } from "@/game/dice-loader"
 import { playSound, soundSettings } from "@/game/sound"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
@@ -22,7 +23,7 @@ const begin = (): GameState => {
   return started.state
 }
 /** Plays the actions in order and returns the cues of the last one. */
-const cuesAfter = (actions: Array<Action>, still = false) => {
+const cuesAfter = (actions: Array<Action>, shown: ThrowStyle = "css") => {
   let before = begin()
   let after = before
   for (const action of actions) {
@@ -31,7 +32,7 @@ const cuesAfter = (actions: Array<Action>, still = false) => {
     if (!r.ok) throw new Error(r.error.reason)
     after = r.state
   }
-  return cuesFor(before, after, actions[actions.length - 1] as Action, still)
+  return cuesFor(before, after, actions[actions.length - 1] as Action, shown)
 }
 const reducedMotion = (reduce: boolean) => vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduce && query.includes("reduce"), media: query }))
 
@@ -67,9 +68,9 @@ describe("the sound switch", () => {
 })
 
 describe("what an action sounds like", () => {
-  const sounds = (actions: Array<Action>, still = false) => cuesAfter(actions, still).sounds.map((s) => s.cue)
+  const sounds = (actions: Array<Action>, shown: ThrowStyle = "css") => cuesAfter(actions, shown).sounds.map((s) => s.cue)
 
-  it("TRV-11 TRV-12 the dice are thrown, then each is heard when it hits the felt", () => {
+  it("TRV-11 TRV-12 the dice are thrown, then each is heard when it hits the felt (the CSS die)", () => {
     expect(cuesAfter([{ type: "roll" }]).sounds).toEqual([
       { cue: "throw", delayMs: 0 },
       { cue: "land", delayMs: Math.round(ROLL_MS.discipline * LAND_AT) },
@@ -82,7 +83,7 @@ describe("what an action sounds like", () => {
       expect(frames, track).toContain(`\n  ${LAND_AT * 100}% {`)
     }
     // Without the tumble there is no throw to hear: the dice are set down.
-    expect(sounds([{ type: "roll" }], true)).toEqual(["land", "land"])
+    expect(sounds([{ type: "roll" }], "still")).toEqual(["land", "land"])
   })
 
   it("TRV-11 TRV-12 a card drawn snaps, a card won clinks under confetti, a miss thuds", () => {

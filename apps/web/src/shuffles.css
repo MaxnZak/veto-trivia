@@ -1,0 +1,164 @@
+/*
+ * The shuffles of the pack (SPEC TRV-12, see components/game/deck.tsx): eight
+ * loose cards of the real size over the face-down card, which never moves.
+ * Each card carries --j (its place in the pack, 0 at the bottom), --side
+ * (-1 left, 1 right), --packet (two cards each) and, for the wash, where it
+ * lies once spread. --spread, --reach and --lift shorten the travel on a phone. Only
+ * transforms move; every shuffle ends with every card flat on the pack. With
+ * reduced motion there are no loose cards at all.
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Riffle, 1.15 s: the cut (280 ms), then the cards fall back one by one, alternately from each side (from 340 ms, 75 ms apart, 280 ms each). */
+    .deck-riffle > .deck-card {
+      animation:
+        deck-cut 280ms var(--ease) both,
+        deck-riffle 280ms cubic-bezier(0.3, 0, 0.3, 1) calc(340ms + var(--j) * 75ms) forwards;
+    }
+
+    /*
+     * Riffle and bridge, 1.4 s. Each card hinges on its outer edge
+     * (transform-origin), so turning it lifts its inner edge towards the eye.
+     *   0 to 220 ms       the cut: two packets side by side
+     *   240 to 800 ms     the riffle: the cards slide in one by one, alternately, 50 ms apart, and stop laced half over each other
+     *   840 to 1060 ms    the bridge: the two halves are pushed together and arch
+     *   1070 to 1400 ms   the arch falls from the bottom card up, and the pack is square
+     */
+    .deck-bridge > .deck-card {
+      transform-origin: calc(50% + var(--side) * 50%) 50%;
+      animation:
+        deck-bridge-cut 220ms var(--ease) both,
+        deck-bridge-flick 210ms cubic-bezier(0.3, 0, 0.3, 1) calc(240ms + var(--j) * 50ms) forwards,
+        deck-bridge-arch 220ms var(--ease) 840ms forwards,
+        deck-bridge-fall 200ms cubic-bezier(0.4, 0, 0.6, 1) calc(1070ms + var(--j) * 18ms) forwards;
+    }
+
+    /* Wash, 1.4 s: spread on the felt (to 24 %), swirled round the pack (to 66 %), gathered and squared. Each card a touch after the one below. */
+    .deck-wash > .deck-card {
+      animation: deck-wash 1300ms calc(var(--j) * 14ms) both;
+    }
+
+    /* Overhand, 1.25 s: the pack is lifted clear (200 ms), then dropped back two cards at a time, 210 ms apart, the last ones on top. */
+    .deck-overhand > .deck-card {
+      animation:
+        deck-lift 200ms var(--ease) both,
+        deck-drop 200ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(220ms + var(--packet) * 210ms) forwards;
+    }
+  }
+}
+
+/*
+ * Riffle. A card starts on the pile (--j px up: its thickness), slides to its
+ * side into a loose packet, and comes back flat to the middle, lifted on the
+ * way. A card on its way back is drawn over the packets (z-index): all backs
+ * being alike, it reads as the next card leaving its packet for the growing
+ * pile in the middle.
+ */
+@keyframes deck-cut {
+  from {
+    transform: translate(0, calc(var(--j) * -1.5px));
+  }
+  to {
+    transform: translate(calc(var(--side) * var(--spread)), calc(-3% - var(--j) * 0.5%)) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
+  }
+}
+@keyframes deck-riffle {
+  from {
+    z-index: calc(10 + var(--j));
+    transform: translate(calc(var(--side) * var(--spread)), calc(-3% - var(--j) * 0.5%)) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
+  }
+  55% {
+    transform: translate(calc(var(--side) * var(--spread) * 0.25), -2.5%) rotate(calc(var(--side) * 1.5deg)) scale(1.03);
+  }
+  to {
+    z-index: calc(10 + var(--j));
+    transform: none;
+  }
+}
+
+/*
+ * Riffle and bridge. The same functions in every keyframe, so the browser
+ * turns one into the next. The riffle is flat, like the one above, but the
+ * cards stop short of the middle: two halves laced into each other. Only the
+ * bridge leaves the table: each half turns on its outer edge, which brings
+ * the laced edges up towards the eye.
+ */
+@keyframes deck-bridge-cut {
+  from {
+    transform: perspective(1100px) translate(0, calc(var(--j) * -1.5px)) rotate(0deg) rotateY(0deg) scale(1);
+  }
+  to {
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 1.15), calc(var(--j) * -0.4%)) rotate(calc(var(--side) * -3deg)) rotateY(0deg) scale(1);
+  }
+}
+@keyframes deck-bridge-flick {
+  from {
+    z-index: calc(10 + var(--j));
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 1.15), calc(var(--j) * -0.4%)) rotate(calc(var(--side) * -3deg)) rotateY(0deg) scale(1);
+  }
+  55% {
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 0.7), -1%) rotate(calc(var(--side) * -1.5deg)) rotateY(0deg) scale(1.03);
+  }
+  to {
+    z-index: calc(10 + var(--j));
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 0.42), 0) rotate(0deg) rotateY(0deg) scale(1);
+  }
+}
+@keyframes deck-bridge-arch {
+  from {
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 0.42), 0) rotate(0deg) rotateY(0deg) scale(1);
+  }
+  to {
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 0.24), 0) rotate(0deg) rotateY(calc(var(--side) * 26deg)) scale(1.03);
+  }
+}
+@keyframes deck-bridge-fall {
+  from {
+    transform: perspective(1100px) translate(calc(var(--side) * var(--spread) * 0.24), 0) rotate(0deg) rotateY(calc(var(--side) * 26deg)) scale(1.03);
+  }
+  to {
+    transform: perspective(1100px) translate(0, 0) rotate(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+/*
+ * Wash. A card goes round the pack (the first rotate, about the middle of the
+ * pack), out from it (the translate) and turns on itself (the second rotate,
+ * which also undoes the first: what is left is the angle the card is seen
+ * at). Back on the pack, how far round it went no longer shows.
+ */
+@keyframes deck-wash {
+  from {
+    transform: rotate(0deg) translate(0, 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  24% {
+    transform: rotate(0deg) translate(calc(var(--x) * var(--reach) * 100%), calc(var(--y) * var(--reach) * 100%)) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  66% {
+    transform: rotate(var(--round)) translate(calc(var(--x) * var(--reach) * 85%), calc(var(--y) * var(--reach) * 85%)) rotate(calc(var(--turn) * -0.6 - var(--round)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  to {
+    transform: rotate(calc(var(--round) + 60deg)) translate(0, 0) rotate(calc(-60deg - var(--round)));
+  }
+}
+
+/* Overhand. Lifted clear of the table (up the screen), each packet a little askew, then dropped back. */
+@keyframes deck-lift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * 2%), calc(var(--lift) - var(--packet) * 1.5%)) rotate(calc(var(--side) * 2deg));
+  }
+}
+@keyframes deck-drop {
+  from {
+    transform: translate(calc(var(--side) * 2%), calc(var(--lift) - var(--packet) * 1.5%)) rotate(calc(var(--side) * 2deg));
+  }
+  to {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}

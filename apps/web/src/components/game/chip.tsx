@@ -4,7 +4,7 @@ import { DIFFICULTIES, POINTS, type Difficulty } from "@vet-rounds/domain"
  * Casino chips of 1 to 4 points (Tapis): the signature of the game. Points
  * are real chips, and chips only ever count points.
  */
-const CHIP: Readonly<Record<Difficulty, { readonly c: string; readonly t: string }>> = {
+export const CHIP: Readonly<Record<Difficulty, { readonly c: string; readonly t: string }>> = {
   green: { c: "var(--chip-green)", t: "#fff" },
   yellow: { c: "var(--chip-yellow)", t: "var(--ink)" },
   orange: { c: "var(--chip-orange)", t: "var(--ink)" },

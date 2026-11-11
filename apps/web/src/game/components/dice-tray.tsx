@@ -1,25 +1,30 @@
-import type { DifficultyFace, DisciplineFace, GameState } from "@vet-rounds/domain"
+import type { GameState } from "@vet-rounds/domain"
 import { DIFFICULTY_DIE, DISCIPLINE_DIE } from "@vet-rounds/engine"
-import { useState } from "react"
-import { choiceFace, Die, difficultyFace, disciplineFace, restFace } from "@/components/game/die"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Die, restFace, sideFace, type DieSide } from "@/components/game/die"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
 import { ROLL_MS } from "../cues"
+import { layDice, throwStyle, type ThrowStyle } from "../dice-loader"
+import { HANDOVER_MS, lastRestMs, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
 import { throwPath } from "../throw-paths"
 import { useLabels } from "../labels"
+import { DiceFlight } from "./dice-flight"
 
 /*
  * The left of the table (Tapis): the dice as they fell, and the holder's
  * Monkey and Escape tokens. The tokens are the buttons themselves; they only
  * answer when the rules allow (SPEC JEU-30..41) and fade at zero.
  *
- * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12, see
- * `Die`): cubes that come in from the table, each on its own path, and the
- * discipline die comes to rest first, so the eye reads one result, then the
- * other. Dice already down when the tray appears, after a reload for
- * instance, just lie there.
+ * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12):
+ * rigid bodies tossed on the felt from the middle of the table (throw.ts),
+ * drawn by three.js (`DiceFlight`), which then hand over to the flat dice
+ * here. The discipline die comes to rest first, so the eye reads one result,
+ * then the other. Where WebGL is not to be had, the CSS cube of `Die` is
+ * thrown instead (dice-loader.ts says which). Dice already down when the tray
+ * appears, after a reload for instance, just lie there.
  */
 
 /**
@@ -36,18 +41,48 @@ const otherFaces = <T,>(die: ReadonlyArray<T>, landed: T, throws: number): Array
   return [0, 1, 2, 3, 4].map((i) => distinct[(throws + i) % distinct.length] as T)
 }
 
-export function DiceTray({ state, act, size = 112, compact = false, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the card's corners already say the discipline and the points. */ readonly compact?: boolean; readonly className?: string | undefined }) {
+export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the card's corners already say the discipline and the points. */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
   const { t } = useI18n()
   const labels = useLabels()
   const { dice, discipline, difficulty } = state.turn
+  // three.js is fetched when a tray that shows its dice is on screen (a phone hides it), and given back when it is not.
+  const tray = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let leave: (() => void) | null = null
+    const sync = () => {
+      const seen = !!tray.current && getComputedStyle(tray.current).display !== "none"
+      if (seen && !leave) leave = layDice()
+      else if (!seen && leave) {
+        leave()
+        leave = null
+      }
+    }
+    sync()
+    window.addEventListener("resize", sync)
+    return () => {
+      window.removeEventListener("resize", sync)
+      leave?.()
+    }
+  }, [])
   // Count the throws seen from here: every throw puts dice on a table that had none (an Escape picks them up first).
   const down = dice !== null
-  const [seen, setSeen] = useState({ down, throws: 0 })
-  if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws })
+  const [seen, setSeen] = useState<{ readonly down: boolean; readonly throws: number; readonly plan: Throw | null }>({ down, throws: 0, plan: null })
+  // A throw: really thrown if three.js is there to draw it, and then planned here, once, for the dice just fallen.
+  if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws, plan: down && !compact && (shown ?? throwStyle()) === "three" ? throwOf(state) : null })
   const throws = seen.down === down ? seen.throws : 0
-  const rollOf = (die: keyof typeof ROLL_MS, faces: ReadonlyArray<React.ReactNode>) => (throws > 0 ? { roll: { ms: ROLL_MS[die], faces, from: throwPath(die, throws) } } : {})
-  const disciplineSide = (f: DisciplineFace) => (f === "choose" ? choiceFace() : disciplineFace(f))
-  const difficultySide = (f: DifficultyFace) => (f === "choose" ? choiceFace() : difficultyFace(f, size))
+  const plan = seen.down === down ? seen.plan : null
+  const endMs = plan ? lastRestMs(plan) + HANDOVER_MS : 0
+  const thrown = (die: DieName, others: ReadonlyArray<DieSide>) => {
+    const flight = plan?.[die]
+    if (flight) return { flown: { restMs: flight.restMs, endMs, fadeMs: HANDOVER_MS } }
+    return throws > 0 ? { roll: { ms: ROLL_MS[die], faces: others.map((side) => sideFace(side, size)), from: throwPath(die, throws) } } : {}
+  }
+  const landed = { discipline: dice?.discipline ?? "choose", difficulty: dice?.difficulty ?? "choose" } as const
+  // The six faces of each die thrown, the landed one first.
+  const sides = useMemo(
+    () => ({ discipline: [landed.discipline, ...otherFaces(DISCIPLINE_DIE, landed.discipline, throws)], difficulty: [landed.difficulty, ...otherFaces(DIFFICULTY_DIE, landed.difficulty, throws)] }),
+    [landed.discipline, landed.difficulty, throws],
+  )
   const holder = state.players.find((p) => p.id === state.turn.holderId)
   const untouched = !state.turn.answerShown && state.turn.attempts.length === 0
   const canMonkey = state.phase === "question" && untouched && !state.turn.monkeyUsed && state.players.length > 1 && (holder?.monkeys ?? 0) > 0
@@ -66,10 +101,10 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
     // A one-discipline game never gets here with a null face; it reads as "choose" if it did.
     <Die
       key={`discipline-${throws}`}
-      {...rollOf("discipline", otherFaces(DISCIPLINE_DIE, dice.discipline ?? "choose", throws).map(disciplineSide))}
-      face={disciplineSide(dice.discipline ?? "choose")}
+      {...thrown("discipline", sides.discipline.slice(1))}
+      face={sideFace(landed.discipline, size)}
       size={size}
-      tilt={dice.discipline === "choose" || dice.discipline === null ? -6 : -7}
+      tilt={REST_TILT.discipline}
       label={dice.discipline === "choose" || dice.discipline === null ? (discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")) : labels.discipline(dice.discipline)}
     />
   )
@@ -79,10 +114,10 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
   ) : (
     <Die
       key={`difficulty-${throws}`}
-      {...rollOf("difficulty", otherFaces(DIFFICULTY_DIE, dice.difficulty, throws).map(difficultySide))}
-      face={difficultySide(dice.difficulty)}
+      {...thrown("difficulty", sides.difficulty.slice(1))}
+      face={sideFace(landed.difficulty, size)}
       size={size}
-      tilt={dice.difficulty === "choose" ? 4 : 5}
+      tilt={REST_TILT.difficulty}
       label={dice.difficulty === "choose" ? (difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")) : labels.difficulty(dice.difficulty)}
     />
   )
@@ -95,10 +130,11 @@ export function DiceTray({ state, act, size = 112, compact = false, className }:
   )
   if (compact) return <div className={className}>{tokens}</div>
   return (
-    <aside className={cn("flex flex-col items-center justify-between gap-8 py-3", className)} aria-label={t("game.dice")}>
+    <aside ref={tray} className={cn("flex flex-col items-center justify-between gap-8 py-3", className)} aria-label={t("game.dice")}>
       <div className="flex flex-col items-center gap-8">
         {disciplineDie}
         {difficultyDie}
+        {plan && <DiceFlight key={throws} plan={plan} sides={sides} size={size} />}
       </div>
       {tokens}
     </aside>

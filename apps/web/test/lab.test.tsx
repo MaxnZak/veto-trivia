@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { I18nProvider } from "@/i18n"
+import { GAME_SHUFFLE, SHUFFLES } from "@/components/game/deck"
 import { Lab } from "@/lab/lab"
 
 /* The animation lab (/lab): the game's own dice, pack and card, replayed at will. */
@@ -58,6 +59,23 @@ describe("the animation lab", () => {
     expect(container.querySelector(".deck-shuffle")).toBeNull()
     await user.click(screen.getByRole("button", { name: "Mélanger à nouveau" }))
     expect(container.querySelector(".deck-shuffle")).toBeTruthy()
+  })
+
+  it("TRV-12 shows each shuffle to choose from, starting with the game's", async () => {
+    const user = userEvent.setup()
+    const { container } = show()
+    expect(container.querySelector(`.deck-${GAME_SHUFFLE}`)).toBeTruthy()
+    for (const kind of SHUFFLES) {
+      await user.selectOptions(screen.getByRole("combobox", { name: "Mélange" }), kind)
+      expect(container.querySelector(`.deck-shuffle.deck-${kind}`)).toBeTruthy()
+      expect(container.querySelectorAll(".deck-card")).toHaveLength(8)
+    }
+  })
+
+  it("TRV-12 offers the dice drawn by three.js next to the CSS die", () => {
+    show()
+    expect(screen.getByRole("radio", { name: "three.js" })).toBeTruthy()
+    expect(screen.getByRole("radio", { name: "CSS (actuel)" })).toBeTruthy()
   })
 
   it("TRV-12 simulated reduced motion stills the table", async () => {

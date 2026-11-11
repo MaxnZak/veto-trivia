@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DiceTray } from "@/game/components/dice-tray"
+import { HANDOVER_MS, lastRestMs, throwOf } from "@/game/throw"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
 
@@ -103,6 +104,36 @@ describe("the dice tray", () => {
     const reloaded = render(tray(rolled))
     expect(reloaded.container.querySelector(".die-thrown")).toBeNull()
     expect(screen.getByText("Cardiology")).toBeTruthy()
+  })
+
+  it("TRV-12 where three.js draws the throw, the flat dice wait for it: out of sight until the last die lies still", () => {
+    const start = begin(["Yann", "Camille"])
+    const rolled = step(start, { type: "roll" })
+    const tray = (state: GameState) => (
+      <I18nProvider>
+        <DiceTray state={state} act={vi.fn()} shown="three" />
+      </I18nProvider>
+    )
+    const { container, rerender } = render(tray(start))
+    rerender(tray(rolled))
+    // No CSS cube: the flat dice, timed on the planned flights, and the canvas's place over the table.
+    expect(container.querySelector(".die-thrown")).toBeNull()
+    const plan = throwOf(rolled)
+    const end = `${lastRestMs(plan) + HANDOVER_MS}ms`
+    const flown = [...container.querySelectorAll<HTMLElement>(".die-flown")]
+    expect(flown.map((die) => [die.style.getPropertyValue("--rest"), die.style.getPropertyValue("--end")])).toEqual([
+      [`${plan.discipline?.restMs}ms`, end],
+      [`${plan.difficulty.restMs}ms`, end],
+    ])
+    expect(container.querySelector<HTMLElement>(".dice-flight[aria-hidden='true']")?.style.getPropertyValue("--end")).toBe(end)
+    expect(screen.getByText("Cardiology")).toBeTruthy()
+
+    // Another action leaves them alone; a reload finds them lying there.
+    const first = flown[0]
+    rerender(tray(step(rolled, { type: "draw" })))
+    expect(container.querySelector(".die-flown")).toBe(first)
+    cleanup()
+    expect(render(tray(rolled)).container.querySelector(".die-flown, .dice-flight")).toBeNull()
   })
 
   it("throws only the difficulty die in a one-discipline game", () => {

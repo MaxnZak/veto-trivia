@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "@fontsource/alfa-slab-one/400.css";
 @import "@fontsource-variable/karla/wght.css";
+@import "./shuffles.css";
 
 /*
  * Direction "Tapis", chosen by Max: a felt card table in the evening, after
@@ -289,8 +290,8 @@
 }
 
 /*
- * Motion of the game objects (SPEC TRV-12): the dice throw, the card flip,
- * the shuffle. Only transforms and opacity move. Each
+ * Motion of the game objects (SPEC TRV-12): the dice throw, the card flip
+ * (the shuffles are in shuffles.css). Only transforms and opacity move. Each
  * one plays once, when its element appears, and ends on the resting state the
  * element would have had anyway: nothing waits for it, and a reload shows the
  * result. With reduced motion none of this exists: things are simply there.
@@ -396,6 +397,26 @@
     }
 
     /*
+     * The throw drawn by three.js (game/components/dice-flight.tsx): really
+     * thrown dice on a canvas over the table. The flat die stays out of sight
+     * until the last die lies still, then takes over (--fade, to --end) while
+     * the canvas fades away; its name appears when its own die stops (--rest).
+     * `dice-clock` moves nothing: it is the time the canvas draws by.
+     */
+    .die-flown .die {
+      animation: die-arrive var(--fade) linear calc(var(--end) - var(--fade)) backwards;
+    }
+    .die-flown > figcaption {
+      animation: die-name 180ms var(--ease) calc(var(--rest) - 60ms) backwards;
+    }
+    .dice-flight {
+      animation:
+        dice-clock var(--end) linear forwards,
+        die-arrive 60ms linear,
+        dice-leave var(--fade) linear calc(var(--end) - var(--fade)) forwards;
+    }
+
+    /*
      * The flip, 360 ms: the card turns on its vertical axis at a steady speed
      * until it is edge-on (180 ms), swaps its back for its face there, and
      * slows down as the face comes round. The two halves join at the same
@@ -406,17 +427,6 @@
     }
     .card-flip-back {
       animation: card-flip-back 180ms step-end forwards;
-    }
-
-    /*
-     * The shuffle, 1.15 s (see components/game/deck.tsx): the pack is cut in
-     * two packets (280 ms), then the cards fall back one by one, alternately
-     * from each side (from 340 ms, 75 ms apart, 280 ms each).
-     */
-    .deck-shuffle > .deck-card {
-      animation:
-        deck-cut 280ms var(--ease) both,
-        deck-riffle 280ms cubic-bezier(0.3, 0, 0.3, 1) calc(340ms + var(--j) * 75ms) forwards;
     }
 
     /*
@@ -447,6 +457,13 @@
 .motion-still .deck-card,
 .motion-still .card-flip-back {
   display: none !important;
+}
+
+/* The canvas of the thrown dice: over the table, in the window, in nobody's way. */
+.dice-flight {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
 }
 
 /* Paper and chips thrown over the table. Invisible unless animated: nothing shows under reduced motion. */
@@ -649,6 +666,21 @@
     opacity: 0;
   }
 }
+@keyframes die-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dice-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dice-clock {
+  to {
+    order: 1;
+  }
+}
 @keyframes die-name {
   from {
     opacity: 0;
@@ -680,35 +712,6 @@
     opacity: 0;
   }
 }
-/*
- * A card of the pack starts on the pile (--j px up: its thickness), slides to
- * its side (--side) into a loose packet, and comes back flat to the middle,
- * lifted on the way. --spread is how far the packets part. A card on its way
- * back is drawn over the packets (z-index): all backs being alike, it reads
- * as the next card leaving its packet for the growing pile in the middle.
- */
-@keyframes deck-cut {
-  from {
-    transform: translate(0, calc(var(--j) * -1.5px));
-  }
-  to {
-    transform: translate(calc(var(--side) * var(--spread)), calc(-3% - var(--j) * 0.5%)) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
-  }
-}
-@keyframes deck-riffle {
-  from {
-    z-index: calc(10 + var(--j));
-    transform: translate(calc(var(--side) * var(--spread)), calc(-3% - var(--j) * 0.5%)) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
-  }
-  55% {
-    transform: translate(calc(var(--side) * var(--spread) * 0.25), -2.5%) rotate(calc(var(--side) * 1.5deg)) scale(1.03);
-  }
-  to {
-    z-index: calc(10 + var(--j));
-    transform: none;
-  }
-}
-
 /* CPD records print on A4, one person per page, on white with a green band (SPEC §7.4, CPD-33). */
 @page {
   size: A4;

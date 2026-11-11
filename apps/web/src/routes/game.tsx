@@ -15,6 +15,7 @@ import { Confetti } from "@/game/components/confetti"
 import { DiceTray } from "@/game/components/dice-tray"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
+import { throwStyle } from "@/game/dice-loader"
 import { playSound } from "@/game/sound"
 import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
@@ -61,8 +62,7 @@ function Game() {
       const after = gameStore.get()?.state
       if (before && after) {
         // Sounds and confetti come from what the engine booked, whoever pressed what (SPEC TRV-11, TRV-12).
-        const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
-        const cues = cuesFor(before, after, action, still)
+        const cues = cuesFor(before, after, action, throwStyle())
         for (const { cue, delayMs } of cues.sounds) playSound(cue, delayMs)
         const size = cues.confetti
         if (size) setParty((p) => ({ id: (p?.id ?? 0) + 1, size }))

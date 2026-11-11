@@ -1,6 +1,8 @@
 import type { GameState } from "@vet-rounds/domain"
 import type { Action } from "@vet-rounds/engine"
+import type { ThrowStyle } from "./dice-loader"
 import type { SoundCue } from "./sound-recipes"
+import { throwOf } from "./throw"
 
 /*
  * What the table hears and sees after an action (SPEC TRV-11, TRV-12), read
@@ -9,13 +11,21 @@ import type { SoundCue } from "./sound-recipes"
  * tapped option, the table's buttons, the timer or a spoken answer.
  */
 
-/** How long each die takes to come to rest; the tray animates the throw for as long (see dice-tray.tsx). */
+/*
+ * A die is heard when it first hits the felt (a knock, then the softer
+ * bounce), and when that is belongs to whatever shows the throw (dice-loader.ts):
+ *   three  the physics says: the first impact of each die's flight (throw.ts)
+ *   css    the keyframes say: LAND_AT of each die's ROLL_MS, below
+ *   still  nothing is thrown: the dice are set down, one after the other
+ */
+
+/** The CSS die: how long each die takes to come to rest; the tray animates the throw for as long (see dice-tray.tsx). */
 export const ROLL_MS = { discipline: 700, difficulty: 900 } as const
 
 /**
- * When a thrown die first hits the felt, as a fraction of its roll: the
- * moment its landing is heard (a knock, then the softer bounce). The `die-*`
- * keyframes in styles.css put that impact at 45 %; a test holds the two together.
+ * The CSS die: when it first hits the felt, as a fraction of its roll. The
+ * `die-*` keyframes in styles.css put that impact at 45 %; a test holds the
+ * two together.
  */
 export const LAND_AT = 0.45
 
@@ -27,15 +37,17 @@ export interface Cues {
 
 const now = (cue: SoundCue): Cues["sounds"] => [{ cue, delayMs: 0 }]
 
-/** `still`: the dice do not tumble (prefers-reduced-motion), so they are simply set down. */
-export const cuesFor = (before: GameState, after: GameState, action: Action, still = false): Cues => {
+/** `shown`: how the device shows a throw (dice-loader.ts). */
+export const cuesFor = (before: GameState, after: GameState, action: Action, shown: ThrowStyle = "css"): Cues => {
   if (after.phase === "victory" && before.phase !== "victory") return { sounds: now("victory"), confetti: "big" }
 
   if (action.type === "roll") {
     // One landing per die thrown; a one-discipline game throws only the difficulty die.
-    const landings = [...(after.turn.dice?.discipline != null ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty].map((ms) => Math.round(ms * LAND_AT))
+    const both = after.turn.dice?.discipline != null
+    const plan = shown === "three" ? throwOf(after) : null
+    const landings = plan ? [...(plan.discipline ? [plan.discipline.landMs] : []), plan.difficulty.landMs] : [...(both ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty].map((ms) => ms * LAND_AT)
     return {
-      sounds: still ? landings.map((_, i) => ({ cue: "land", delayMs: i * 140 })) : [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs }))],
+      sounds: shown === "still" ? landings.map((_, i) => ({ cue: "land", delayMs: i * 140 })) : [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs: Math.round(delayMs) }))],
       confetti: null,
     }
   }

@@ -3,7 +3,7 @@ import { makeIndex } from "@vet-rounds/judge"
 import { Dices, Pause, Play, StepBack, StepForward } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { Deck } from "@/components/game/deck"
+import { Deck, GAME_SHUFFLE, SHUFFLES, type Shuffle } from "@/components/game/deck"
 import { Button } from "@/components/ui/button"
 import { Select } from "@/components/ui/input"
 import { Panel } from "@/components/ui/panel"
@@ -12,6 +12,7 @@ import { DiceTray } from "@/game/components/dice-tray"
 import { GAME_CARD, QuestionPanel, TurnStrip } from "@/game/components/question"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
+import { throwStyle } from "@/game/dice-loader"
 import { useLabels } from "@/game/labels"
 import { playSound } from "@/game/sound"
 import { setTheme, useTheme } from "@/lib/theme"
@@ -48,6 +49,9 @@ const TEXT = {
   phone: "Téléphone (390 px)",
   sound: "Son",
   dice: "Dés",
+  diceShown: "Rendu des dés",
+  three: "three.js",
+  css: "CSS (actuel)",
   both: "Deux dés",
   one: "Un dé",
   discipline: "Discipline",
@@ -56,6 +60,8 @@ const TEXT = {
   choose: "Au choix",
   throwDice: "Lancer",
   shuffle: "Mélanger à nouveau",
+  shuffleKind: "Mélange",
+  shuffles: { riffle: "Riffle (actuel)", bridge: "Riffle et pont", wash: "Étalé", overhand: "À la main" } satisfies Record<Shuffle, string>,
   flip: "Retourner la carte",
   putBack: "Reposer la carte",
   noDiceOnPhone: "Sur un téléphone, le jeu ne montre pas les dés, seulement les jetons.",
@@ -113,8 +119,12 @@ function LabTable() {
   const [card, setCard] = useState({ face: false, shuffle: true, n: 0 })
   const question = useMemo(() => drawn(), [])
   const index = useMemo(() => makeIndex([]), [])
+  const [renderer, setRenderer] = useState<"three" | "css">("three")
+  const [shuffle, setShuffle] = useState<Shuffle>(GAME_SHUFFLE)
   const rate = Number(speed)
   const still = reduced || systemStill()
+  // How this throw is shown: as the game would on this device, unless the CSS die is asked for.
+  const shown = () => (still ? "still" : throwStyle(renderer))
   usePlayback(stage, rate, paused)
 
   /** Sounds keep step with the picture: later when it is slowed down, none while it is held on a frame. */
@@ -127,7 +137,7 @@ function LabTable() {
     const after = thrown(before, want)
     flushSync(() => setTable(before))
     setTable(after)
-    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, still).sounds) sound(cue, delayMs)
+    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, shown()).sounds) sound(cue, delayMs)
   }
   const turnOver = () => {
     setCard((c) => ({ face: true, shuffle: false, n: c.n + 1 }))
@@ -138,14 +148,14 @@ function LabTable() {
   return (
     <div ref={stage} className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]", still && "motion-still")}>
       {/* The game's grid (routes/game.tsx): the tray, the card, and the controls where the players are. */}
-      <DiceTray state={table} act={() => undefined} className="hidden lg:flex" />
+      <DiceTray state={table} act={() => undefined} shown={shown()} className="hidden lg:flex" />
       <div className="flex min-w-0 flex-col items-center gap-4">
         {card.face && sample ? (
           <QuestionPanel key={card.n} state={question} card={sample} act={() => undefined} index={index} flip />
         ) : (
           <section className="flex w-full flex-col items-center gap-4">
             <TurnStrip state={question} />
-            <Deck key={card.n} shuffle={card.shuffle} className={GAME_CARD} />
+            <Deck key={card.n} shuffle={card.shuffle} variant={shuffle} className={GAME_CARD} />
           </section>
         )}
         <div className="flex flex-wrap items-center justify-center gap-3">
@@ -202,6 +212,26 @@ function LabTable() {
             }}
             options={[{ value: "both", label: TEXT.both }, { value: "one", label: TEXT.one }]}
           />
+        </Field>
+        <Field label={TEXT.shuffleKind}>
+          <Select
+            aria-label={TEXT.shuffleKind}
+            value={shuffle}
+            onChange={(e) => {
+              // Choosing a shuffle plays it.
+              setShuffle(e.target.value as Shuffle)
+              setCard((c) => ({ face: false, shuffle: true, n: c.n + 1 }))
+            }}
+          >
+            {SHUFFLES.map((kind) => (
+              <option key={kind} value={kind}>
+                {TEXT.shuffles[kind]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={TEXT.diceShown}>
+          <Segmented size="sm" label={TEXT.diceShown} value={renderer} onChange={setRenderer} options={[{ value: "three", label: TEXT.three }, { value: "css", label: TEXT.css }]} />
         </Field>
         {dice === "both" && (
           <Field label={TEXT.discipline}>
