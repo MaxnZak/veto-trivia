@@ -22,7 +22,7 @@ export function OralTest({ card, bank }: { readonly card: Card; readonly bank: R
 
   return (
     <Panel className="flex flex-col gap-3 text-sm">
-      <h2 className="font-bold">{t("admin.oralTest")}</h2>
+      <h2 className="font-sans font-bold text-foreground">{t("admin.oralTest")}</h2>
       <p className="text-xs text-muted-foreground">{t("admin.oralTestLead")}</p>
       <div className="flex gap-2">
         <Input value={heard} onChange={(e) => setHeard(e.target.value)} placeholder={t("admin.oralTestPlaceholder")} aria-label={t("admin.oralTest")} />

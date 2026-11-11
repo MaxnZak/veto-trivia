@@ -173,15 +173,15 @@ function Inventory() {
                       {labels.difficulty(r.difficulty)}
                     </span>
                   </td>
-                  <td className="pr-3 font-medium">{pct(r.rate)}</td>
-                  <td className="pr-3">{pct(r.expected)}</td>
-                  <td className="pr-3">{r.answers}</td>
-                  <td className="pr-3">
+                  <td className="py-2 pr-3 font-medium">{pct(r.rate)}</td>
+                  <td className="py-2 pr-3">{pct(r.expected)}</td>
+                  <td className="py-2 pr-3">{r.answers}</td>
+                  <td className="py-2 pr-3">
                     <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "easier", sort: "gap" }} className="font-bold underline underline-offset-4 hover:text-brass [.light_&]:hover:text-felt">
                       {r.easier}
                     </Link>
                   </td>
-                  <td className="pr-3">
+                  <td className="py-2 pr-3">
                     <Link to="/admin/cards" search={{ bank: "full", difficulty: r.difficulty, calibration: "harder", sort: "gap" }} className="font-bold underline underline-offset-4 hover:text-brass [.light_&]:hover:text-felt">
                       {r.harder}
                     </Link>

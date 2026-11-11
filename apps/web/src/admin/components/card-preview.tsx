@@ -22,7 +22,7 @@ export function CardPreview({ card }: { readonly card: Card }) {
   return (
     <section className="surface flex flex-col gap-4 rounded-2xl p-5 shadow-(--card-shadow) [.surface_&]:border-2 [.surface_&]:shadow-none" aria-label={t("admin.preview")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold">{t("admin.preview")}</h2>
+        <h2 className="font-sans text-sm font-bold text-foreground">{t("admin.preview")}</h2>
         <Segmented size="sm" label={t("admin.previewLanguage")} value={lang} onChange={setLang} options={LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))} />
       </div>
       {fallback && <p className="text-xs text-muted-foreground">{t("admin.previewFallback")}</p>}
@@ -36,7 +36,7 @@ export function CardPreview({ card }: { readonly card: Card }) {
           {labels.difficulty(card.difficulty)} · +{card.points}
         </span>
       </div>
-      <p className="font-display text-[1.375rem] leading-snug text-heading">{view.prompt || "…"}</p>
+      <p className="font-display text-lg leading-snug text-heading">{view.prompt || "…"}</p>
       {view.choices && (
         <ol className="flex flex-col gap-2">
           {view.choices.map((c, i) => (

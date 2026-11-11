@@ -125,15 +125,15 @@ function Dashboard({ sessions }: { readonly sessions: ReadonlyArray<CpdSession> 
                     </Link>
                     {p.unconfirmed > 0 && <div className="text-xs font-bold text-error-text">{t("records.unconfirmedAlert", { n: p.unconfirmed })}</div>}
                   </td>
-                  <td className="pr-3">{p.sessions}</td>
-                  <td className="pr-3">{f.hours(p.hours)}</td>
-                  <td className="pr-3">
+                  <td className="py-2 pr-3">{p.sessions}</td>
+                  <td className="py-2 pr-3">{f.hours(p.hours)}</td>
+                  <td className="py-2 pr-3">
                     {p.faced} · {f.percent(p.correct, p.faced)}%
                   </td>
-                  <td className="pr-3">
+                  <td className="py-2 pr-3">
                     {p.outcomes}/{OUTCOME_COUNT}
                   </td>
-                  <td className="pr-3">{f.shortDate(p.lastAttended)}</td>
+                  <td className="py-2 pr-3">{f.shortDate(p.lastAttended)}</td>
                 </tr>
               ))}
             </tbody>
@@ -201,13 +201,13 @@ function SessionsTable({ sessions }: { readonly sessions: ReadonlyArray<CpdSessi
                     {f.shortDate(s.startedAt)}
                   </Link>
                 </td>
-                <td className="pr-3">{labels.challengeName(s.challenge)}</td>
-                <td className="pr-3">{f.hours(s.hours)}</td>
-                <td className="pr-3">{s.records.length}</td>
-                <td className="pr-3">
+                <td className="py-2 pr-3">{labels.challengeName(s.challenge)}</td>
+                <td className="py-2 pr-3">{f.hours(s.hours)}</td>
+                <td className="py-2 pr-3">{s.records.length}</td>
+                <td className="py-2 pr-3">
                   {s.records.filter((r) => r.confirmedAt !== null).length}/{s.records.length}
                 </td>
-                <td className="pr-3 font-mono text-xs">{s.id}</td>
+                <td className="py-2 pr-3 font-mono text-xs">{s.id}</td>
               </tr>
             ))}
           </tbody>

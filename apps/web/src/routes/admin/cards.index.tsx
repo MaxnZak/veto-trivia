@@ -128,11 +128,11 @@ function CardList() {
               <th className="py-2 pr-3 font-bold">{t("admin.id")}</th>
               <th className="pr-3 font-bold">{t("game.question")}</th>
               <th className="pr-3 font-bold">{t("admin.difficulty")}</th>
-              <th className="pr-3 font-bold">{t("admin.type")}</th>
+              <th className="hidden md:table-cell pr-3 font-bold">{t("admin.type")}</th>
               <th className="pr-3 font-bold">{t("admin.status")}</th>
-              <th className="pr-3 font-bold">{t("calib.rate")}</th>
-              <th className="pr-3 font-bold">FR / ES</th>
-              <th className="pr-3 font-bold">{t("admin.updated")}</th>
+              <th className="hidden md:table-cell pr-3 font-bold">{t("calib.rate")}</th>
+              <th className="hidden md:table-cell pr-3 font-bold">FR / ES</th>
+              <th className="hidden md:table-cell pr-3 font-bold">{t("admin.updated")}</th>
             </tr>
           </thead>
           <tbody>
@@ -144,21 +144,21 @@ function CardList() {
                   </Link>
                   {c.bank === "demo" && <span className="ml-2 font-sans text-muted-foreground">{t("admin.bank.demo")}</span>}
                 </td>
-                <td className="max-w-md pr-3">
+                <td className="max-w-md min-w-40 py-2 pr-3">
                   <span className="line-clamp-2">{c.card.locales.en.prompt}</span>
                   {c.card.flags.length > 0 && <span className="block text-xs font-bold text-error-text">{t("admin.flagCount", { n: c.card.flags.length })}</span>}
                 </td>
-                <td className="pr-3 whitespace-nowrap">
+                <td className="py-2 pr-3 whitespace-nowrap">
                   <Chip difficulty={c.card.difficulty} size={22} label={labels.difficulty(c.card.difficulty)} />
                 </td>
-                <td className="pr-3 whitespace-nowrap">{tr(`admin.type.${c.card.type}`)}</td>
-                <td className="pr-3">
+                <td className="hidden md:table-cell py-2 pr-3 whitespace-nowrap">{tr(`admin.type.${c.card.type}`)}</td>
+                <td className="py-2 pr-3">
                   <Status tone={STATUS_TONE[c.status]}>{tr(`admin.status.${c.status}`)}</Status>
                 </td>
-                <td className="pr-3 text-xs whitespace-nowrap">
+                <td className="hidden md:table-cell py-2 pr-3 text-xs whitespace-nowrap">
                   <RateCell tally={tallies.get(c.card.id) ?? emptyTally()} difficulty={c.card.difficulty} thresholds={thresholds} />
                 </td>
-                <td className="pr-3">
+                <td className="hidden md:table-cell py-2 pr-3">
                   <span className="flex flex-col gap-1">
                     {(["fr", "es"] as const).map((l) => (
                       <Status key={l} tone={TRANSLATION_TONE[c.card.translationStatus[l]]} className="text-xs">
@@ -167,7 +167,7 @@ function CardList() {
                     ))}
                   </span>
                 </td>
-                <td className="pr-3 text-xs whitespace-nowrap">{f.shortDate(c.updatedAt)}</td>
+                <td className="hidden md:table-cell py-2 pr-3 text-xs whitespace-nowrap">{f.shortDate(c.updatedAt)}</td>
               </tr>
             ))}
           </tbody>

@@ -148,7 +148,7 @@ export function CardForm({
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-bold">{t("admin.type")}</legend>
-          <Segmented size="sm" label={t("admin.type")} value={draft.type} onChange={(type) => setDraft((d) => withType(d, type))} options={TYPES.map((type) => ({ value: type, label: t(`admin.type.${type}` as MessageKey) }))} />
+          <Segmented size="sm" className="self-start" label={t("admin.type")} value={draft.type} onChange={(type) => setDraft((d) => withType(d, type))} options={TYPES.map((type) => ({ value: type, label: t(`admin.type.${type}` as MessageKey) }))} />
         </fieldset>
 
         <div className="flex flex-col gap-4">
@@ -206,7 +206,7 @@ export function CardForm({
 
         {draft.flags.length > 0 && (
           <section className="flex flex-col gap-2 text-sm">
-            <h2 className="font-bold">{t("admin.flags")}</h2>
+            <h2 className="font-sans font-bold text-foreground">{t("admin.flags")}</h2>
             <ul className="flex flex-wrap gap-2">
               {draft.flags.map((f) => (
                 <li key={f} className="flex items-center gap-1 rounded-xl border-2 py-1 pr-1 pl-3">
@@ -265,7 +265,7 @@ export function CardForm({
         <CardPreview card={preview} />
         {duplicates.length > 0 && (
           <Panel className="flex flex-col gap-2 text-sm" role="status">
-            <h2 className="font-bold">{t("admin.duplicates")}</h2>
+            <h2 className="font-sans font-bold text-foreground">{t("admin.duplicates")}</h2>
             <ul className="flex flex-col gap-2">
               {duplicates.map(({ card, similarity }) => (
                 <li key={card.card.id}>
