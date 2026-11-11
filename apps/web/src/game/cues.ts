@@ -1,0 +1,49 @@
+import type { GameState } from "@vet-rounds/domain"
+import type { Action } from "@vet-rounds/engine"
+import type { SoundCue } from "./sound-recipes"
+
+/*
+ * What the table hears and sees after an action (SPEC TRV-11, TRV-12), read
+ * from the game before and after it. It is derived here, in one place, from
+ * what the engine booked: a verdict sounds the same whether it came from a
+ * tapped option, the table's buttons, the timer or a spoken answer.
+ */
+
+/** How long each die takes to settle; the tray animates them for as long (see dice-tray.tsx). */
+export const ROLL_MS = { discipline: 700, difficulty: 900 } as const
+
+export interface Cues {
+  readonly sounds: ReadonlyArray<{ readonly cue: SoundCue; readonly delayMs: number }>
+  /** A small burst for a card won, the big one for the game. */
+  readonly confetti: "small" | "big" | null
+}
+
+const now = (cue: SoundCue): Cues["sounds"] => [{ cue, delayMs: 0 }]
+
+/** `still`: the dice do not tumble (prefers-reduced-motion), so they are simply set down. */
+export const cuesFor = (before: GameState, after: GameState, action: Action, still = false): Cues => {
+  if (after.phase === "victory" && before.phase !== "victory") return { sounds: now("victory"), confetti: "big" }
+
+  if (action.type === "roll") {
+    // One landing per die thrown; a one-discipline game throws only the difficulty die.
+    const landings = [...(after.turn.dice?.discipline != null ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty]
+    return {
+      sounds: still ? landings.map((_, i) => ({ cue: "land", delayMs: i * 140 })) : [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs }))],
+      confetti: null,
+    }
+  }
+
+  if (action.type === "judge") {
+    // The verdict just booked: the stealer's when the card was up for grabs, otherwise the holder's.
+    const won = (before.phase === "stealAnswer" ? after.turn.steal?.result : after.turn.result) === "correct"
+    return won ? { sounds: now("win"), confetti: "small" } : { sounds: now("miss"), confetti: null }
+  }
+
+  if (after.turn.escapesUsed > before.turn.escapesUsed) return { sounds: now("escape"), confetti: null }
+  // The Monkey sounds when a helper is named and the token is spent, not when the holder is still choosing.
+  if (after.turn.monkeyUsed && !before.turn.monkeyUsed) return { sounds: now("monkey"), confetti: null }
+  if (after.turn.card && !before.turn.card) return { sounds: now("draw"), confetti: null }
+  // Ending the game is not a moment to tick at.
+  if (action.type === "endGame") return { sounds: [], confetti: null }
+  return { sounds: now("click"), confetti: null }
+}

@@ -360,6 +360,66 @@
         deck-cut 260ms var(--ease) both,
         deck-riffle 300ms var(--ease) calc(320ms + var(--j) * 80ms) forwards;
     }
+
+    /*
+     * Confetti (SPEC TRV-12, see game/components/confetti.tsx). A burst
+     * leaves one point, rises --up while spreading, then falls to --fall and
+     * fades; the rain falls the height of the screen, drifting --dx. Each
+     * piece has its own length --t, delay --d and spin --r.
+     */
+    .confetti-burst > * {
+      animation: confetti-burst var(--t) var(--d) both;
+    }
+    .confetti-rain > * {
+      animation: confetti-rain var(--t) linear var(--d) both;
+    }
+  }
+}
+
+/* Paper and chips thrown over the table. Invisible unless animated: nothing shows under reduced motion. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti > * {
+  position: absolute;
+  opacity: 0;
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.16, 0.8, 0.4, 1);
+  }
+  40% {
+    opacity: 1;
+    translate: calc(var(--dx) * 0.8) var(--up);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--fall);
+    rotate: var(--r);
+  }
+}
+@keyframes confetti-rain {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) 108vh;
+    rotate: var(--r);
   }
 }
 

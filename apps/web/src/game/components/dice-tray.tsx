@@ -5,6 +5,7 @@ import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
+import { ROLL_MS } from "../cues"
 import { useLabels } from "../labels"
 
 /*
@@ -16,7 +17,6 @@ import { useLabels } from "../labels"
  * settles first, so the eye reads one result, then the other. Dice already
  * down when the tray appears, after a reload for instance, just lie there.
  */
-const ROLL_MS = { discipline: 700, difficulty: 900 } as const
 
 /** Three faces other than the one landed on, a different trio at each throw. */
 const glimpsed = <T,>(faces: ReadonlyArray<T>, landed: unknown, throws: number): Array<T> => {

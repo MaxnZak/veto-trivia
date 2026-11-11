@@ -11,7 +11,11 @@ import { Info } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
 import { Card as Sheet } from "@/components/ui/card"
 import { Board } from "@/game/components/board"
+import { Confetti } from "@/game/components/confetti"
 import { DiceTray } from "@/game/components/dice-tray"
+import { SoundToggle } from "@/game/components/sound-toggle"
+import { cuesFor } from "@/game/cues"
+import { playSound } from "@/game/sound"
 import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
 import { useCards } from "@/game/cards"
@@ -37,6 +41,8 @@ function Game() {
   const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)
+  // The celebration on screen; a new id replays it (SPEC TRV-12).
+  const [party, setParty] = useState<{ readonly id: number; readonly size: "small" | "big" } | null>(null)
 
   const session = useSession()
   const me = useMe(!!session)
@@ -53,6 +59,14 @@ function Game() {
         return
       }
       const after = gameStore.get()?.state
+      if (before && after) {
+        // Sounds and confetti come from what the engine booked, whoever pressed what (SPEC TRV-11, TRV-12).
+        const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+        const cues = cuesFor(before, after, action, still)
+        for (const { cue, delayMs } of cues.sounds) playSound(cue, delayMs)
+        const size = cues.confetti
+        if (size) setParty((p) => ({ id: (p?.id ?? 0) + 1, size }))
+      }
       if (counter && before && after) {
         statsOutbox.record(counter, tallies(before, after, action))
         requestStatsFlush()
@@ -144,12 +158,14 @@ function Game() {
 
   return (
     <div className="flex flex-col gap-4">
+      {party && <Confetti key={party.id} size={party.size} />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="text-[15px] text-muted-foreground">
           {t("game.round", { n: state.round })} · {labels.challengeName(state.challenge)}
           {demo && ` · ${t("game.demoBadge")}`}
         </span>
         <span className="flex-1" />
+        <SoundToggle />
         {!over && step === "play" && (
           <Button size="sm" variant="ghost" onClick={() => void quit()}>
             {t("game.quit")}
