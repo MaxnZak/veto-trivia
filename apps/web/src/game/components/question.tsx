@@ -23,12 +23,13 @@ const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
 /**
  * The playing card on the table: as tall as the screen allows on a computer,
  * the full width on a phone, always 5:7. Its content scrolls inside if a
- * question is very long.
+ * question is very long. The bottom margin keeps what follows out of its
+ * shadow, which falls about 40 px below the card.
  */
-export const GAME_CARD = "w-full max-w-[520px] lg:h-[min(680px,calc(100dvh-340px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD = "mb-6 w-full max-w-[520px] lg:h-[min(680px,calc(100dvh-364px))] lg:w-auto lg:max-w-none"
 
 /** The same card a little shorter under the "say it out loud" rule, so the microphone stays on screen. */
-export const GAME_CARD_VOICE = "w-full max-w-[520px] lg:h-[min(640px,calc(100dvh-440px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD_VOICE = "mb-6 w-full max-w-[520px] lg:h-[min(640px,calc(100dvh-464px))] lg:w-auto lg:max-w-none"
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
 export function AnswerBlock({ card, missed }: { readonly card: Card; readonly missed?: boolean | undefined }) {
