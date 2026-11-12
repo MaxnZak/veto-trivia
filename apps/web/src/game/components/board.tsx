@@ -17,7 +17,8 @@ import { useLabels } from "../labels"
 import { useFreshGame } from "../store"
 import { useKeys } from "../use-keys"
 import { localeOf } from "../view"
-import { AnswerBlock, CardActions, GAME_CARD, OptionList, QuestionPanel, TurnStrip } from "./question"
+import { DiceTray } from "./dice-tray"
+import { AnswerBlock, CardActions, GAME_CARD, OptionList, PHONE_BAR, QuestionPanel, TurnStrip } from "./question"
 import { VoiceRecap } from "./voice-answer"
 
 interface Props {
@@ -203,7 +204,7 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
         <TurnStrip state={state} />
       )}
       <Deck shuffle={shuffle} variant={variant} className={GAME_CARD} />
-      <div className="flex flex-wrap items-center justify-center gap-4">
+      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-4")}>
         {/* Before the throw the hint repeats the button: a phone keeps the room for the card. */}
         <span className={cn("text-muted-foreground", opening && "max-sm:hidden")}>
           {opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`}
@@ -212,6 +213,10 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
           {opening && <Dices />}
           {opening ? (state.soloDiscipline ? t("game.throwDie") : t("game.throwDice")) : t("game.draw")}
         </Button>
+        {/* A phone has no side tray: the Monkey and the Escape travel in the bar. */}
+        <div className="flex basis-full justify-center lg:hidden">
+          <DiceTray compact state={state} act={act} />
+        </div>
       </div>
     </section>
   )
@@ -341,7 +346,8 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
       )}
       <VoiceRecap state={state} />
       {turn.substitutedFrom && <p className="text-sm text-muted-foreground">{t("game.substituted", { requested: labels.difficulty(turn.substitutedFrom) })}</p>}
-      <div className="flex flex-wrap items-center justify-center gap-6">
+      {/* On a phone the outcome and "Next" stay at the bottom of the screen, under a card shown at full width. */}
+      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-6")}>
         <span className="flex items-center gap-3">
           <span className="font-display text-[2.5rem] leading-none text-heading">{headline}</span>
           {(won || stolen) && turn.difficulty && <Chip difficulty={turn.difficulty} size={52} />}

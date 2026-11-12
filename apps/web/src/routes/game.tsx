@@ -215,7 +215,8 @@ function Game() {
           ) : (
             <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
           )}
-          {!over && <DiceTray compact state={state} act={act} className="lg:hidden" />}
+          {/* With a card on the table the tokens travel in its bottom bar (board.tsx, question.tsx); at the turn's end they are no use. */}
+          {!over && !["turnStart", "ready", "question", "stealAnswer", "turnEnd"].includes(state.phase) && <DiceTray compact state={state} act={act} className="lg:hidden" />}
         </PhoneTable>
         <aside className="flex flex-col gap-4">
           <h2 className="text-[1.375rem]">{t("game.players")}</h2>
