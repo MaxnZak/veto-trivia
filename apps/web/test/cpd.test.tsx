@@ -35,7 +35,7 @@ const screenWith = (node: ReactNode) =>
   )
 
 const serverReturns = (sessions: ReadonlyArray<CpdSession>) => {
-  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ sessions }), { status: 200, headers: { "content-type": "application/json" } }))
+  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ sessions, cursor: 1 }), { status: 200, headers: { "content-type": "application/json" } }))
   vi.stubGlobal("fetch", fetchMock)
   return fetchMock
 }
@@ -87,7 +87,7 @@ describe("the device copy (SPEC CPT-30..33)", () => {
     expect(cpdStore.bindPractice("practice-a")).toBe(false)
     expect(cpdStore.get().sessions).toHaveLength(1)
     expect(cpdStore.bindPractice("practice-b")).toBe(true)
-    expect(cpdStore.get()).toEqual({ practiceId: "practice-b", sessions: [], unsent: [] })
+    expect(cpdStore.get()).toEqual({ practiceId: "practice-b", sessions: [], unsent: [], cursor: null })
   })
 
   it("survives a reload: the copy is read back from storage", async () => {

@@ -27,7 +27,7 @@ describe("API client (TECH-SPEC §6.2)", () => {
 
   it("turns a declared error into an ApiError carrying its tag", async () => {
     vi.stubGlobal("fetch", reply(403, { _tag: "Forbidden", message: "Create or join a practice first." }))
-    const error = await api((c) => c.bank.full()).catch((e: unknown) => e)
+    const error = await api((c) => c.bank.full({ query: {} })).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ tag: "Forbidden", message: "Create or join a practice first." })
   })

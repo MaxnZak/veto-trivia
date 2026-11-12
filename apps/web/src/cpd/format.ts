@@ -1,4 +1,4 @@
-import { DATE_LOCALE } from "@vet-rounds/cpd"
+import { DATE_LOCALE } from "@vet-rounds/cpd/locale"
 import { useMemo } from "react"
 import { useMe } from "@/api/queries"
 import { useI18n } from "@/i18n"

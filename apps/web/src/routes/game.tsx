@@ -18,7 +18,7 @@ import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
 import { fetchDice, throwStyle } from "@/game/dice-loader"
 import { playSound } from "@/game/sound"
-import { ROW } from "@/game/throw"
+import { planAhead, ROW, TRAY } from "@/game/throw"
 import { isCompact, useCompact } from "@/game/use-compact"
 import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
@@ -46,6 +46,11 @@ function Game() {
   useEffect(() => void fetchDice(), [])
   // A phone has no tray: its dice are thrown in the middle of the table (PhoneTable), and planned for it.
   const compact = useCompact()
+  // The throw of a turn is planned as the turn starts, in quiet moments: the press that throws finds it ready (throw.ts).
+  const turn = saved?.state
+  useEffect(() => {
+    if (turn && throwStyle() !== "still") planAhead(turn, compact ? ROW : TRAY)
+  }, [turn, compact])
   const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)

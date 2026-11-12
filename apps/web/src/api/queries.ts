@@ -12,8 +12,6 @@ import { api, ApiError } from "./client"
 
 export const keys = {
   me: ["me"] as const,
-  bank: ["bank", "full"] as const,
-  demoBank: ["bank", "demo"] as const,
   invitations: ["practice", "invitations"] as const,
   members: ["practice", "members"] as const,
   preview: (token: string) => ["invitation", token] as const,
@@ -38,25 +36,43 @@ const tokenSubject = async (): Promise<string | null> => {
   }
 }
 
+/** The profile this device kept for the account signed in, if any. */
+const savedMe = async (): Promise<Me | null> => {
+  try {
+    const saved = Schema.decodeUnknownOption(Me)(JSON.parse(localStorage.getItem(ME_KEY) ?? "null"))
+    return saved._tag === "Some" && saved.value.userId === (await tokenSubject()) ? saved.value : null
+  } catch {
+    return null
+  }
+}
+
+/** How long a device with a saved profile waits for the server before opening with it. */
+const PATIENCE_MS = 4000
+
 /**
  * The profile, kept on the device so the app opens without network (SPEC
- * CPT-35). Offline, the last profile of the same account stands in; a token
- * the server refused is never papered over.
+ * CPT-35). Offline, or on a network too slow to answer within a few seconds,
+ * the last profile of the same account stands in; a token the server refused
+ * is never papered over.
  */
 const fetchMe = async (): Promise<Me> => {
-  try {
-    const me = await api((c) => c.me.get())
+  const asked = api((c) => c.me.get()).then((me) => {
     try {
       localStorage.setItem(ME_KEY, JSON.stringify(me))
     } catch {
       // not kept: the app will need the network to open next time
     }
     return me
+  })
+  // When the saved profile wins the race, a late failure is nobody's to handle.
+  asked.catch(() => undefined)
+  const saved = await savedMe()
+  if (!saved) return asked
+  try {
+    return await Promise.race([asked, new Promise<Me>((resolve) => setTimeout(() => resolve(saved), PATIENCE_MS))])
   } catch (error) {
     if (error instanceof ApiError && error.tag === "Unauthorized") throw error
-    const saved = Schema.decodeUnknownOption(Me)(JSON.parse(localStorage.getItem(ME_KEY) ?? "null"))
-    if (saved._tag === "Some" && saved.value.userId === (await tokenSubject())) return saved.value
-    throw error
+    return saved
   }
 }
 
@@ -69,7 +85,8 @@ export const forgetMe = () => {
   }
 }
 
-export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: fetchMe, enabled })
+/** offlineFirst: asked even when the browser says it is offline, so the saved profile answers. */
+export const useMe = (enabled: boolean) => useQuery({ queryKey: keys.me, queryFn: fetchMe, enabled, networkMode: "offlineFirst", staleTime: 5 * 60_000 })
 
 export const useCreatePractice = () => {
   const queryClient = useQueryClient()
@@ -78,12 +95,6 @@ export const useCreatePractice = () => {
     onSuccess: (me) => queryClient.setQueryData(keys.me, me),
   })
 }
-
-/** The bank rarely changes during a session: keep it for the whole visit. */
-export const useBank = (enabled: boolean) =>
-  useQuery({ queryKey: keys.bank, queryFn: () => api((c) => c.bank.full()), enabled, staleTime: Infinity })
-
-export const useDemoBank = () => useQuery({ queryKey: keys.demoBank, queryFn: () => api((c) => c.demo.bank()), staleTime: Infinity })
 
 /* ---- the practice: invitations and members (owner only) ---- */
 
@@ -139,7 +150,8 @@ export const useJoin = () => {
 /* ---- the admin space: cards (SPEC §6.4) ---- */
 
 /** Every card, all statuses and both banks: about 1 500, filtered in the browser. */
-export const useAdminCards = (enabled: boolean) => useQuery({ queryKey: keys.adminCards, queryFn: () => api((c) => c.admin.cards()), enabled })
+/** Kept while the admin moves between pages: every save updates this list in place (useCardSaved). */
+export const useAdminCards = (enabled: boolean) => useQuery({ queryKey: keys.adminCards, queryFn: () => api((c) => c.admin.cards()), enabled, staleTime: 10 * 60_000 })
 
 export const useCardHistory = (id: string) => useQuery({ queryKey: keys.cardHistory(id), queryFn: () => api((c) => c.admin.history({ params: { id } })) })
 
@@ -205,4 +217,5 @@ export const useSetReportStatus = () => {
 
 /* ---- calibration (SPEC ADM-19) ---- */
 
-export const useAdminStats = (enabled: boolean) => useQuery({ queryKey: keys.adminStats, queryFn: () => api((c) => c.admin.stats()), enabled })
+/** Counters move only as games are played: a few minutes old is current enough. */
+export const useAdminStats = (enabled: boolean) => useQuery({ queryKey: keys.adminStats, queryFn: () => api((c) => c.admin.stats()), enabled, staleTime: 5 * 60_000 })

@@ -139,7 +139,7 @@ Chaque feature contient : `Repo` (SQL uniquement), `Service` (règles), `Http` (
 | Sujet | Règle |
 |---|---|
 | **Périmètre** | Supabase Auth (fournisseur Google seul, e-mail désactivé) et la base Postgres. Pas de requêtes de données depuis le front avec `supabase-js` (PostgREST, Realtime) : interdit par lint, pour garder un seul chemin vers les données. |
-| **Connexion** | Le front lance la connexion Google avec `supabase-js` (flux PKCE). `supabase-js` garde et rafraîchit la session dans le navigateur. |
+| **Connexion** | Le front lance la connexion Google avec le client d’authentification de Supabase (`@supabase/auth-js`, flux PKCE), qui garde et rafraîchit la session dans le navigateur. |
 | **Appels à l'API** | Le front joint le jeton d'accès Supabase (`Authorization: Bearer`). Le serveur le vérifie avec les clés publiques du projet (JWKS), puis charge le profil et la clinique. |
 | **Identité** | `auth.users` appartient à Supabase. Nos données (profil, clinique, rôle) vivent dans `public` et référencent `auth.users(id)`. |
 | **Administrateurs** | Table `admins` côté `public`, modifiable seulement en SQL par l'exploitant (SPEC CPT-13). Jamais dans les métadonnées modifiables par l'utilisateur. |
@@ -161,7 +161,7 @@ Chaque feature contient : `Repo` (SQL uniquement), `Service` (règles), `Http` (
 | Données serveur | TanStack Query | Cache, reprise, mode hors ligne |
 | Style | Tailwind v4 | Doop exporte les tokens du design choisi au format Tailwind v4 |
 | Composants | shadcn/ui (Radix) | Composants copiés dans `web/src/components/ui`, donc modifiables et lisibles par une IA ; thème piloté par les variables CSS issues des tokens Doop. Très répandu dans le code généré par IA. |
-| Auth | `@supabase/supabase-js`, connexion uniquement | §5.4 |
+| Auth | `@supabase/auth-js` (le client de connexion seul), connexion uniquement | §5.4 |
 | PWA | `vite-plugin-pwa` | Application chargeable hors ligne (SPEC CPT-35) |
 | Stockage local | IndexedDB (petite surcouche, ex. `idb`) | Partie en cours, banque, file d'envoi |
 | i18n | `[Q6]` | Anglais langue de référence, français puis espagnol ; clés typées ; une chaîne absente retombe sur l'anglais (SPEC TRV-03) |
@@ -212,8 +212,8 @@ Points d'attention :
 | `me` | `GET /me` (profil, clinique, rôle) ; la connexion et la déconnexion passent par Supabase côté front | Connecté |
 | `onboarding` | `POST /practices` (création à la première connexion), `GET /invitations/:token`, `POST /invitations/:token/accept` | Connecté |
 | `members` | `POST /invitations`, `DELETE /invitations/:id`, `GET /members`, `DELETE /members/:id` | Propriétaire |
-| `bank` | `GET /bank` (complète, ETag), `GET /bank/demo` | Connecté / public |
-| `sync` | `POST /sync` : sessions et fiches en lot, idempotent par identifiant ; réponse : état fusionné | Connecté |
+| `bank` | `GET /bank` (complète), `GET /bank/demo`, avec `?version=` : les cartes ne reviennent que si la version a changé | Connecté / public |
+| `sync` | `POST /sync` : sessions et fiches en lot, idempotent par identifiant, avec le `since` de la synchronisation précédente ; réponse : sessions modifiées depuis (toutes sans `since`) et nouveau `cursor` | Connecté |
 | `records` | `GET /records`, `PATCH /records/:id/reflection`, exports CSV et JSON | Membre (les siennes) / propriétaire (toutes) |
 | `reports` | `POST /reports` | Connecté |
 | `stats` | `POST /stats` (compteurs en lot, sans identité) | Connecté hors admins |
@@ -226,7 +226,7 @@ Erreurs : un petit ensemble d'erreurs Schema partagées (`Unauthorized`, `Forbid
 | Élément | Règle |
 |---|---|
 | Application | Précachée par le service worker après la première visite |
-| Banque | Mise en cache dans IndexedDB avec son ETag ; rafraîchie quand le réseau revient |
+| Banque | Mise en cache dans IndexedDB avec sa version ; redemandée à chaque ouverture, renvoyée seulement si elle a changé ; au-delà de 4 s sans réponse, la copie de l'appareil sert |
 | Partie en cours | Enregistrée après chaque action, jamais envoyée au serveur |
 | Fiches, signalements, statistiques | Placés dans une **file d'envoi** locale, envoyés dès que possible, chacun avec un identifiant pour rendre l'envoi idempotent |
 | Fusion des fiches | Une fiche est immuable sauf sa réflexion ; la réflexion la plus récente gagne en comparant les dates d'édition (correctif de SPEC B11) |

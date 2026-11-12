@@ -7,13 +7,21 @@ import { FieldError, FieldHint } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useI18n } from "@/i18n"
 
-/** Redraw any picture the browser can read as a PNG: the one format the bank stores. */
+/** Longest side kept: sharp over a whole TV screen when zoomed, and a fraction of a camera photo's weight. */
+const MAX_SIDE = 1600
+
+/** Redraw any picture the browser can read as a PNG, the one format the bank stores, no larger than it is ever shown. */
 const toPng = async (file: File): Promise<Uint8Array> => {
   const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement("canvas")
-  canvas.width = bitmap.width
-  canvas.height = bitmap.height
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0)
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  const context = canvas.getContext("2d")
+  if (context) {
+    context.imageSmoothingQuality = "high"
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  }
   bitmap.close()
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
   if (!blob) throw new Error("PNG conversion failed")

@@ -1,5 +1,5 @@
 import { PgClient } from "@effect/sql-pg"
-import { Config, Context, Effect, Layer } from "effect"
+import { Config, Context, Duration, Effect, Layer } from "effect"
 import { SqlClient, type SqlError } from "effect/sql"
 
 /**
@@ -22,8 +22,8 @@ export class Db extends Context.Service<
         asUser: (userId, effect) =>
           sql.withTransaction(
             Effect.gen(function* () {
-              yield* sql`select set_config('app.user_id', ${userId ?? ""}, true)`
-              yield* sql`set local role vet_app`
+              // One round trip: `set_config('role', …, true)` is `set local role`.
+              yield* sql`select set_config('app.user_id', ${userId ?? ""}, true), set_config('role', 'vet_app', true)`
               return yield* effect
             }),
           ),
@@ -41,4 +41,7 @@ export const PgLive = PgClient.layerConfig({
   url: Config.Redacted("DATABASE_URL"),
   prepare: Config.Boolean("DATABASE_PREPARE").pipe(Config.withDefault(false)),
   maxConnections: Config.Int("DATABASE_MAX_CONNECTIONS").pipe(Config.withDefault(10)),
+  // Give idle connections back to the pooler, and fail fast rather than queue forever when it is unreachable.
+  idleTimeout: Config.Duration("DATABASE_IDLE_TIMEOUT").pipe(Config.withDefault(Duration.seconds(60))),
+  connectTimeout: Config.Duration("DATABASE_CONNECT_TIMEOUT").pipe(Config.withDefault(Duration.seconds(10))),
 })

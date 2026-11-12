@@ -1,5 +1,6 @@
 import type * as DiceScene from "./dice-scene"
 import { loadDieFont } from "./die-paint"
+import { idle } from "./idle"
 
 /*
  * How a throw is shown (SPEC TRV-12), and the loading of what shows it.
@@ -11,6 +12,13 @@ import { loadDieFont } from "./die-paint"
  * before the first throw, since a throw made while it is still on its way is
  * the CSS die's. The service worker keeps it with the rest (vite.config.ts),
  * so a game played offline still throws real dice.
+ *
+ * Building the dice is work a slow device would show (a context, eleven
+ * pictures, shaders): it is done in quiet moments, the heavy part once the
+ * table is still, so the shuffle a game opens with is never held up. And the
+ * dice built are kept a few seconds after the last table that used them is
+ * gone: a tablet turned round changes tables (tray, phone) without building
+ * them again.
  */
 export type ThrowStyle = "three" | "css" | "still"
 /** Where the loading is: nothing asked, on its way, ready to throw, or never to be had here (no WebGL, reduced motion). */
@@ -21,6 +29,11 @@ let fetched: Promise<typeof DiceScene | null> | null = null
 let ready: Promise<void> = Promise.resolve()
 let asked = false
 let tables = 0
+/** Counts the times the dice were asked for or given back: a build that finds another number is no longer wanted. */
+let turn = 0
+/** The dice are kept this long after the last table is left. */
+const LINGER_MS = 5000
+let leaving: ReturnType<typeof setTimeout> | null = null
 let status: DiceStatus = "idle"
 const watchers = new Set<() => void>()
 
@@ -41,7 +54,10 @@ const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMe
 const canDraw = (): boolean => {
   if (typeof WebGL2RenderingContext === "undefined") return false
   try {
-    return document.createElement("canvas").getContext("webgl2") !== null
+    const gl = document.createElement("canvas").getContext("webgl2")
+    // It was only asked for to know: given back at once, a browser has few of them to give.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext()
+    return gl !== null
   } catch {
     return false
   }
@@ -74,27 +90,53 @@ export const fetchDice = (): Promise<typeof DiceScene | null> => {
   return fetching
 }
 
-/** A table is laid: build the dice and warm them up as soon as they are fetched. Returns what to call when the table is left. */
+/** How long the heavy part of building the dice waits for the table to be still, at most. */
+const STILL_WAIT_MS = 4000
+/** Is something being played on the page (a shuffle, a throw, a card turned over)? What never ends (a spinner) does not count. */
+const moving = (): boolean => typeof document.getAnimations === "function" && document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(Number(a.effect?.getComputedTiming().endTime ?? Infinity)))
+/** Settles once nothing is being played, or after STILL_WAIT_MS: the dice are wanted all the same. */
+const still = async (): Promise<void> => {
+  const until = performance.now() + STILL_WAIT_MS
+  while (moving() && performance.now() < until) await new Promise((resolve) => setTimeout(resolve, 120))
+}
+
+/** A table is laid: build the dice and warm them up once they are fetched, without holding the table up. Returns what to call when the table is left. */
 export const layDice = (): (() => void) => {
   tables++
+  // Left a moment ago (a tablet turned round, say): the dice are still there.
+  if (leaving !== null) {
+    clearTimeout(leaving)
+    leaving = null
+  }
   if (!asked) {
     asked = true
+    const mine = ++turn
     const fetching = fetchDice()
     // Fetched for an earlier table, to be built again for this one.
     if (status === "idle") set("loading")
-    ready = fetching.then((loaded) => {
-      if (!loaded || tables === 0) return
-      scene = loaded.warmUp() ? loaded : null
+    ready = fetching.then(async (loaded) => {
+      if (!loaded || turn !== mine) return
+      const built = await loaded.warmUpGently(idle, still)
+      // Given back while they were being built.
+      if (turn !== mine) return
+      scene = built ? loaded : null
       if (!scene) reason = `start: ${loaded.lastWarmUpError() ?? "?"}`
       set(scene ? "ready" : "unavailable")
     })
   }
   return () => {
     if (--tables > 0) return
-    scene?.release()
-    scene = null
-    asked = false
-    if (status === "ready") set("idle")
+    leaving = setTimeout(() => {
+      leaving = null
+      turn++
+      scene = null
+      asked = false
+      // Whatever is built, or half built.
+      void fetched?.then((loaded) => {
+        if (!asked) loaded?.release()
+      })
+      if (status === "ready" || status === "loading") set("idle")
+    }, LINGER_MS)
   }
 }
 

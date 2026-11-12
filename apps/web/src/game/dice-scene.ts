@@ -4,7 +4,7 @@ import { DIFFICULTIES, DISCIPLINES } from "@vet-rounds/domain"
 import type { DieSide } from "@/components/game/die"
 import { EYE, LIGHT, RADIUS, SHADOW, TRUE_Z, type Stage } from "./dice-look"
 import { FRAME_MS } from "./dice-physics"
-import { paintSide } from "./die-paint"
+import { paintSide, themeColours, type Colours } from "./die-paint"
 
 /*
  * The thrown dice, drawn by three.js (SPEC TRV-12). This file is the only one
@@ -30,8 +30,11 @@ import { paintSide } from "./die-paint"
  * blurred picture, and nothing is drawn outside a throw. One renderer serves
  * every throw of a game: making one, compiling its shaders and painting the
  * faces take long enough to be seen, so all of it is done before the first
- * throw. Between throws it draws nothing; `release` gives everything back
- * when the table is left.
+ * throw, a step at a time, in quiet moments (`warmUpGently`), and never while
+ * something else is moving on the table. Between throws it draws nothing and
+ * keeps its canvas as it is, off the page (a canvas that changes size is
+ * made again, memory and all); `release` gives everything back when the
+ * table is left.
  */
 
 /** The side of a face's picture, and the width of the die in it: RoundedBoxGeometry spreads a picture over the flat of a face and half of each rounded edge. */
@@ -81,12 +84,18 @@ const paintShadow = (): HTMLCanvasElement => {
   return canvas
 }
 
-const build = (): Studio => {
+/** Every face a die can show. */
+const SIDES: ReadonlyArray<DieSide> = [...DISCIPLINES, ...DIFFICULTIES, "choose"]
+
+const build = (pictures: ReadonlyMap<DieSide, HTMLCanvasElement>, shadowPicture: HTMLCanvasElement): Studio => {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   // Each die is drawn in its turn, by its own eye, on the same picture.
   renderer.autoClear = false
   renderer.setClearColor(0x000000, 0)
-  Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" })
+  // The canvas is sized in its own pixels (`play`), which is where a sharp screen is counted.
+  renderer.setPixelRatio(1)
+  renderer.setSize(1, 1, false)
+  Object.assign(renderer.domElement.style, { position: "absolute", left: "0", top: "0", display: "block" })
 
   const scene = new Scene()
   // The light is the one of dice-look.ts, which the CSS die is shaded by too.
@@ -97,8 +106,8 @@ const build = (): Studio => {
   scene.add(sky, light)
 
   const faces = new Map<DieSide, CanvasTexture>()
-  for (const side of [...DISCIPLINES, ...DIFFICULTIES, "choose"] as const) {
-    const texture = new CanvasTexture(paintSide(side, PICTURE, DIE_IN_PICTURE))
+  for (const [side, picture] of pictures) {
+    const texture = new CanvasTexture(picture)
     texture.colorSpace = SRGBColorSpace
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
     renderer.initTexture(texture)
@@ -118,7 +127,7 @@ const build = (): Studio => {
     scene.add(die)
     return die
   })
-  const blur = new CanvasTexture(paintShadow())
+  const blur = new CanvasTexture(shadowPicture)
   const square = new PlaneGeometry(SHADOW_SPAN, SHADOW_SPAN)
   const shadows = [0, 1].map(() => {
     const shadow = new Mesh(square, new MeshBasicMaterial({ map: blur, transparent: true, depthWrite: false }))
@@ -128,21 +137,107 @@ const build = (): Studio => {
   return { renderer, scene, camera: new PerspectiveCamera(), dice, shadows, faces }
 }
 
-/** Makes the renderer, paints the faces and draws once, unseen, so the first throw starts at once. False where WebGL is not to be had. */
-export const warmUp = (): boolean => {
+const dispose = (made: Studio): void => {
+  for (const die of made.dice) for (const material of die.material) material.dispose()
+  for (const texture of made.faces.values()) texture.dispose()
+  made.dice[0]?.geometry.dispose()
+  made.shadows[0]?.geometry.dispose()
+  made.shadows[0]?.material.map?.dispose()
+  for (const shadow of made.shadows) shadow.material.dispose()
+  made.renderer.dispose()
+  made.renderer.forceContextLoss()
+}
+
+/*
+ * Getting ready, a step at a time: the picture of each face, the shadow's,
+ * then the renderer with everything in it, then a first drawing, unseen,
+ * which compiles what is left to compile. None of the steps can be cut any
+ * smaller; they are only kept apart, so that each fits between two frames,
+ * or nearly.
+ */
+interface Making {
+  readonly colours: Colours
+  readonly pictures: Map<DieSide, HTMLCanvasElement>
+  shadow: HTMLCanvasElement | null
+  /** Made, not drawn yet. */
+  built: Studio | null
+}
+let making: Making | null = null
+/** Counts the times getting ready was started or given up: a slow warm-up that finds another number has been overtaken. */
+let attempt = 0
+/** The canvas as it is now, in its own pixels: it only ever grows (`play`). */
+let room = { wide: 1, high: 1 }
+
+/** Does the next step. True once there is nothing left to do: the dice can be thrown. */
+const advance = (): boolean => {
   if (studio) return true
-  try {
-    studio = build()
-    studio.renderer.setSize(1, 1, false)
-    studio.renderer.render(studio.scene, studio.camera)
+  const now = (making ??= { colours: themeColours(), pictures: new Map(), shadow: null, built: null })
+  const side = SIDES.find((s) => !now.pictures.has(s))
+  if (side) now.pictures.set(side, paintSide(side, PICTURE, DIE_IN_PICTURE, now.colours))
+  else if (!now.shadow) now.shadow = paintShadow()
+  else if (!now.built) now.built = build(now.pictures, now.shadow)
+  else {
+    now.built.renderer.render(now.built.scene, now.built.camera)
+    studio = now.built
+    making = null
     warmUpError = null
+  }
+  return studio !== null
+}
+
+/** Gives up what was being made. */
+const abandon = (): void => {
+  if (making?.built) dispose(making.built)
+  making = null
+  room = { wide: 1, high: 1 }
+}
+
+const failed = (e: unknown): false => {
+  abandon()
+  // Kept for the lab, which says why the dice fell back to CSS.
+  warmUpError = e instanceof Error ? e.message : String(e)
+  console.error("three.js dice could not start", e)
+  return false
+}
+
+/** Makes the renderer, paints the faces and draws once, unseen, all at once: for a throw that cannot wait. False where WebGL is not to be had. */
+export const warmUp = (): boolean => {
+  try {
+    while (!advance());
     return true
   } catch (e) {
-    studio = null
-    // Kept for the lab, which says why the dice fell back to CSS.
-    warmUpError = e instanceof Error ? e.message : String(e)
-    console.error("three.js dice could not start", e)
-    return false
+    return failed(e)
+  }
+}
+
+/**
+ * The same, without holding anything up: each step waits for a quiet moment
+ * (`pause`), and the heavy ones (the renderer, its shaders) for the table to
+ * be still (`still`: a shuffle or a throw being played is left alone). False
+ * where WebGL is not to be had, or if the table was left meanwhile.
+ */
+export const warmUpGently = async (pause: () => Promise<void>, still: () => Promise<void>): Promise<boolean> => {
+  const mine = ++attempt
+  try {
+    while (!studio && (!making?.shadow || making.pictures.size < SIDES.length)) {
+      await pause()
+      if (attempt !== mine) return false
+      advance()
+    }
+    await still()
+    await pause()
+    if (attempt !== mine) return false
+    advance()
+    const built = making?.built
+    if (built) {
+      // The shaders are compiled off to the side where the browser can; where it cannot, the first drawing does it.
+      await built.renderer.compileAsync(built.scene, built.camera).catch(() => undefined)
+      await pause()
+      if (attempt !== mine) return false
+    }
+    return warmUp()
+  } catch (e) {
+    return attempt === mine ? failed(e) : false
   }
 }
 
@@ -152,16 +247,11 @@ export const lastWarmUpError = (): string | null => warmUpError
 
 /** Gives everything back: the table is left. */
 export const release = (): void => {
+  attempt++
   stop?.()
+  abandon()
   if (!studio) return
-  for (const die of studio.dice) for (const material of die.material) material.dispose()
-  for (const texture of studio.faces.values()) texture.dispose()
-  studio.dice[0]?.geometry.dispose()
-  studio.shadows[0]?.geometry.dispose()
-  studio.shadows[0]?.material.map?.dispose()
-  for (const shadow of studio.shadows) shadow.material.dispose()
-  studio.renderer.dispose()
-  studio.renderer.forceContextLoss()
+  dispose(studio)
   studio = null
 }
 
@@ -203,14 +293,27 @@ export const play = (stage: Stage): (() => void) => {
   const top = Math.max(0, Math.floor(box.top))
   const pixelsWide = Math.max(1, Math.min(window.innerWidth, Math.ceil(box.right)) - left)
   const pixelsHigh = Math.max(1, Math.min(window.innerHeight, Math.ceil(box.bottom)) - top)
-  Object.assign(host.style, { left: `${left}px`, top: `${top}px`, width: `${pixelsWide}px`, height: `${pixelsHigh}px` })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MOST_PIXELS / (pixelsWide * pixelsHigh))))
-  renderer.setSize(pixelsWide, pixelsHigh, false)
+  Object.assign(host.style, { left: `${left}px`, top: `${top}px`, width: `${pixelsWide}px`, height: `${pixelsHigh}px`, overflow: "hidden" })
+  // The canvas is kept from throw to throw and only ever made bigger: making one again (its picture, its smoothing)
+  // at every throw takes long enough to be seen. A throw is drawn in its top left corner, the rest is out of sight.
+  const sharp = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MOST_PIXELS / (pixelsWide * pixelsHigh)))
+  const wide = Math.ceil(pixelsWide * sharp)
+  const high = Math.ceil(pixelsHigh * sharp)
+  if (wide > room.wide || high > room.high) {
+    room = { wide: Math.max(wide, room.wide), high: Math.max(high, room.high) }
+    // Throws of very different shapes (a phone turned round) would add up to a canvas far bigger than either.
+    if (room.wide * room.high > 2 * MOST_PIXELS) room = { wide, high }
+    renderer.setSize(room.wide, room.high, false)
+  }
+  renderer.setViewport(0, room.high - high, wide, high)
+  renderer.setScissor(0, room.high - high, wide, high)
+  renderer.setScissorTest(true)
+  Object.assign(renderer.domElement.style, { width: `${room.wide / sharp}px`, height: `${room.high / sharp}px` })
   host.append(renderer.domElement)
 
   // The world: one die wide is 1, x to the right, y up the screen from the top left of the canvas, z towards the eye.
-  const width = pixelsWide / size
-  const height = pixelsHigh / size
+  const width = wide / sharp / size
+  const height = high / sharp / size
   const rests = stage.dice.map((d) => ({ x: (d.x - left) / size, y: -(d.y - top) / size }))
   dice.forEach((die, i) => {
     const flying = stage.dice[i]
@@ -285,9 +388,8 @@ export const play = (stage: Stage): (() => void) => {
     if (stop !== clear) return
     stop = null
     cancelAnimationFrame(frame)
+    // Nothing is drawn until the next throw. The canvas is kept as it is, off the page, for that one.
     renderer.domElement.remove()
-    // Nothing is drawn until the next throw: hold no canvas to speak of meanwhile.
-    renderer.setSize(1, 1, false)
   }
   const tick = () => {
     const ms = stage.clock()

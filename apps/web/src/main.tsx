@@ -7,7 +7,8 @@ import { SessionProvider } from "./lib/auth"
 import { routeTree } from "./routeTree.gen"
 import "./styles.css"
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
+// A minute fresh by default: moving between pages does not ask the server again for what it just said.
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 60_000 } } })
 const router = createRouter({ routeTree, defaultPreload: "intent" })
 
 declare module "@tanstack/react-router" {

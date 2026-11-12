@@ -1,4 +1,4 @@
-import { Api, CurrentUser, Forbidden } from "@vet-rounds/api"
+import { Api, CurrentUser } from "@vet-rounds/api"
 import { Effect, Layer } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Admin } from "./features/admin.ts"
@@ -11,13 +11,6 @@ import { Practice } from "./features/practice.ts"
 import { Sync } from "./features/sync.ts"
 
 /** Handlers stay thin: read the caller, call one service, return. */
-
-const requirePractice = (user: { readonly userId: string; readonly email: string }) =>
-  Effect.gen(function* () {
-    const me = yield* (yield* Profiles).me(user)
-    if (!me.membership) return yield* new Forbidden({ message: "Create or join a practice first." })
-    return me
-  })
 
 const SystemHandlers = HttpApiBuilder.group(Api, "system", (handlers) => Effect.succeed(handlers.handleAll({ health: () => Effect.void })))
 
@@ -107,15 +100,7 @@ const BankHandlers = HttpApiBuilder.group(
   "bank",
   Effect.fn(function* (handlers) {
     const bank = yield* Bank
-    const profiles = yield* Profiles
-    return handlers.handleAll({
-      full: () =>
-        Effect.gen(function* () {
-          const user = yield* CurrentUser
-          yield* requirePractice(user).pipe(Effect.provideService(Profiles, profiles))
-          return { cards: yield* bank.full(user.userId) }
-        }),
-    })
+    return handlers.handleAll({ full: ({ query }) => Effect.flatMap(CurrentUser, (user) => bank.full(user, query.version)) })
   }),
 )
 
@@ -124,7 +109,7 @@ const DemoHandlers = HttpApiBuilder.group(
   "demo",
   Effect.fn(function* (handlers) {
     const bank = yield* Bank
-    return handlers.handleAll({ bank: () => Effect.map(bank.demo, (cards) => ({ cards })) })
+    return handlers.handleAll({ bank: ({ query }) => bank.demo(query.version) })
   }),
 )
 
@@ -142,15 +127,7 @@ const SyncHandlers = HttpApiBuilder.group(
   "sync",
   Effect.fn(function* (handlers) {
     const sync = yield* Sync
-    const profiles = yield* Profiles
-    return handlers.handleAll({
-      push: ({ payload }) =>
-        Effect.gen(function* () {
-          const user = yield* CurrentUser
-          yield* requirePractice(user).pipe(Effect.provideService(Profiles, profiles))
-          return { sessions: yield* sync.push(user.userId, payload.sessions) }
-        }),
-    })
+    return handlers.handleAll({ push: ({ payload }) => Effect.flatMap(CurrentUser, (user) => sync.push(user, payload.sessions, payload.since ?? null)) })
   }),
 )
 

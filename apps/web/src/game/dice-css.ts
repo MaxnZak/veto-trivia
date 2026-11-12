@@ -10,9 +10,11 @@ import { FRAME_MS } from "./dice-physics"
  * flat dice at the same instant.
  *
  * The die is a cube of DOM plates (components/game/die-cube.tsx). Each frame
- * writes one `matrix3d` per die, and per plate in sight a brightness and the
- * turn of its bevel: transforms, opacities and filters only, so the browser
- * composes the frame without laying out or painting anything again.
+ * writes one `matrix3d` per die, and per plate in sight how dark it is (the
+ * opacity of a black shade over it) and the turn of its bevel: transforms and
+ * opacities only, of elements that are layers of their own, so the browser
+ * composes the frame without laying out or painting anything again. No
+ * filter: one that changes has its plate drawn again at every frame.
  *
  * What CSS cannot do is round an edge: the plates are flat. Each side of the
  * cube is therefore two plates, as the flat die is two rounded squares: the
@@ -62,8 +64,13 @@ const TO_LIGHT = [LIGHT.from[0] / LENGTH, LIGHT.from[1] / LENGTH, LIGHT.from[2] 
 /** The light a plate gets, facing (x, y, z): the soft light by how much it looks up, the key light by how much it faces it (three.js's matt material). */
 const lit = (x: number, y: number, z: number): number => GROUND + (SKY - GROUND) * (0.5 * z + 0.5) + KEY * Math.max(0, x * TO_LIGHT[0] + y * TO_LIGHT[1] + z * TO_LIGHT[2])
 const LIT_FLAT = lit(0, 0, 1)
-/** The `brightness()` that shows it: 1 for a face lying flat. A filter multiplies colours as written, light multiplies them as counted, hence the root. */
-const brightness = (x: number, y: number, z: number): number => (lit(x, y, z) / LIT_FLAT) ** (1 / 2.2)
+/**
+ * How much black over a plate shows it: none for a face lying flat. Black at
+ * that opacity multiplies colours as written, light multiplies them as
+ * counted, hence the root. A plate facing the key light squarely would be 1 %
+ * brighter than one lying flat: it is left as it is.
+ */
+const shade = (x: number, y: number, z: number): number => 1 - Math.min(1, (lit(x, y, z) / LIT_FLAT) ** (1 / 2.2))
 /** How much of the key light runs along a face lying flat: its bevel is drawn for that much, and fades on a face turned towards the light. */
 const BEVEL_FULL = Math.hypot(TO_LIGHT[0], TO_LIGHT[1])
 
@@ -71,9 +78,9 @@ interface Drawn {
   readonly die: HTMLElement
   readonly shadow: HTMLElement
   readonly cube: HTMLElement
-  readonly bodies: ReadonlyArray<HTMLElement>
   readonly bevels: ReadonlyArray<HTMLElement>
-  readonly faces: ReadonlyArray<HTMLElement>
+  /** The shades over the body plates, then over the face plates. */
+  readonly shades: ReadonlyArray<ReadonlyArray<HTMLElement>>
 }
 
 /**
@@ -92,7 +99,7 @@ export const play = (stage: Stage): (() => void) => {
     const at = stage.dice[i]
     if (!shadow || !cube || !at) return null
     Object.assign(die.style, { left: `${at.x}px`, top: `${at.y}px` })
-    return { die, shadow, cube, bodies: all(cube, ".die3d-body"), bevels: all(cube, ".die3d-bevel"), faces: all(cube, ".die3d-face") }
+    return { die, shadow, cube, bevels: all(cube, ".die3d-bevel"), shades: [all(cube, ".die3d-body > .die3d-shade"), all(cube, ".die3d-face > .die3d-shade")] }
   })
   // The rotation of the die, three rows of three: r[row * 3 + column], a column being where one of its axes points.
   const r = new Float64Array(9)
@@ -134,7 +141,7 @@ export const play = (stage: Stage): (() => void) => {
       const k = CUBE_SCALE
       const n = (value: number) => value.toFixed(5)
       el.cube.style.transform = `matrix3d(${n(k * (r[0] as number))},${n(-k * (r[3] as number))},${n(k * (r[6] as number))},0,${n(-k * (r[1] as number))},${n(k * (r[4] as number))},${n(-k * (r[7] as number))},0,${n(k * (r[2] as number))},${n(-k * (r[5] as number))},${n(k * (r[8] as number))},0,${n(x * size)},${n(-y * size)},${n((z - TRUE_Z) * size)},1)`
-      el.die.style.visibility = "visible"
+      if (shown < 0) el.die.style.visibility = "visible"
 
       PLATES.forEach((plate, p) => {
         const nx = plate.out[1] * (r[plate.out[0]] as number)
@@ -142,12 +149,12 @@ export const play = (stage: Stage): (() => void) => {
         const nz = plate.out[1] * (r[6 + plate.out[0]] as number)
         // Seen from the eye, straight above the resting place? A plate that is not needs nothing (and is not drawn).
         if (nx * -(x + nx * BODY_AT) + ny * -(y + ny * BODY_AT) + nz * (TRUE_Z + EYE - z - nz * BODY_AT) <= 0) return
-        const shade = `brightness(${brightness(nx, ny, nz).toFixed(3)})`
-        const body = el.bodies[p]
+        const dark = shade(nx, ny, nz).toFixed(3)
+        for (const shades of el.shades) {
+          const over = shades[p]
+          if (over) over.style.opacity = dark
+        }
         const bevel = el.bevels[p]
-        const face = el.faces[p]
-        if (body) body.style.filter = shade
-        if (face) face.style.filter = shade
         if (!bevel) return
         // The bevel is light on the side the key light comes from, along the plate: the gradient is turned to it.
         const along = (axis: (typeof plate)["right"]) => axis[1] * ((r[axis[0]] as number) * TO_LIGHT[0] + (r[3 + axis[0]] as number) * TO_LIGHT[1] + (r[6 + axis[0]] as number) * TO_LIGHT[2])

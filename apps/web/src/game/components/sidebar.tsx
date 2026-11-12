@@ -79,6 +79,29 @@ export function ChallengeProgress({ state }: { readonly state: GameState }) {
   )
 }
 
+/** Lines of table talk drawn; older ones are kept in the state but not shown. */
+const SHOWN = 30
+/*
+ * A stable key per event: its time and kind, numbered among the events of the
+ * same time and kind counted from the oldest. The engine copies the state on
+ * each action, so the key comes from the content; it stays the same for an
+ * event while newer ones arrive on top, and React adds one line instead of
+ * redrawing them all.
+ */
+const keysOf = (log: ReadonlyArray<GameEvent>): Array<string> => {
+  const seen = new Map<string, number>()
+  const keys = new Array<string>(log.length)
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i]
+    if (!e) continue
+    const base = `${e.at}-${e._tag}`
+    const n = seen.get(base) ?? 0
+    seen.set(base, n + 1)
+    keys[i] = `${base}-${n}`
+  }
+  return keys
+}
+
 /** Table talk: the latest events, newest first (SPEC JEU-83). */
 export function TableTalk({ state }: { readonly state: GameState }) {
   const { t } = useI18n()
@@ -126,11 +149,12 @@ export function TableTalk({ state }: { readonly state: GameState }) {
         return t("log.ended")
     }
   }
+  const keys = keysOf(state.log)
   return (
     <ul className="flex flex-col gap-1 text-sm leading-snug text-muted-foreground" aria-label={t("game.tableTalk")}>
-      {state.log.map((e, i) => {
+      {state.log.slice(0, SHOWN).map((e, i) => {
         const text = line(e)
-        return text ? <li key={`${e.at}-${i}`}>{text}</li> : null
+        return text ? <li key={keys[i]}>{text}</li> : null
       })}
     </ul>
   )

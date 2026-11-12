@@ -1,5 +1,5 @@
 import { decodeCpdSessions, type CpdRecord, type CpdSession } from "@vet-rounds/domain"
-import { editReflection, mergeRecord } from "@vet-rounds/cpd"
+import { editReflection, mergeRecord } from "@vet-rounds/cpd/edit"
 import { useSyncExternalStore } from "react"
 
 /*
@@ -16,10 +16,14 @@ export interface CpdCopy {
   readonly sessions: ReadonlyArray<CpdSession>
   /** Sessions changed on this device that the server has not acknowledged yet (CPT-32). */
   readonly unsent: ReadonlyArray<string>
+  /** The server's cursor after the last sync: the next one brings back only what changed since (TECH-SPEC §9). */
+  readonly cursor: number | null
 }
 
 const KEY = "vet-rounds.cpd.v1"
-const EMPTY: CpdCopy = { practiceId: null, sessions: [], unsent: [] }
+/** Kept apart: it moves on every sync, while the sessions, the big part, rarely change. */
+const CURSOR_KEY = "vet-rounds.cpd.cursor.v1"
+const EMPTY: CpdCopy = { practiceId: null, sessions: [], unsent: [], cursor: null }
 const listeners = new Set<() => void>()
 
 const read = (): CpdCopy => {
@@ -27,10 +31,12 @@ const read = (): CpdCopy => {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<CpdCopy> | null
     const sessions = raw ? decodeCpdSessions(raw.sessions) : null
     if (!raw || !sessions) return EMPTY
+    const cursor = Number(localStorage.getItem(CURSOR_KEY) ?? Number.NaN)
     return {
       practiceId: typeof raw.practiceId === "string" ? raw.practiceId : null,
       sessions,
       unsent: Array.isArray(raw.unsent) ? raw.unsent.filter((id): id is string => typeof id === "string") : [],
+      cursor: Number.isFinite(cursor) ? cursor : null,
     }
   } catch {
     return EMPTY
@@ -40,10 +46,17 @@ const read = (): CpdCopy => {
 let current: CpdCopy = typeof localStorage === "undefined" ? EMPTY : read()
 
 const write = (next: CpdCopy) => {
+  const previous = current
   current = next
   try {
-    if (next.sessions.length || next.practiceId) localStorage.setItem(KEY, JSON.stringify(next))
-    else localStorage.removeItem(KEY)
+    // The sessions are rewritten only when they, the practice or the unsent list changed.
+    if (next.sessions !== previous.sessions || next.practiceId !== previous.practiceId || next.unsent !== previous.unsent) {
+      const kept = { practiceId: next.practiceId, sessions: next.sessions, unsent: next.unsent }
+      if (next.sessions.length || next.practiceId) localStorage.setItem(KEY, JSON.stringify(kept))
+      else localStorage.removeItem(KEY)
+    }
+    if (next.cursor === null) localStorage.removeItem(CURSOR_KEY)
+    else if (next.cursor !== previous.cursor) localStorage.setItem(CURSOR_KEY, String(next.cursor))
   } catch {
     // storage full or unavailable: the copy lives in memory until the next sync
   }
@@ -91,7 +104,7 @@ export const cpdStore = {
    * What the server returned after a push. Sessions sent are acknowledged
    * unless they changed again while the request was in flight.
    */
-  receive: (remote: ReadonlyArray<CpdSession>, sent: ReadonlyMap<string, number>) => {
+  receive: (remote: ReadonlyArray<CpdSession>, sent: ReadonlyMap<string, number>, cursor: number | null = null) => {
     const byId = new Map(current.sessions.map((s) => [s.id, s]))
     // Judged on this device's own copy, before the server's changes are merged in.
     const unsent = current.unsent.filter((id) => {
@@ -102,7 +115,13 @@ export const cpdStore = {
       const mine = byId.get(r.id)
       byId.set(r.id, mine ? mergeSession(mine, r) : r)
     }
-    write({ ...current, sessions: newestFirst(byId.values()), unsent })
+    write({
+      ...current,
+      // Nothing came back: the same sessions, so nothing big to rewrite.
+      sessions: remote.length ? newestFirst(byId.values()) : current.sessions,
+      unsent: unsent.length === current.unsent.length ? current.unsent : unsent,
+      cursor,
+    })
   },
 
   /**
@@ -113,7 +132,7 @@ export const cpdStore = {
   bindPractice: (practiceId: string): boolean => {
     if (current.practiceId === practiceId) return false
     const foreign = current.practiceId !== null && current.sessions.length > 0
-    write(foreign ? { practiceId, sessions: [], unsent: [] } : { ...current, practiceId })
+    write(foreign ? { practiceId, sessions: [], unsent: [], cursor: null } : { ...current, practiceId, cursor: null })
     return foreign
   },
 

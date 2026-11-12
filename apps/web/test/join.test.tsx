@@ -13,11 +13,9 @@ const google = vi.hoisted(() => ({
   signIn: vi.fn(),
 }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: google.session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: google.session } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(google.session?.access_token ?? null),
   signInWithGoogle: google.signIn,
@@ -68,8 +66,8 @@ describe("an invitation link (SPEC CPT-16)", () => {
         member = true
         return { status: 200, body: joined }
       },
-      "GET /api/bank": () => ({ status: 200, body: { cards: [] } }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "GET /api/bank": () => ({ status: 200, body: { version: "1", cards: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
     })
     const router = renderApp(`/join/${TOKEN}`)
 
@@ -95,7 +93,7 @@ describe("a link that cannot be used (SPEC CPT-17)", () => {
 
   it("changes nothing for someone already in a practice", async () => {
     google.session = { access_token: "t", user: { id: "u-mia", user_metadata: {} } }
-    fakeServer({ ...preview, "GET /api/me": () => ({ status: 200, body: { ...joined, membership: { ...joined.membership, practiceName: "Hilltop Clinic" } } }), "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }) })
+    fakeServer({ ...preview, "GET /api/me": () => ({ status: 200, body: { ...joined, membership: { ...joined.membership, practiceName: "Hilltop Clinic" } } }), "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }) })
     renderApp(`/join/${TOKEN}`)
     expect((await screen.findByRole("alert")).textContent).toMatch(/^You already belong to Hilltop Clinic/)
     expect(screen.queryByRole("button", { name: /^Join/ })).toBeNull()
@@ -124,7 +122,7 @@ describe("the owner's page (SPEC CPT-11, CPT-18)", () => {
     let links: Array<typeof made> = []
     const requests = fakeServer({
       "GET /api/me": () => ({ status: 200, body: owner }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
       "GET /api/practice/invitations": () => ({ status: 200, body: links }),
       "POST /api/practice/invitations": () => {
         links = [made]

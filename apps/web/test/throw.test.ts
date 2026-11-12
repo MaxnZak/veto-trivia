@@ -3,7 +3,7 @@ import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/
 import { describe, expect, it } from "vitest"
 import { cuesFor } from "@/game/cues"
 import { FRAME_MS, tumble } from "@/game/dice-physics"
-import { endMs, flatMs, planThrow, REST_TILT, throwOf, type Flight } from "@/game/throw"
+import { endMs, flatMs, planAhead, planThrow, REST_TILT, ROW, throwOf, type Flight } from "@/game/throw"
 import { makeCards } from "./fixtures"
 
 /* The thrown dice (SPEC TRV-12): real physics, dressed in the result the engine chose. */
@@ -103,6 +103,25 @@ describe("a planned throw", () => {
     expect(planThrow(42, true)).toEqual(planThrow(42, true))
     const again = play([{ type: "roll" }, { type: "escape" }, { type: "roll" }])
     expect(throwOf(again).difficulty.frames).not.toEqual(throwOf(rolled).difficulty.frames)
+  })
+
+  it("TRV-12 a throw planned ahead, as the turn starts, is the throw the dice then make", async () => {
+    const before = play([{ type: "roll" }, { type: "escape" }])
+    const rolled = play([{ type: "roll" }, { type: "escape" }, { type: "roll" }])
+    const plain = throwOf(rolled, ROW)
+    // Another throw is asked for in between, so nothing is left of that one.
+    const first = play([{ type: "roll" }])
+    const direct = throwOf(first).difficulty.frames
+    planAhead(before, ROW)
+    // Left to its quiet moments, it gets there by itself.
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    const ahead = throwOf(rolled, ROW)
+    expect(ahead).not.toBe(plain)
+    expect(ahead.difficulty.frames).toEqual(plain.difficulty.frames)
+    expect(ahead.discipline?.frames).toEqual(plain.discipline?.frames)
+    // Pressed before the plan is ready: what is left of it is done there and then.
+    planAhead(play([]))
+    expect(throwOf(first).difficulty.frames).toEqual(direct)
   })
 
   it("TRV-11 TRV-12 each die is heard when the physics has it hit the felt", () => {

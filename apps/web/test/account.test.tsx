@@ -8,11 +8,9 @@ import { fakeServer, renderApp } from "./app"
 const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, "")}.s`
 const google = vi.hoisted(() => ({ signOut: vi.fn(() => Promise.resolve()) }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: { access_token: "h.eyJzdWIiOiJ1LW1pYSJ9.s", user: { id: "u-mia", user_metadata: {} } } } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: { access_token: "h.eyJzdWIiOiJ1LW1pYSJ9.s", user: { id: "u-mia", user_metadata: {} } } } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(jwt("u-mia")),
   signInWithGoogle: vi.fn(),
@@ -47,7 +45,7 @@ describe("deleting one's account", () => {
     const requests = fakeServer({
       "GET /api/me": () => ({ status: 200, body: me("member") }),
       "POST /api/me/delete": () => ({ status: 200, body: { status: "deleted" } }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
     })
     const router = renderApp("/account")
     expect(await screen.findByText("Signed in as mia@practice.test")).toBeTruthy()
@@ -65,7 +63,7 @@ describe("deleting one's account", () => {
     fakeServer({
       "GET /api/me": () => ({ status: 200, body: me("owner") }),
       "POST /api/me/delete": () => ({ status: 200, body: { status: "close_practice_first" } }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
     })
     renderApp("/account")
     await confirmDelete(user)

@@ -37,7 +37,7 @@ export const GAME_CARD_VOICE = "mb-6 w-full max-w-[520px] lg:h-[min(640px,calc(1
 
 /** On a phone, the commands under the card (throw, draw, verdicts, next) stay at the bottom of the screen, over the felt; on a wide screen they are a plain row. */
 export const PHONE_BAR =
-  "flex w-full flex-col items-center gap-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-6 max-lg:w-[calc(100%+48px)] max-lg:border-t max-lg:bg-background/95 max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:backdrop-blur-sm"
+  "flex w-full flex-col items-center gap-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-6 max-lg:w-[calc(100%+48px)] max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))]"
 
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */

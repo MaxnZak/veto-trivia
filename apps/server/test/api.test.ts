@@ -68,13 +68,13 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
         yield* seedCards("demo", bankFile("questions-demo.json"))
 
         const anyone = yield* clientAs(null)
-        assert.strictEqual((yield* anyone.demo.bank()).cards.length, 56)
+        assert.strictEqual((yield* anyone.demo.bank({ query: {} })).cards?.length, 56)
 
         const stranger = yield* clientAs(token(yield* newUser))
-        assert.strictEqual((yield* Effect.flip(stranger.bank.full()))._tag, "Forbidden")
+        assert.strictEqual((yield* Effect.flip(stranger.bank.full({ query: {} })))._tag, "Forbidden")
 
         const { api } = yield* withPractice("Inès")
-        assert.strictEqual((yield* api.bank.full()).cards.length, 1429)
+        assert.strictEqual((yield* api.bank.full({ query: {} })).cards?.length, 1429)
       }),
     )
 
@@ -83,14 +83,53 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
         const sql = yield* SqlClient.SqlClient
         yield* sql`update cards set status = 'retired' where id = 'cardio-0001'`
         const { api } = yield* withPractice("Tom")
-        const full = yield* api.bank.full()
+        const full = yield* api.bank.full({ query: {} })
         yield* sql`update cards set status = 'published' where id = 'cardio-0001'`
-        assert.isFalse(full.cards.some((c) => c.id === "cardio-0001"))
+        assert.isFalse((full.cards ?? []).some((c) => c.id === "cardio-0001"))
+      }),
+    )
+
+    it.effect("sends the bank again only when it changed", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient
+        const { api } = yield* withPractice("Noor")
+        const first = yield* api.bank.full({ query: {} })
+        const same = yield* api.bank.full({ query: { version: first.version } })
+        assert.strictEqual(same.version, first.version)
+        assert.isNull(same.cards)
+        yield* sql`update cards set status = 'retired' where id = 'cardio-0002'`
+        const changed = yield* api.bank.full({ query: { version: first.version } })
+        yield* sql`update cards set status = 'published' where id = 'cardio-0002'`
+        assert.notStrictEqual(changed.version, first.version)
+        assert.isFalse((changed.cards ?? []).some((c) => c.id === "cardio-0002"))
+        assert.strictEqual(changed.cards?.length, 1428)
       }),
     )
   })
 
   describe("CPD sync (SPEC §7, CPT-19..25)", () => {
+    it.effect("TECH-SPEC §9 a sync with a cursor brings back only the sessions changed since", () =>
+      Effect.gen(function* () {
+        const { api } = yield* withPractice("Iris")
+        const old = session(["Iris"])
+        const first = yield* api.sync.push({ payload: { sessions: [old] } })
+        assert.isTrue(first.sessions.some((x) => x.id === old.id))
+        // Nothing changed since: an empty answer once the overlap has passed.
+        const later = yield* api.sync.push({ payload: { sessions: [], since: first.cursor + 10 * 60_000 } })
+        assert.deepStrictEqual(later.sessions, [])
+        // A reflection edited elsewhere comes back, with every record of its session.
+        const base = old.records[0]
+        if (!base) throw new Error("fixture")
+        const edited = { ...old, records: [{ ...base, reflection: "edited", reflectionEditedAt: Date.now() }] }
+        const fresh = session(["Iris"])
+        const next = yield* api.sync.push({ payload: { sessions: [edited, fresh], since: first.cursor } })
+        assert.deepStrictEqual(next.sessions.map((x) => x.id).sort(), [old.id, fresh.id].sort())
+        assert.strictEqual(next.sessions.find((x) => x.id === old.id)?.records[0]?.reflection, "edited")
+        // Without a cursor, everything readable, as before.
+        assert.strictEqual((yield* api.sync.push({ payload: { sessions: [] } })).sessions.length, 2)
+      }),
+    )
+
     it.effect("stores every block of a record and gives it back unchanged (fix for B1)", () =>
       Effect.gen(function* () {
         const { api } = yield* withPractice("Anne")
@@ -174,7 +213,7 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
         assert.deepStrictEqual([me.membership?.practiceName, me.membership?.role, me.membership?.displayName], ["Owen's practice", "member", "Mia"])
         assert.deepStrictEqual((yield* owner.api.practice.members()).map((m) => [m.displayName, m.role]), [["Owen", "owner"], ["Mia", "member"]])
         // A member has the full bank but none of the owner's tools (CPT-19).
-        yield* newcomer.bank.full()
+        yield* newcomer.bank.full({ query: {} })
         assert.strictEqual((yield* Effect.flip(newcomer.practice.invite()))._tag, "Forbidden")
         assert.strictEqual((yield* Effect.flip(newcomer.practice.members()))._tag, "Forbidden")
       }),
@@ -368,7 +407,7 @@ layer(ServerTest, { timeout: 60_000, excludeTestServices: true })("API", (it) =>
         assert.strictEqual(first.card.points, 3)
         assert.strictEqual(first.updatedBy, "max@vet-rounds.test")
 
-        const dealt = () => Effect.map(player.api.bank.full(), (b) => b.cards.some((c) => c.id === first.card.id))
+        const dealt = () => Effect.map(player.api.bank.full({ query: {} }), (b) => (b.cards ?? []).some((c) => c.id === first.card.id))
         assert.isFalse(yield* dealt())
         const published = yield* admin.admin.setStatus({ params: { id: first.card.id }, payload: { status: "published", version: first.version } })
         assert.isTrue(yield* dealt())

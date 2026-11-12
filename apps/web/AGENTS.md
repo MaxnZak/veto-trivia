@@ -9,7 +9,7 @@ TanStack Query, Tailwind v4 and shadcn/ui.
   router plugin when Vite runs (`pnpm web` or `pnpm --filter @vet-rounds/web build`): commit it.
 - `src/api/client.ts`: the typed client derived from `@vet-rounds/api`. **The only place Effect is used.**
 - `src/api/queries.ts`: every server read and write, as TanStack Query hooks. Components use these.
-- `src/lib/supabase.ts`: sign-in only. The only file allowed to import supabase-js.
+- `src/lib/supabase.ts`: sign-in only. The only file allowed to import a @supabase package (auth-js).
 - `src/i18n/`: interface texts in English (source), French and Spanish. A missing translation does not compile.
 - `src/components/ui/`: shadcn components, added with `npx shadcn add <name>`, then owned by us.
 
@@ -52,8 +52,9 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
   frame on a cube of DOM plates (`src/components/game/die-cube.tsx`), under a CSS `perspective` that is three.js's
   eye, shaded by three.js's lights, over the same shadow, and ends on the flat dice at the same instant. Eye, light
   and shadow are written once, in `src/game/dice-look.ts`: change them there, never in one renderer. Sounds and
-  name labels follow the plan whoever draws it (`src/game/cues.ts`). It only writes transforms, opacities and
-  filters. Its edges are steps (a face plate over a body plate), where three.js's are round.
+  name labels follow the plan whoever draws it (`src/game/cues.ts`). It only writes transforms and
+  opacities, on parts that are layers of their own (a plate is shaded by a black layer over it, never by a filter),
+  so no frame of a throw is painted again. Its edges are steps (a face plate over a body plate), where three.js's are round.
 - A phone has no tray: its dice are thrown where the card lies (`src/game/components/phone-table.tsx`), the same
   planned throw laid out for it (`ROW` in `throw.ts`: side by side, thrown up the screen), read for a beat, then
   cleared away for the card. `src/game/phone-sequence.ts` is the order of it (shown, clearing, cleared), told to the
@@ -61,8 +62,15 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
   both in its phone frame). It never holds the game: any action that moves the turn on ends it. With reduced motion
   there is none of it.
 - The shuffles are in `src/shuffles.css`, in perspective too: the pack leans back for the time of a shuffle,
-  cards have a height (`--h`) and a shadow, and it ends flat. The game draws one of `GAME_SHUFFLES`
+  cards have a height (their own `translate` along z) and a shadow (two pictures painted once, which slide and
+  cross-fade), and it ends flat. The game draws one of `GAME_SHUFFLES`
   (riffle or wash) at random for each game (`src/components/game/deck.tsx`).
+- Nothing that moves is painted again, and nothing heavy runs while something moves: animate `translate`, `rotate`,
+  `scale`, `transform` and `opacity` only (no custom property, no filter or blur that changes; a clock that moves
+  nothing is an unchanging opacity on an empty `.motion-clock`). The throw of a turn is planned as the turn starts,
+  in idle slices (`planAhead` in `throw.ts`, `src/game/idle.ts`), and three.js's dice are built the same way, the
+  renderer once the table is still (`warmUpGently`); they are kept a few seconds after the last table is left, and
+  their canvas only grows.
 - Screenshots of the dice from a headless browser come out empty unless a screencast is running (the canvas is
   only presented to a compositor that is asked for frames): record with `Page.startScreencast`.
 - `/lab` (development only, not linked from the app; a production build sends it home) replays the dice, the shuffles and the card flip in slow motion, with the
