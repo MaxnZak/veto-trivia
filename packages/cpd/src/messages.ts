@@ -1,5 +1,6 @@
 import type { Locale } from "@vet-rounds/domain"
 import { GENERATED } from "./messages.generated.ts"
+import { DATE_LOCALE } from "./locale.ts"
 
 /** Texts written for the rebuild, not present in the old app. */
 const ADDED = {
@@ -21,8 +22,7 @@ export const t = (lang: Locale, key: MessageKey, vars: Readonly<Record<string, s
   return out
 }
 
-/** Dates are written day before month in all three languages (SPEC CPD-34). */
-export const DATE_LOCALE: Readonly<Record<Locale, string>> = { en: "en-GB", fr: "fr-FR", es: "es-ES" }
+export { DATE_LOCALE }
 
 export const formatDay = (at: number, lang: Locale): string =>
   new Date(at).toLocaleDateString(DATE_LOCALE[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })

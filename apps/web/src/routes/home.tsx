@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router"
-import { useBank, useMe } from "@/api/queries"
+import { useMe } from "@/api/queries"
 import { SignOutButton } from "@/components/sign-out"
 import { TriangleAlert } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
@@ -8,6 +8,7 @@ import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Panel } from "@/components/ui/panel"
 import { SyncState } from "@/cpd/components/sync-state"
 import { useCpdFormat } from "@/cpd/format"
+import { useCards } from "@/game/cards"
 import { useLabels } from "@/game/labels"
 import { useSavedGame } from "@/game/store"
 import { useI18n } from "@/i18n"
@@ -20,7 +21,8 @@ function Home() {
   const { t } = useI18n()
   const session = useSession()
   const me = useMe(!!session)
-  const bank = useBank(!!me.data?.membership)
+  // The same query as the game's setup: loading it here means "Play" opens with the bank ready.
+  const bank = useCards("full", !!me.data?.membership)
   const labels = useLabels()
   const f = useCpdFormat()
   const saved = useSavedGame()

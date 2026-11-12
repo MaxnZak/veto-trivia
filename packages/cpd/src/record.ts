@@ -122,12 +122,4 @@ export const buildSession = (state: GameState, input: BuildInput): CpdSession =>
   }
 }
 
-/** The only change a record accepts after issue (SPEC CPD-31). */
-export const editReflection = (session: CpdSession, recordId: string, text: string, now: number): CpdSession => ({
-  ...session,
-  updatedAt: now,
-  records: session.records.map((r) => (r.recordId === recordId && r.reflection !== text ? { ...r, reflection: text, reflectionEditedAt: now } : r)),
-})
-
-/** Two copies of one record: the newest reflection edit wins, everything else is immutable (SPEC CPD-42). */
-export const mergeRecord = (a: CpdRecord, b: CpdRecord): CpdRecord => ((b.reflectionEditedAt ?? 0) > (a.reflectionEditedAt ?? 0) ? { ...a, reflection: b.reflection, reflectionEditedAt: b.reflectionEditedAt } : a)
+export { editReflection, mergeRecord } from "./edit.ts"
