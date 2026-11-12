@@ -1,0 +1,34 @@
+# The Vet Rounds production image (see deploy/README.md).
+#   build:   the whole workspace with dev tools (web build, Supabase CLI for migrations)
+#   runtime: the API only, production dependencies, TypeScript run directly by Node
+ARG NODE_IMAGE=docker.io/library/node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
+
+FROM ${NODE_IMAGE} AS build
+ENV CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable && corepack prepare pnpm@12.18.0 --activate
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+# Public values only: the auth origin and its publishable (anon) key end up in the browser anyway.
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
+RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" \
+ && pnpm --filter @vet-rounds/web build
+# The Supabase CLI reads config.toml, which points at a signing key file that only exists locally.
+RUN test -f supabase/signing_keys.json || echo '[]' > supabase/signing_keys.json
+
+FROM ${NODE_IMAGE} AS runtime
+ENV CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_ENV=production
+RUN corepack enable && corepack prepare pnpm@12.18.0 --activate
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages packages
+COPY apps/server apps/server
+COPY apps/web/package.json apps/web/package.json
+COPY docs/spec/data docs/spec/data
+RUN pnpm install --frozen-lockfile --prod --filter "@vet-rounds/server..." \
+ && rm -rf /root/.cache /root/.local/share/pnpm/store
+USER node
+WORKDIR /app/apps/server
+EXPOSE 4000
+CMD ["node", "src/main.ts"]

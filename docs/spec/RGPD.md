@@ -9,7 +9,7 @@ Le RGPD s'applique aux cliniques de l'UE (France, Espagne, Irlande…), le UK GD
 | Rôle | Qui | Pourquoi |
 |---|---|---|
 | **Responsable de traitement** | L'exploitant de The Vet Rounds | Il décide de ce qui est collecté, comment et combien de temps. Le service est gratuit et sans contrat signé avec chaque clinique (décision D6). |
-| **Sous-traitants** | Supabase (base de données et connexion), Railway (serveur) | Ils hébergent et traitent pour le compte de l'exploitant. Contrat de sous-traitance (DPA) à signer avec chacun. |
+| **Sous-traitant** | netcup GmbH (serveur en Allemagne : application, base de données et connexion, Supabase auto-hébergé) | Il héberge pour le compte de l'exploitant. Contrat de sous-traitance (DPA, article 28) à conclure avec netcup. |
 | **Fournisseur d'identité** | Google | La personne choisit de se connecter avec son compte Google ; Google reste responsable de ce compte. |
 
 Alternative écartée pour l'instant : faire de chaque clinique la responsable de ses fiches, et l'exploitant son sous-traitant. Plus juste en théorie (c'est la clinique qui organise les séances), mais il faudrait un contrat avec chaque clinique. À reconsidérer si le service devient payant.
@@ -28,7 +28,7 @@ Alternative écartée pour l'instant : faire de chaque clinique la responsable d
 | Signalements de cartes : nom, clinique, commentaire | `card_reports` | Corriger la banque | Intérêt légitime | 2 ans après traitement, puis anonymisés |
 | Statistiques de réussite par carte | `card_stats` | Calibrer la difficulté | Intérêt légitime | Sans limite : **anonymes**, aucune personne ni clinique n'y figure (en place) |
 | Administrateurs | `admins` | Gérer la banque | Intérêt légitime | Tant que la personne administre |
-| Journaux techniques du serveur | Railway | Sécurité, pannes | Intérêt légitime | 30 jours |
+| Journaux techniques du serveur | Serveur netcup (journaux d'accès Caddy) | Sécurité, pannes | Intérêt légitime | 30 jours |
 
 **Dans le navigateur, sans envoi** : la partie en cours, une copie des fiches pour le hors-ligne, la banque de cartes, la langue et le thème (stockage local). Ce sont des stockages strictement nécessaires : **pas de bandeau de consentement requis**. Aucun cookie publicitaire, aucune mesure d'audience, polices hébergées par l'application (pas de Google Fonts) — en place.
 
@@ -40,8 +40,7 @@ Alternative écartée pour l'instant : faire de chaque clinique la responsable d
 
 | Prestataire | Localisation des données | Encadrement |
 |---|---|---|
-| Supabase | Projet créé en **région UE** (Francfort ou Irlande) | DPA de Supabase avec clauses contractuelles types (société américaine) |
-| Railway | Région **UE** (Amsterdam) | DPA de Railway avec clauses contractuelles types |
+| netcup | Serveur en **Allemagne** (Karlsruhe/Nuremberg) ; Supabase y est auto-hébergé, aucune donnée chez Supabase Inc. | DPA de netcup, pas de transfert hors UE |
 | Google (connexion) | Google LLC | Data Privacy Framework UE–États-Unis ; pour le Royaume-Uni, l'extension britannique |
 
 À vérifier au moment de créer les projets : choisir la région UE dès la création (la changer ensuite est une migration, SPEC CPT-40).
@@ -81,7 +80,7 @@ Réponse sous un mois, à l'adresse de contact. Les demandes arrivent par e-mail
 
 1. **Politique de confidentialité** (FR, EN, ES), accessible depuis l'accueil et le pied de page : reprend §1 à §5 en langage simple.
 2. **Conditions d'utilisation** : service gratuit, sans garantie de disponibilité ; contenu pédagogique qui ne remplace pas le jugement clinique ni les résumés des caractéristiques des produits ; la fiche n'est pas une accréditation ; l'exploitant peut retirer une carte ou un compte abusif.
-3. **Mentions légales** (obligatoires en France, LCEN) : éditeur (nom, adresse, contact), directeur de la publication, hébergeurs (Supabase, Railway, avec adresses).
+3. **Mentions légales** (obligatoires en France, LCEN) : éditeur (nom, adresse, contact), directeur de la publication, hébergeur (netcup, avec adresse).
 4. **Registre des traitements** (article 30) : ce document, une fois validé, en tient lieu.
 
 ## 8. À construire, par ordre

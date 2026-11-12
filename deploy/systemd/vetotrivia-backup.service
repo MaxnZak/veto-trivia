@@ -1,0 +1,9 @@
+[Unit]
+Description=Verified The Vet Rounds database backup (pg_dump, includes sign-in accounts)
+Requires=vetotrivia-db.service
+After=vetotrivia-db.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/vetotrivia/deploy/vps/backup.sh
+UMask=0077

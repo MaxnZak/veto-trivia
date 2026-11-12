@@ -1,0 +1,4 @@
+# The Vet Rounds: its own bridge, apart from other projects' networks.
+[Network]
+NetworkName=vetotrivia
+Subnet=10.89.12.0/24

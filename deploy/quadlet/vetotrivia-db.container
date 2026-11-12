@@ -1,0 +1,29 @@
+# Supabase Postgres, the same image as the local stack of supabase CLI 3.1.0 (config.toml major_version 17).
+[Unit]
+Description=The Vet Rounds Postgres (Supabase)
+
+[Container]
+ContainerName=vetotrivia-db
+Pod=vetotrivia.pod
+Image=public.ecr.aws/supabase/postgres:17.11.0.018@sha256:74e865602c403c63bae5958ce98eed75432e49085c403bad35cae0da939255e6
+Pull=never
+Volume=/srv/vetotrivia/postgres:/var/lib/postgresql/data:Z
+Volume=/opt/vetotrivia/deploy/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro,Z
+EnvironmentFile=/etc/vetotrivia/db.env
+Environment=POSTGRES_HOST=/var/run/postgresql PGPORT=5432 POSTGRES_PORT=5432 PGDATABASE=postgres POSTGRES_DB=postgres
+Exec=postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal
+ShmSize=256m
+HealthCmd=pg_isready -U postgres -h 127.0.0.1
+HealthInterval=30s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=600
+MemoryMax=1536M
+
+[Install]
+WantedBy=multi-user.target

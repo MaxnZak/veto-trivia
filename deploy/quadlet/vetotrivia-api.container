@@ -1,0 +1,34 @@
+# The Vet Rounds API (apps/server). The image is built by deploy/vps/release.sh and tagged :current.
+# It connects as `postgres` and drops to vet_app inside every transaction (TECH-SPEC §5.3).
+[Unit]
+Description=The Vet Rounds API
+Requires=vetotrivia-db.service vetotrivia-auth.service
+After=vetotrivia-db.service vetotrivia-auth.service
+
+[Container]
+ContainerName=vetotrivia-api
+Pod=vetotrivia.pod
+Image=localhost/vetotrivia:current
+Pull=never
+EnvironmentFile=/etc/vetotrivia/api.env
+Environment=PORT=4000 DATABASE_PREPARE=true SUPABASE_URL=https://vetotrivia.lol
+# The signing keys, read once at start-up from Auth inside the pod (no trip through the internet).
+Environment=SUPABASE_JWKS_URL=http://127.0.0.1:9999/.well-known/jwks.json
+Volume=/opt/vetotrivia/deploy/healthcheck.mjs:/healthcheck.mjs:ro,Z
+HealthCmd=node /healthcheck.mjs
+HealthInterval=30s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

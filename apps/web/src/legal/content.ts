@@ -45,7 +45,7 @@ const fr: Record<LegalDoc, LegalText> = {
         body: [
           "Le propriétaire d’une clinique lit toutes les attestations de sa clinique, erreurs comprises. Un membre ne lit que les siennes.",
           "Aucune clinique ne voit les données d’une autre.",
-          "Nos hébergeurs, Supabase et Railway, traitent les données pour notre compte, dans l’Union européenne, sous contrat. La connexion passe par Google.",
+          "Notre hébergeur, netcup, garde les données pour notre compte sur un serveur en Allemagne, sous contrat. La connexion passe par Google.",
         ],
       },
       {
@@ -134,7 +134,7 @@ const en: Record<LegalDoc, LegalText> = {
         body: [
           "A practice owner reads every record of the practice, misses included. A member reads only their own.",
           "No practice sees another's data.",
-          "Our hosts, Supabase and Railway, process data on our behalf, in the European Union, under contract. Sign-in goes through Google.",
+          "Our host, netcup, keeps the data on our behalf on a server in Germany, under contract. Sign-in goes through Google.",
         ],
       },
       {
@@ -223,7 +223,7 @@ const es: Record<LegalDoc, LegalText> = {
         body: [
           "El propietario de una clínica lee todos los certificados de la clínica, fallos incluidos. Un miembro solo lee los suyos.",
           "Ninguna clínica ve los datos de otra.",
-          "Nuestros proveedores, Supabase y Railway, tratan los datos por cuenta nuestra, en la Unión Europea, bajo contrato. El inicio de sesión pasa por Google.",
+          "Nuestro proveedor, netcup, guarda los datos por cuenta nuestra en un servidor en Alemania, bajo contrato. El inicio de sesión pasa por Google.",
         ],
       },
       {

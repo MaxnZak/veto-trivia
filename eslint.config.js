@@ -10,8 +10,8 @@ export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "docs/**", "**/routeTree.gen.ts", "supabase/**"] },
   js.configs.recommended,
   { files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs", globals: { module: "writable", require: "readonly" } } },
-  // Operator scripts (scripts/*.mjs) run on Node: its globals are there.
-  { files: ["scripts/**/*.mjs"], languageOptions: { globals: { console: "readonly", process: "readonly", fetch: "readonly", Buffer: "readonly" } } },
+  // Operator scripts (scripts/*.mjs, deploy/*.mjs) run on Node: its globals are there.
+  { files: ["scripts/**/*.mjs", "deploy/**/*.mjs"], languageOptions: { globals: { console: "readonly", process: "readonly", fetch: "readonly", Buffer: "readonly" } } },
   ...tseslint.configs.strict,
   {
     rules: {

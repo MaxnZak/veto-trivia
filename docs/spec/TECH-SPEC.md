@@ -20,7 +20,7 @@
 | Interface | **Tailwind v4 + shadcn/ui** |
 | SQL côté serveur | **Effect** (`effect/sql` + `@effect/sql-pg`) |
 | Auth et base | **Supabase** : Supabase Auth (Google) et Postgres hébergé par Supabase |
-| Hébergement du serveur | **Railway** pour l'instant, connecté à Supabase (offre gratuite au départ) |
+| Hébergement | **VPS netcup** (Allemagne) : Supabase auto-hébergé (Postgres + Auth), API et front derrière Caddy, sur vetotrivia.lol (§11) |
 | Migrations | **Supabase CLI** (`supabase/migrations`) ; Effect ne fait que les requêtes |
 | Langue du code | **Anglais** (noms, commentaires, messages de commit) |
 | Langues | **Anglais** langue principale et source (interface et cartes), **français** important, **espagnol** secondaire. Les trois sont livrés en V1 |
@@ -58,7 +58,7 @@ flowchart LR
   end
   W --> SA[supabase-js : connexion uniquement]
   SA --> AUTH[Supabase Auth + Google]
-  C -->|HTTPS + jeton Supabase| S[server : Effect v4, Railway]
+  C -->|HTTPS + jeton Supabase| S[server : Effect v4, VPS]
   S --> PG[(Postgres Supabase)]
   S -.->|vérifie le jeton via JWKS| AUTH
 ```
@@ -147,7 +147,7 @@ Chaque feature contient : `Repo` (SQL uniquement), `Service` (règles), `Http` (
 | **Connexion à la base** | Le pooler de Supabase en mode transaction ne garde pas les requêtes préparées : les deux modes (transaction et session) seront testés avec `@effect/sql-pg` avant de choisir `[Q13]`. |
 | **Développement local** | `supabase start` fournit une pile locale complète (Postgres, Auth) pour les tests d'intégration. |
 | **Fichiers** | Images des cartes dans la base (table `card_images`, toujours en PNG), servies par l'API sur `/api/images/:name` et gardées hors ligne par le service worker (SPEC ADM-20). Choix fait à la place de Supabase Storage : neuf images, sauvegardées avec la banque, sans clé de service de plus `[Q14]` |
-| **Région et RGPD** | Projet Supabase en UE, contrat de sous-traitance avec Supabase et Railway (SPEC CPT-40). |
+| **Région et RGPD** | Supabase auto-hébergé sur le VPS netcup en Allemagne ; contrat de sous-traitance avec netcup (SPEC CPT-40). |
 
 ## 6. Frontend (React + Vite)
 
@@ -247,7 +247,13 @@ Erreurs : un petit ensemble d'erreurs Schema partagées (`Unauthorized`, `Forbid
 
 ## 11. Déploiement
 
-Décision : **Railway** pour le serveur, **Supabase** pour la base et l'auth. Un seul service Railway sert l'API et les fichiers du front. Région UE des deux côtés (SPEC CPT-40). Le Postgres Railway actuel n'est pas repris (spec D15). Offre gratuite de Supabase au départ. Avant d'accueillir de vraies cliniques, il faudra vérifier ce que cette offre garantit (mise en pause d'un projet inactif, sauvegardes) et passer sur une offre payante si besoin.
+Décision (12 novembre 2026, remplace Railway + Supabase hébergé) : **tout sur le VPS netcup** (Allemagne), sur **vetotrivia.lol**. Détails et commandes : [`deploy/README.md`](../../deploy/README.md).
+
+- **Supabase auto-hébergé, réduit à ce que l'app utilise** : Postgres (image `supabase/postgres`, celle de la pile locale) et Auth (GoTrue), dans un pod Podman. Ni Kong, ni PostgREST, ni Storage, ni Realtime, ni Studio : le front ne parle à Supabase que pour se connecter (§5.4).
+- **Caddy** sert le front (fichiers statiques), `/api` vers le serveur Effect et `/auth/v1` vers Auth, sur la même origine.
+- **Clés** : Auth signe en ES256 ; le serveur lit ses clés publiques au démarrage. Le serveur se connecte en `postgres` et descend en `vet_app` dans chaque transaction, comme sur Supabase hébergé.
+- **Sauvegarde** quotidienne vérifiée de toute la base (comptes de connexion compris), 14 jours gardés sur le serveur.
+
 
 ## 12. Questions
 
@@ -259,10 +265,10 @@ Décision : **Railway** pour le serveur, **Supabase** pour la base et l'auth. Un
 | Q3 | Auth | Supabase Auth, Google seul |
 | Q4 | SQL | Effect (`@effect/sql-pg`) |
 | Q5 | Composants | shadcn/ui sur Tailwind v4 |
-| Q9 | Hébergement | Railway + Supabase |
+| Q9 | Hébergement | VPS netcup, Supabase auto-hébergé (§11) |
 | Q2 | Langue du code | Anglais |
 | Q12 | Migrations | Supabase CLI |
-| Q15 | Offre Supabase | Gratuite pour l'instant, à revoir avant les vraies cliniques |
+| Q15 | Offre Supabase | Sans objet : Supabase auto-hébergé sur le VPS (§11) |
 | Q11 | Scripts du monorepo | pnpm workspaces seul |
 | Q16 | Espagnol | Gardé, secondaire |
 | Q17 | Langues principales | Anglais principal et source des cartes (SPEC BAN-10), français important, espagnol secondaire |

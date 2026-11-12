@@ -1,0 +1,38 @@
+# Supabase Auth (GoTrue), the same version as the local stack. Google is the only way in (decision D7).
+# Secrets (database URL, JWT secret and signing keys, Google client) live in /etc/vetotrivia/auth.env.
+[Unit]
+Description=The Vet Rounds sign-in (Supabase Auth)
+Requires=vetotrivia-db.service
+After=vetotrivia-db.service
+
+[Container]
+ContainerName=vetotrivia-auth
+Pod=vetotrivia.pod
+Image=ghcr.io/supabase/gotrue:v2.197.0@sha256:839f529492d116b4e8b7777c953a27c381d34c15a744b1bcefde5eefaa1f9f9f
+Pull=never
+EnvironmentFile=/etc/vetotrivia/auth.env
+Environment=GOTRUE_API_HOST=0.0.0.0 GOTRUE_API_PORT=9999 GOTRUE_DB_DRIVER=postgres GOTRUE_DB_MAX_POOL_SIZE=10
+Environment=API_EXTERNAL_URL=https://vetotrivia.lol GOTRUE_SITE_URL=https://vetotrivia.lol GOTRUE_URI_ALLOW_LIST=https://vetotrivia.lol/**
+Environment=GOTRUE_JWT_ISSUER=https://vetotrivia.lol/auth/v1 GOTRUE_JWT_AUD=authenticated GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated
+Environment=GOTRUE_JWT_ADMIN_ROLES=service_role GOTRUE_JWT_EXP=3600 GOTRUE_JWT_VALID_METHODS=HS256,ES256
+Environment=GOTRUE_DISABLE_SIGNUP=false GOTRUE_EXTERNAL_EMAIL_ENABLED=false GOTRUE_EXTERNAL_PHONE_ENABLED=false
+Environment=GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED=false GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=false
+Environment=GOTRUE_EXTERNAL_GOOGLE_ENABLED=true GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=https://vetotrivia.lol/auth/v1/callback
+Environment=GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED=true GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL=10
+Environment=GOTRUE_RATE_LIMIT_HEADER=X-Forwarded-For GOTRUE_RATE_LIMIT_TOKEN_REFRESH=150 GOTRUE_LOG_LEVEL=info
+HealthCmd=wget --no-verbose --tries=1 --spider http://127.0.0.1:9999/health
+HealthInterval=30s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+DropCapability=ALL
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

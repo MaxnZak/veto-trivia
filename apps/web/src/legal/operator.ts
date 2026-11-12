@@ -17,8 +17,7 @@ export const OPERATOR = {
 
 /** The hosts, as French law asks the legal notice to name them. */
 export const HOSTS = [
-  { name: "Supabase Inc.", role: { en: "database and sign-in, EU region", fr: "base de données et connexion, région UE", es: "base de datos e inicio de sesión, región UE" }, site: "https://supabase.com", address: "[à compléter : adresse de Supabase Inc.]" },
-  { name: "Railway Corp.", role: { en: "application server, EU region", fr: "serveur de l’application, région UE", es: "servidor de la aplicación, región UE" }, site: "https://railway.com", address: "[à compléter : adresse de Railway Corp.]" },
+  { name: "netcup GmbH", role: { en: "server, database and sign-in, in Germany", fr: "serveur, base de données et connexion, en Allemagne", es: "servidor, base de datos e inicio de sesión, en Alemania" }, site: "https://www.netcup.com", address: "Daimlerstraße 25, 76185 Karlsruhe, Allemagne" },
 ] as const
 
 /** The date the texts were last changed, shown on each page. */

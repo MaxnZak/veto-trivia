@@ -89,6 +89,12 @@ pnpm check            # everything still passes
 | Tests fail on the server project | Docker must be running: the tests start their own throwaway database (`vet-rounds-test-db`) |
 | `pnpm dev:login` link expired | run `pnpm dev:login` again |
 
+## Production
+
+The app is live at **https://vetotrivia.lol**, on a VPS with self-hosted Supabase. To put a new
+version online: `pnpm check`, commit, then `deploy/deploy.sh` (only when Max asks). Everything
+about it (rollback, backups, administrators, Google sign-in) is in [`deploy/README.md`](deploy/README.md).
+
 ## Read first
 
 - What the product does: [`docs/spec/SPEC.md`](docs/spec/SPEC.md). Requirements

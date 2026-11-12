@@ -1,0 +1,17 @@
+# The Vet Rounds (vetotrivia.lol). Loopback only: Caddy serves the web app and proxies
+#   /api/*     -> 127.0.0.1:32241 (vetotrivia-api, port 4000 in the pod)
+#   /auth/v1/* -> 127.0.0.1:32240 (vetotrivia-auth, Supabase Auth, port 9999 in the pod)
+# Postgres (vetotrivia-db, 5432) is reachable only inside the pod.
+[Unit]
+Description=The Vet Rounds pod
+After=network-online.target
+Wants=network-online.target
+
+[Pod]
+PodName=vetotrivia
+Network=vetotrivia.network
+PublishPort=127.0.0.1:32240:9999
+PublishPort=127.0.0.1:32241:4000
+
+[Install]
+WantedBy=multi-user.target
