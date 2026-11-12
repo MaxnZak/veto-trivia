@@ -18,6 +18,8 @@ export class Profiles extends Context.Service<
   Profiles,
   {
     readonly me: (user: AuthUser) => Effect.Effect<Me>
+    /** The same, inside a transaction already opened with Db.asUser for this user. */
+    readonly profile: (user: AuthUser) => Effect.Effect<Me>
     readonly createPractice: (user: AuthUser, input: CreatePractice) => Effect.Effect<Me, Conflict>
     /** The Google identity and the membership go; the records stay with the practice under their name. */
     readonly deleteAccount: (user: AuthUser) => Effect.Effect<{ readonly status: "deleted" | "close_practice_first" }>
@@ -29,31 +31,33 @@ export class Profiles extends Context.Service<
       const sql = yield* SqlClient.SqlClient
       const db = yield* Db
 
+      /** Who is asking, in one query: run inside the caller's own transaction, so a handler can do its work in the same one. */
+      const profile = (user: AuthUser) =>
+        Effect.gen(function* () {
+          const [found] = yield* sql`select app_is_admin() as admin, m.practice_id, p.name as practice_name, p.country, p.time_zone, m.role, m.display_name,
+                       (extract(epoch from p.deletion_due_at) * 1000)::float8 as closing_at
+                  from (select 1) one
+                  left join (memberships m join practices p on p.id = m.practice_id) on m.user_id = app_user_id()`
+          const row = found && found["practice_id"] !== null ? yield* Schema.decodeUnknownEffect(Row)(found) : null
+          return {
+            userId: user.userId,
+            email: user.email,
+            isAdmin: found?.["admin"] === true,
+            membership: row && {
+              practiceId: row.practice_id,
+              practiceName: row.practice_name,
+              country: row.country,
+              timeZone: row.time_zone,
+              role: row.role,
+              displayName: row.display_name,
+              closingAt: row.closing_at,
+            },
+          } satisfies Me
+        }).pipe(Effect.orDie)
+
       const me = Effect.fn("Profiles.me")(function* (user: AuthUser) {
-        const rows = yield* db.asUser(
-          user.userId,
-          sql`select m.practice_id, p.name as practice_name, p.country, p.time_zone, m.role, m.display_name,
-                     (extract(epoch from p.deletion_due_at) * 1000)::float8 as closing_at
-                from memberships m join practices p on p.id = m.practice_id
-               where m.user_id = app_user_id()`,
-        )
-        const isAdmin = yield* db.asUser(user.userId, sql<{ admin: boolean }>`select app_is_admin() as admin`)
-        const row = rows[0] ? yield* Schema.decodeUnknownEffect(Row)(rows[0]) : null
-        return {
-          userId: user.userId,
-          email: user.email,
-          isAdmin: isAdmin[0]?.admin === true,
-          membership: row && {
-            practiceId: row.practice_id,
-            practiceName: row.practice_name,
-            country: row.country,
-            timeZone: row.time_zone,
-            role: row.role,
-            displayName: row.display_name,
-            closingAt: row.closing_at,
-          },
-        } satisfies Me
-      }, Effect.orDie)
+        return yield* db.asUser(user.userId, profile(user)).pipe(Effect.orDie)
+      })
 
       const createPractice = Effect.fn("Profiles.createPractice")(function* (user: AuthUser, input: CreatePractice) {
         const current = yield* me(user)
@@ -73,7 +77,7 @@ export class Profiles extends Context.Service<
         return { status: row?.status === "deleted" ? ("deleted" as const) : ("close_practice_first" as const) }
       })
 
-      return Profiles.of({ me, createPractice, deleteAccount })
+      return Profiles.of({ me, profile, createPractice, deleteAccount })
     }),
   )
 }
