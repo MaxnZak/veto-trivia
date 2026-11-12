@@ -2,6 +2,7 @@ import { createRootRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useAdminReports, useMe } from "@/api/queries"
 import { ConfirmProvider } from "@/components/confirm"
 import { LanguageSwitch } from "@/components/language-switch"
+import { PhoneMenu } from "@/components/phone-menu"
 import { SignOutButton } from "@/components/sign-out"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { useCpdAccount } from "@/cpd/account"
@@ -38,12 +39,12 @@ function Root() {
   return (
     <ConfirmProvider>
       <div className="min-h-dvh">
-        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 print:hidden">
-          <Link to={session ? "/home" : "/"} className="font-display text-2xl text-heading">
+        <header className="flex items-center gap-x-6 gap-y-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 print:hidden">
+          <Link to={session ? "/home" : "/"} className="font-display text-xl text-heading sm:text-2xl">
             {t("app.name")}
           </Link>
           {session && (
-            <nav className="flex flex-wrap items-center gap-5 text-[15px]" aria-label={t("app.name")}>
+            <nav className="flex flex-wrap items-center gap-5 text-[15px] max-sm:hidden" aria-label={t("app.name")}>
               <Link to="/setup" className={navLink}>
                 {t("home.play")}
               </Link>
@@ -62,7 +63,7 @@ function Root() {
           )}
           <span className="flex-1" />
           {isAdmin && (
-            <Link to="/admin" className={`${navLink} inline-flex items-center gap-2`}>
+            <Link to="/admin" className={`${navLink} inline-flex items-center gap-2 max-sm:hidden`}>
               {t("admin.title")}
               {unread > 0 && (
                 <span aria-hidden="true" className="inline-grid h-[22px] min-w-[22px] place-items-center rounded-full bg-card-red px-1.5 text-xs font-bold text-white">
@@ -71,9 +72,25 @@ function Root() {
               )}
             </Link>
           )}
-          <LanguageSwitch />
-          <ThemeSwitch />
-          {session && <SignOutButton compact />}
+          <span className="contents max-sm:hidden">
+            <LanguageSwitch />
+            <ThemeSwitch />
+            {session && <SignOutButton compact />}
+          </span>
+          <PhoneMenu
+            signedIn={!!session}
+            links={
+              session
+                ? [
+                    { to: "/setup", label: t("home.play") },
+                    { to: "/records", label: t("nav.records") },
+                    ...(me.data?.membership?.role === "owner" ? [{ to: "/practice" as const, label: t("nav.practice") }] : []),
+                    { to: "/account", label: t("nav.account") },
+                    ...(isAdmin ? [{ to: "/admin" as const, label: t("admin.title"), count: unread }] : []),
+                  ]
+                : []
+            }
+          />
         </header>
         <UpdateBanner />
         <NoticeBar />

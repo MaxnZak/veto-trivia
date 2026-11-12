@@ -168,7 +168,7 @@ function Stat({ label, value, hint, lead }: { readonly label: string; readonly v
   return (
     <Panel className="flex flex-col gap-1">
       <dt className="text-sm font-bold text-muted-foreground">{label}</dt>
-      <dd className={cn("font-display text-[2.5rem] leading-none tabular-nums text-heading", lead && "text-brass [.light_&]:text-[#8c7116]")}>{value}</dd>
+      <dd className={cn("font-display text-[1.75rem] leading-none tabular-nums text-heading sm:text-[2.5rem]", lead && "text-brass [.light_&]:text-[#8c7116]")}>{value}</dd>
       {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
     </Panel>
   )
