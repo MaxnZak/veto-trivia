@@ -1,7 +1,8 @@
 import { Fragment } from "react"
 import { BODY_AT, FACE_AT, FACE_SCALE, PLATES } from "@/game/dice-css"
 import { EYE } from "@/game/dice-look"
-import { sideFace, type DieSide } from "./die"
+import { isDifficulty, sideFace, type DieSide } from "./die"
+import { DISCIPLINE_ICON, GameIcon } from "./game-icon"
 
 /*
  * A die thrown, as a cube of CSS (SPEC TRV-12): the one that game/dice-css.ts
@@ -14,9 +15,27 @@ import { sideFace, type DieSide } from "./die"
  *   .die3d-body    per side, the die's body: its rim shows round the face,
  *                  and its bevel (.die3d-bevel) is turned to the light
  *   .die3d-face    per side, the face, a bevel's width proud of the body
+ *   .die3d-shade   over each body and each face, the dark of a plate turned
+ *                  away from the light
  *   .die3d-core    plain ivory inside, seen where three rounded corners meet
  * Nothing is placed here: everything is at rest, unseen, until it is played.
  */
+
+/**
+ * A face of the cube. The suit of a discipline is engraved by three copies of
+ * it (styles.css) rather than by the flat die's filters, which are slow to
+ * paint twelve times as a throw starts; the other faces have none.
+ */
+const cubeFace = (side: DieSide, size: number) =>
+  side === "choose" || isDifficulty(side) ? (
+    sideFace(side, size)
+  ) : (
+    <span className="die3d-engraved">
+      <GameIcon name={DISCIPLINE_ICON[side]} />
+      <GameIcon name={DISCIPLINE_ICON[side]} />
+      <GameIcon name={DISCIPLINE_ICON[side]} style={{ color: `var(--${side})` }} />
+    </span>
+  )
 
 /* Sheets across each axis, kept inside the body plates (which they would cut through). */
 const CORE = ["", "rotateY(90deg)", "rotateX(90deg)"].flatMap((turn) => [-0.3, 0.3].map((at) => ({ turn, at })))
@@ -33,9 +52,11 @@ export function DieCube({ sides, size }: { /** Its six faces; the first is the o
           <Fragment key={turn}>
             <div className="die3d-body" style={{ transform: `${turn} translateZ(${BODY_AT * size}px)` }}>
               <div className="die3d-bevel" />
+              <div className="die3d-shade" />
             </div>
             <div className="die-face die3d-face" style={{ transform: `${turn} translateZ(${FACE_AT * size}px) scale(${FACE_SCALE})` }}>
-              {sideFace(sides[i] ?? "choose", size)}
+              {cubeFace(sides[i] ?? "choose", size)}
+              <div className="die3d-shade" />
             </div>
           </Fragment>
         ))}

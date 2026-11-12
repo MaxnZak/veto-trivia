@@ -43,6 +43,8 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
   const compact = useCompact()
   const table = useRef<HTMLDivElement>(null)
   const lying = useRef<HTMLDivElement>(null)
+  // The time the dice lie there, then the time they take to leave, are CSS animations of an empty element (styles.css).
+  const clock = useRef<HTMLSpanElement>(null)
   const { stage, throws, plan, style, pack, onRead, onCleared } = usePhoneDice(state, compact, shown)
   const { landed, sides, names } = useDiceFaces(state, plan?.difficulty.count ?? 0)
   // three.js is built for a phone's table as it is for a tray, and given back when the table is left.
@@ -50,8 +52,8 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
 
   // On the table: until they are cleared; as indexes on the card, for as long as it waits to be drawn.
   const out = plan !== null && (stage === "shown" || stage === "clearing" || (stage === "cleared" && clear === "corners"))
-  useAfter(lying, "dice-beat", plan ? readMs(plan) : 0, stage === "shown" && throws, onRead)
-  useAfter(lying, "dice-clear", CLEAR_MS[clear], stage === "clearing" && throws, onCleared)
+  useAfter(clock, "dice-beat", plan ? readMs(plan) : 0, stage === "shown" && throws, onRead)
+  useAfter(clock, "dice-clear", CLEAR_MS[clear], stage === "clearing" && throws, onCleared)
 
   useLayoutEffect(() => onStage?.(stage), [stage, onStage])
   // Where each die goes to become an index: measured as the clearing starts, when the card is in its place.
@@ -86,6 +88,7 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
           className={cn("phone-dice flex w-full flex-col items-center gap-4", over && "absolute inset-x-0 top-0 z-10")}
           style={{ "--beat": `${readMs(plan)}ms`, "--clear": `${CLEAR_MS[clear]}ms`, "--to-k": INDEX.size / PHONE_DIE } as React.CSSProperties}
         >
+          <span ref={clock} className="motion-clock" />
           {/* The name of who plays: seen above the choices, and only taking its room over the card's own. */}
           <div className={cn("flex w-full justify-center", over && "invisible")}>
             <TurnStrip state={state} />

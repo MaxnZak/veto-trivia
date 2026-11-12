@@ -12,7 +12,8 @@ import { endMs, flatMs, HANDOVER_MS, type Flight, type Throw } from "../throw"
  * to the window, so it never makes the page any longer, and lets every click
  * through. Give it a new `key` for each throw.
  *
- * Its clock is a CSS animation of its own (`dice-clock` in styles.css): the
+ * Its clock is a CSS animation of its own (`dice-clock` in styles.css, on an
+ * empty element, so that it changes nothing the browser has to work out): the
  * flat dice it melts into appear by a CSS animation too, so both keep time
  * together, and the lab slows, holds and steps the throw like everything else.
  */
@@ -32,7 +33,7 @@ export function DiceFlight({ plan, sides, size, shown }: { readonly plan: Throw;
     })
     const flights: ReadonlyArray<readonly [Flight, ReadonlyArray<DieSide>]> = [...(plan.discipline ? [[plan.discipline, sides.discipline] as const] : []), [plan.difficulty, sides.difficulty]]
     if (!el || !play || at.length !== flights.length) return
-    const clock = el.getAnimations?.().find((a) => "animationName" in a && a.animationName === "dice-clock")
+    const clock = el.querySelector(".motion-clock")?.getAnimations?.().find((a) => "animationName" in a && a.animationName === "dice-clock")
     const began = performance.now()
     return play({
       host: el,
@@ -49,6 +50,7 @@ export function DiceFlight({ plan, sides, size, shown }: { readonly plan: Throw;
   if (over) return null
   return (
     <div ref={host} aria-hidden="true" className="dice-flight" style={{ "--end": `${end}ms`, "--fade": `${HANDOVER_MS}ms` } as React.CSSProperties}>
+      <span className="motion-clock" />
       {shown === "css" && plan.discipline && <DieCube sides={sides.discipline} size={size} />}
       {shown === "css" && <DieCube sides={sides.difficulty} size={size} />}
     </div>
