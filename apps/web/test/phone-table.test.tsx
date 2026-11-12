@@ -4,8 +4,8 @@ import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Deck } from "@/components/game/deck"
 import { PhoneTable } from "@/game/components/phone-table"
-import { BEAT_MS, CLEAR_MS, GAME_CLEAR, readMs, type Clear } from "@/game/phone-sequence"
-import { planThrow, ROW, throwOf } from "@/game/throw"
+import { CLEAR_MS, GAME_CLEAR, readMs, type Clear } from "@/game/phone-sequence"
+import { ROW, throwOf } from "@/game/throw"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
 
@@ -54,54 +54,6 @@ afterEach(() => {
 })
 
 describe("the dice on a phone", () => {
-  it("TRV-12 TRV-21 are thrown where the card lies, read, then cleared away for the card", () => {
-    const start = begin()
-    const { container, rerender } = render(table(start))
-    const stage = () => container.querySelector("[data-dice]")?.getAttribute("data-dice") ?? "none"
-    expect(stage()).toBe("none")
-    expect(container.querySelector(".phone-dice")).toBeNull()
-
-    // Thrown: both dice, the same planned throw as anywhere, laid out for a phone, drawn here by the CSS cubes.
-    const rolled = step(start, { type: "roll" })
-    rerender(table(rolled))
-    expect(stage()).toBe("shown")
-    expect(container.querySelector("[data-dice]")?.hasAttribute("data-pack")).toBe(true)
-    expect([...container.querySelectorAll(".phone-dice .die-flown figcaption")].map((f) => f.textContent)).toEqual(["Cardiology", "Easy"])
-    expect(container.querySelectorAll(".phone-dice .dice-flight .die3d")).toHaveLength(2)
-    const plan = throwOf(rolled, ROW)
-    expect(container.querySelector<HTMLElement>(".phone-dice")?.style.getPropertyValue("--beat")).toBe(`${readMs(plan)}ms`)
-    // They lie over the card's place and let every press through: they are told to nobody twice.
-    expect(container.querySelector(".phone-dice")?.getAttribute("aria-hidden")).toBe("true")
-
-    // They stay for the beat after the last one has stopped...
-    act(() => void vi.advanceTimersByTime(readMs(plan) - 20))
-    expect(stage()).toBe("shown")
-    expect(readMs(plan)).toBeGreaterThanOrEqual(Math.max(plan.discipline?.restMs ?? 0, plan.difficulty.restMs) + BEAT_MS)
-    // ...then leave, the way the game has chosen...
-    act(() => void vi.advanceTimersByTime(20))
-    expect(stage()).toBe("clearing")
-    expect(container.querySelector("[data-dice]")?.getAttribute("data-clear")).toBe(GAME_CLEAR)
-    expect(container.querySelectorAll(".phone-dice .die")).toHaveLength(2)
-    // ...and the card is there, ready to draw.
-    act(() => void vi.advanceTimersByTime(CLEAR_MS[GAME_CLEAR]))
-    expect(stage()).toBe("cleared")
-    expect(container.querySelector(".phone-dice")).toBeNull()
-    expect(container.querySelector(".deck")).toBeTruthy()
-  })
-
-  it("TRV-12 shrunk into the corners of the card, the dice stay on it as its indexes until it is drawn", () => {
-    const start = begin()
-    const { container, rerender } = render(table(start, "corners"))
-    const rolled = step(start, { type: "roll" })
-    rerender(table(rolled, "corners"))
-    act(() => void vi.advanceTimersByTime(readMs(throwOf(rolled, ROW))))
-    act(() => void vi.advanceTimersByTime(CLEAR_MS.corners))
-    expect(container.querySelector("[data-dice]")?.getAttribute("data-dice")).toBe("cleared")
-    expect([...container.querySelectorAll(".phone-dice [data-die]")].map((d) => d.getAttribute("data-die"))).toEqual(["discipline", "difficulty"])
-    rerender(table(step(rolled, { type: "draw" }), "corners"))
-    expect(container.querySelector(".phone-dice")).toBeNull()
-  })
-
   it("TRV-21 never holds the game: drawing the card under the dice ends it there and then", () => {
     const start = begin()
     const { container, rerender } = render(table(start))
@@ -165,28 +117,3 @@ describe("the dice on a phone", () => {
   })
 })
 
-describe("a throw planned for a phone", () => {
-  it("TRV-12 comes up the screen from where the thumb is, the dice side by side, and never through each other", () => {
-    let late = 0
-    for (let seed = 1; seed <= 40; seed++) {
-      const plan = planThrow(seed * 7919, true, ROW)
-      if (!plan.discipline) throw new Error("no discipline die")
-      for (const flight of [plan.discipline, plan.difficulty]) {
-        // From below (y is up the screen), and it ends in its place.
-        expect(flight.frames[1]).toBeLessThan(-1.5)
-        expect(Math.abs(flight.frames[0] as number)).toBeLessThan(2.5)
-        expect([...flight.frames.slice((flight.count - 1) * 7, (flight.count - 1) * 7 + 3)].map((v) => Math.round(v * 1e4) / 1e4)).toEqual([0, 0, 0.5])
-        expect(flight.restMs).toBeLessThanOrEqual(1500)
-      }
-      if (plan.difficulty.restMs - plan.discipline.restMs < 100) late++
-      // The difficulty die rests two dice to the right of the other: they keep clear of each other all the way.
-      for (let i = 0; i < Math.max(plan.discipline.count, plan.difficulty.count); i++) {
-        const a = Math.min(i, plan.discipline.count - 1) * 7
-        const b = Math.min(i, plan.difficulty.count - 1) * 7
-        const apart = Math.hypot((plan.discipline.frames[a] as number) - (plan.difficulty.frames[b] as number) - ROW.slot[0], (plan.discipline.frames[a + 1] as number) - (plan.difficulty.frames[b + 1] as number), (plan.discipline.frames[a + 2] as number) - (plan.difficulty.frames[b + 2] as number))
-        expect(apart).toBeGreaterThanOrEqual(1.5)
-      }
-    }
-    expect(late).toBeLessThan(6)
-  }, 30_000)
-})

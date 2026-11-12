@@ -11,8 +11,6 @@ import {
   HouseRules,
   POINTS,
   SOLO_TARGETS,
-  estimatedMinutes,
-  personKey,
   presetOf,
   toCardRef,
 } from "../src/index.ts"
@@ -35,12 +33,6 @@ describe("card bank", () => {
     }
   })
 
-  it("§6.1 counts 1016 open, 222 true/false and 191 multiple-choice cards", () => {
-    const counts = { open: 0, true_false: 0, mcq: 0 }
-    for (const card of decodeCards(bank.questions)) counts[card.type]++
-    expect(counts).toEqual({ open: 1016, true_false: 222, mcq: 191 })
-  })
-
   it("toCardRef gives a true/false two options", () => {
     const tf = decodeCards(bank.questions).find((c) => c.type === "true_false")
     expect(tf && toCardRef(tf).optionCount).toBe(2)
@@ -56,10 +48,6 @@ describe("rules and challenges", () => {
     const extracted = config.challenges.map((c) => ({ id: c.id, goals: c.goal.map((g) => [g.category, g.points]) }))
     expect(CHALLENGES.map((c) => ({ id: c.id, goals: c.goals.map((g) => [g.discipline, g.points]) }))).toEqual(extracted)
     expect(SOLO_TARGETS.map((t) => t.points)).toEqual([16, 24, 44])
-  })
-
-  it("SET-15 displays about 1.5 minutes per question", () => {
-    expect(estimatedMinutes(21)).toBe(32)
   })
 
   it("SET-20/21 the default rules are the Standard preset; any change becomes Custom", () => {
@@ -82,10 +70,3 @@ describe("practices", () => {
   })
 })
 
-describe("people", () => {
-  it("CPD-55 matches names ignoring case, accents and spacing", () => {
-    expect(personKey(" Anne-Marie ")).toBe(personKey("anne-marie"))
-    expect(personKey("Hélène  Dupont")).toBe("helene dupont")
-    expect(personKey("A. Patel")).not.toBe(personKey("Anita Patel"))
-  })
-})

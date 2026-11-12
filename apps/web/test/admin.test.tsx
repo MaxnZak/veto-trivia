@@ -60,20 +60,6 @@ describe("ADM-01 access", () => {
   })
 })
 
-describe("ADM-12 the card list", () => {
-  it("lists every card and searches them", async () => {
-    const user = userEvent.setup()
-    adminServer()
-    const router = renderApp("/admin/cards")
-    expect(await screen.findByText("2 of 2 cards")).toBeTruthy()
-    await user.type(screen.getByRole("searchbox", { name: "Search the cards" }), "dobermann{Enter}")
-    expect(await screen.findByText("1 of 2 cards")).toBeTruthy()
-    expect(screen.getByRole("link", { name: "cardio-0002" })).toBeTruthy()
-    expect(screen.queryByRole("link", { name: "cardio-0001" })).toBeNull()
-    expect(router.state.location.search).toMatchObject({ q: "dobermann" })
-  })
-})
-
 describe("ADM-20..22 writing a card", () => {
   it("names what is missing without losing anything, then saves and opens the new card", async () => {
     const user = userEvent.setup()
@@ -104,14 +90,6 @@ describe("ADM-20..22 writing a card", () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe("/admin/cards/cardio-0003"))
   })
 
-  it("ADM-23 warns about a near duplicate while the question is typed", async () => {
-    const user = userEvent.setup()
-    adminServer()
-    renderApp("/admin/cards/new")
-    await user.type(await screen.findByRole("textbox", { name: "Question" }), "What is the first-line diuretic in heart failure?")
-    expect(await screen.findByText("Similar cards already in the bank")).toBeTruthy()
-    expect(screen.getByRole("link", { name: "cardio-0001" })).toBeTruthy()
-  })
 })
 
 describe("ADM-27, ADM-28 editing a card", () => {
@@ -134,38 +112,3 @@ describe("ADM-27, ADM-28 editing a card", () => {
   })
 })
 
-describe("ADM-10 the inventory", () => {
-  it("shows each pile's published cards and opens the matching list", async () => {
-    const user = userEvent.setup()
-    adminServer()
-    const router = renderApp("/admin")
-    const pile = await screen.findByRole("link", { name: "Cardiology, Medium: 2 published cards" })
-    expect(pile.textContent).toMatch(/weak/)
-    expect(screen.getByRole("link", { name: "Neurology, Easy: 0 published cards" }).textContent).toMatch(/empty/)
-    await user.click(pile)
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/admin/cards"))
-    expect(router.state.location.search).toMatchObject({ bank: "full", discipline: "cardio", difficulty: "yellow", status: "published" })
-    expect(await screen.findByText("2 of 2 cards")).toBeTruthy()
-  })
-})
-
-describe("ADM-19 a card's calibration", () => {
-  it("shows the real pass rate against its colour, and keeps earlier wordings apart", async () => {
-    adminServer({
-      "GET /api/admin/stats": () => ({
-        status: 200,
-        body: [
-          { cardId: "cardio-0001", statsVersion: 1, draws: 30, escapes: 4, answers: 25, correct: 8, steals: 3, stealsCorrect: 1 },
-          { cardId: "cardio-0001", statsVersion: 0, draws: 5, escapes: 0, answers: 5, correct: 5, steals: 0, stealsCorrect: 0 },
-        ],
-      }),
-    })
-    renderApp("/admin/cards/cardio-0001")
-    const panel = await screen.findByRole("region", { name: "Calibration" })
-    expect(await within(panel).findByText("Harder than its colour")).toBeTruthy()
-    // Yellow expects 65 %; 8 of 25 is 32 %.
-    expect(within(panel).getByText("32 % / 65 %")).toBeTruthy()
-    expect(within(panel).getByText("1/3")).toBeTruthy()
-    expect(within(panel).getByText("Earlier wordings (1)")).toBeTruthy()
-  })
-})

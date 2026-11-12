@@ -22,9 +22,30 @@ browser ─ https://vetotrivia.lol ─ Caddy ┬─ /            static web app 
 | DNS | Porkbun: A/AAAA for `vetotrivia.lol` and `www` → the VPS |
 | Firewall | UFW: the pod network `10.89.12.0/24` may reach its own DNS and HTTPS on the internet (Google sign-in), never private ranges |
 
+## Continuous integration and deployment
+
+Every push and pull request runs `.github/workflows/ci.yml` on GitHub's runners: one job, `pnpm check`
+(about two minutes, inside the free minutes of a private repository). A newer push cancels the older run.
+Changes to Markdown files alone run nothing.
+
+On `main`, once the check passes, the `deploy` job runs on the VPS's own runner (`vetotrivia-runner`,
+user `vetotrivia-ci`, no sudo, free and fast). It only leaves the commit archive in
+`/home/vetotrivia-ci/deploy-requests`; `vetotrivia-deploy.path` then starts the root service, which checks the
+request and runs the installed `release.sh` (same steps as below). Its log comes back in the job.
+
+- A commit that changes the host side (`deploy/quadlet`, `caddy`, `systemd`, `vps`, `db`, `ci`,
+  `healthcheck.mjs`) is refused by the deploy job: an operator applies it once with `deploy/deploy.sh`,
+  then CD takes over again.
+- Releases reuse the dependency layer of the image, so a deploy without a new dependency takes seconds
+  plus the web build.
+- Anyone who can push to the repository can deploy: keep write access to trusted people.
+- The runner was registered once with `deploy/vps/setup-runner.sh` and a registration token from the
+  repository owner (Settings → Actions → Runners → New self-hosted runner).
+
 ## Deploy a new version
 
-From a clean, committed `main`, at the repository root:
+Normally a push to `main` deploys (see above). By hand, for host-side changes, from a clean,
+committed `main`, at the repository root:
 
 ```sh
 pnpm check

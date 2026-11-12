@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { AdminCard } from "@vet-rounds/api"
 import { describe, expect, it } from "vitest"
 import { aligned, newDraft, withType } from "@/admin/draft"

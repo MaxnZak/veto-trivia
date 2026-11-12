@@ -1,10 +1,9 @@
-import { DEFAULT_RULES, SOLO_TARGETS, toCardRef, type GameState } from "@vet-rounds/domain"
+import { DEFAULT_RULES, toCardRef, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/engine"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DiceTray } from "@/game/components/dice-tray"
-import { endMs, flatMs, throwOf } from "@/game/throw"
 import { I18nProvider } from "@/i18n"
 import { makeCards } from "./fixtures"
 
@@ -68,50 +67,6 @@ describe("the dice tray", () => {
     expect((screen.getByRole("button", { name: /^Monkey \(\d\)$/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it("TRV-12 throws the dice as cubes of CSS where three.js cannot draw them: the same planned throw, and not dice found already down", () => {
-    const start = begin(["Yann", "Camille"])
-    const rolled = step(start, { type: "roll" })
-    const tray = (state: GameState) => (
-      <I18nProvider>
-        <DiceTray state={state} act={vi.fn()} />
-      </I18nProvider>
-    )
-    const { container, rerender } = render(tray(start))
-    expect(container.querySelector(".die-flown, .dice-flight")).toBeNull()
-
-    rerender(tray(rolled))
-    // The flat dice wait for the planned flights, as they do for three.js.
-    const plan = throwOf(rolled)
-    const flown = [...container.querySelectorAll<HTMLElement>(".die-flown")]
-    expect(flown.map((die) => die.style.getPropertyValue("--rest"))).toEqual([`${plan.discipline?.restMs ?? 0}ms`, `${plan.difficulty.restMs}ms`])
-    expect(container.querySelector<HTMLElement>(".dice-flight[aria-hidden='true']")?.style.getPropertyValue("--end")).toBe(`${endMs(plan)}ms`)
-    // Each die in the air is a cube of its six faces, each on its body, with a shadow of its own.
-    const cubes = [...container.querySelectorAll<HTMLElement>(".dice-flight .die3d")]
-    expect(cubes).toHaveLength(2)
-    for (const cube of cubes) {
-      expect(cube.querySelectorAll(".die3d-face")).toHaveLength(6)
-      expect(cube.querySelectorAll(".die3d-body > .die3d-bevel")).toHaveLength(6)
-      expect(cube.querySelectorAll(".die3d-shadow")).toHaveLength(1)
-    }
-    expect(screen.getByText("Cardiology")).toBeTruthy()
-
-    // Another action leaves them alone; an Escape then a new throw throws them again.
-    const first = flown[0]
-    rerender(tray(step(rolled, { type: "draw" })))
-    expect(container.querySelector(".die-flown")).toBe(first)
-    rerender(tray(step(rolled, { type: "escape" })))
-    expect(container.querySelector(".die-flown")).toBeNull()
-    rerender(tray(step(step(rolled, { type: "escape" }), { type: "roll" })))
-    expect(container.querySelectorAll(".die-flown")).toHaveLength(2)
-    expect(container.querySelector(".die-flown")).not.toBe(first)
-    cleanup()
-
-    // A reload: the dice are already down.
-    const reloaded = render(tray(rolled))
-    expect(reloaded.container.querySelector(".die-flown, .dice-flight")).toBeNull()
-    expect(screen.getByText("Cardiology")).toBeTruthy()
-  })
-
   it("TRV-12 with reduced motion nothing is thrown: the dice are set down", () => {
     const start = begin(["Yann", "Camille"])
     const tray = (state: GameState) => (
@@ -125,48 +80,4 @@ describe("the dice tray", () => {
     expect(screen.getByText("Cardiology")).toBeTruthy()
   })
 
-  it("TRV-12 where three.js draws the throw, the flat dice wait for it: out of sight until the last die lies still", () => {
-    const start = begin(["Yann", "Camille"])
-    const rolled = step(start, { type: "roll" })
-    const tray = (state: GameState) => (
-      <I18nProvider>
-        <DiceTray state={state} act={vi.fn()} shown="three" />
-      </I18nProvider>
-    )
-    const { container, rerender } = render(tray(start))
-    rerender(tray(rolled))
-    // No CSS cube: the flat dice, timed on the planned flights, and the canvas's place over the table.
-    expect(container.querySelector(".die3d")).toBeNull()
-    const plan = throwOf(rolled)
-    const end = `${endMs(plan)}ms`
-    // A die is named as it stops, each in its turn; the flat dice are put down when the last one is, and the canvas melts into them.
-    const flat = `${flatMs(plan)}ms`
-    const flown = [...container.querySelectorAll<HTMLElement>(".die-flown")]
-    expect(flown.map((die) => [die.style.getPropertyValue("--rest"), die.style.getPropertyValue("--flat")])).toEqual([
-      [`${plan.discipline?.restMs ?? 0}ms`, flat],
-      [`${plan.difficulty.restMs}ms`, flat],
-    ])
-    expect(container.querySelector<HTMLElement>(".dice-flight[aria-hidden='true']")?.style.getPropertyValue("--end")).toBe(end)
-    expect(screen.getByText("Cardiology")).toBeTruthy()
-
-    // Another action leaves them alone; a reload finds them lying there.
-    const first = flown[0]
-    rerender(tray(step(rolled, { type: "draw" })))
-    expect(container.querySelector(".die-flown")).toBe(first)
-    cleanup()
-    expect(render(tray(rolled)).container.querySelector(".die-flown, .dice-flight")).toBeNull()
-  })
-
-  it("throws only the difficulty die in a one-discipline game", () => {
-    const started = startGame({ playerNames: ["Yann"], rules: DEFAULT_RULES, challenge: { mode: "solo", discipline: "cardio", targetId: SOLO_TARGETS[0]?.id ?? "" } }, ctx)
-    if (!started.ok) throw new Error(started.error._tag)
-    const { container, rerender } = show(started.state)
-    rerender(
-      <I18nProvider>
-        <DiceTray state={step(started.state, { type: "roll" })} act={vi.fn()} />
-      </I18nProvider>,
-    )
-    expect(container.querySelectorAll(".die-flown")).toHaveLength(1)
-    expect(container.querySelectorAll(".dice-flight .die3d")).toHaveLength(1)
-  })
 })

@@ -92,7 +92,7 @@ pnpm check            # everything still passes
 ## Production
 
 The app is live at **https://vetotrivia.lol**, on a VPS with self-hosted Supabase. To put a new
-version online: `pnpm check`, commit, then `deploy/deploy.sh` (only when Max asks). Everything
+version online: `pnpm check`, commit, push `main` (only when Max asks): CI checks it and deploys it. Everything
 about it (rollback, backups, administrators, Google sign-in) is in [`deploy/README.md`](deploy/README.md).
 
 ## Read first

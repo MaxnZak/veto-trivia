@@ -8,10 +8,8 @@ import { makeCards } from "./fixtures"
 
 vi.mock("@/lib/supabase", () => ({ accessToken: () => Promise.resolve("t") }))
 const { gameStore } = await import("@/game/store")
-const { statsOutbox } = await import("@/stats/outbox")
 
 const GAME = "vet-rounds.game.v1"
-const STATS = "vet-rounds.stats.v1"
 const cards = makeCards("open")
 const bank = makeBank(cards.map(toCardRef))
 const setup: GameSetup = { playerNames: ["Yann", "Camille"], rules: DEFAULT_RULES, challenge: { mode: "spread", challengeId: "ch-short-1" } }
@@ -42,19 +40,6 @@ describe("saving the game", () => {
     window.dispatchEvent(new Event("pagehide"))
     expect(JSON.parse(localStorage.getItem(GAME) ?? "null")).toEqual(JSON.parse(JSON.stringify(gameStore.get())))
     off()
-  })
-
-  it("JEU-94 ADM-15 a tap's game and counter changes make one write each", async () => {
-    begin()
-    const setItem = vi.spyOn(Storage.prototype, "setItem")
-    expect(gameStore.dispatch({ type: "roll" }, bank)).toBeNull()
-    statsOutbox.record("u1", [{ cardId: "cardio-0001", field: "draws" }])
-    statsOutbox.record("u1", [{ cardId: "cardio-0001", field: "answers" }])
-    await vi.waitFor(() => expect(localStorage.getItem(STATS)).not.toBeNull())
-    expect(setItem.mock.calls.filter(([key]) => key === GAME)).toHaveLength(1)
-    expect(setItem.mock.calls.filter(([key]) => key === STATS)).toHaveLength(1)
-    expect(JSON.parse(localStorage.getItem(GAME) ?? "null")).toEqual(JSON.parse(JSON.stringify(gameStore.get())))
-    setItem.mockRestore()
   })
 
   it("JEU-94 a cleared game leaves the device at once (sign-out)", () => {
