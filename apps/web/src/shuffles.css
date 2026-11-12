@@ -5,7 +5,7 @@
  * They are seen in perspective, as the dice are while they fly: for the time
  * of a shuffle the pack is looked at from the side of the table (the whole
  * pack leans back, about its near edge, so nothing of it comes any nearer the
- * player's name above it), and the cards have a height above the felt (--h).
+ * player's name above it), and the cards have a height above the felt.
  * A card higher up is drawn nearer the eye, further up the table, and casts
  * a wider, softer shadow. Then the pack is squared, every card back down at
  * no height, and the eye rises to straight above it: the last frame is the
@@ -15,17 +15,16 @@
  * (-1 left, 1 right), --packet (two cards each) and, for the wash, where it
  * lies once spread. The pack carries --ms (how long its shuffle lasts) and
  * what shortens the travel on a phone: --spread, --reach, --rise (the
- * heights), --tilt and --eye (how far back the eye leans, and how far it is).
- * Only transforms, heights and shadows move, never the layout. With reduced
- * motion there are no loose cards at all, and the pack never leans.
+ * heights), --tilt and --eye (how far back the eye leans, and how far it is),
+ * and --top: about how high its cards go, in pixels.
+ *
+ * Only transforms and opacities move, never the layout, and nothing is painted
+ * again while a shuffle plays (it has to stay smooth on a phone and on a
+ * television): a card's height is its own `translate` along z, and its shadow
+ * is two pictures painted once, which slide out from under it and fade into
+ * each other as it rises. With reduced motion there are no loose cards at
+ * all, and the pack never leans.
  */
-
-/* A length the browser can animate: a card's height above the felt, which both lifts it and spreads its shadow. */
-@property --h {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
 
 @layer components {
   /*
@@ -48,16 +47,94 @@
         deck-lean calc(var(--ms) - 320ms) var(--ease) backwards,
         deck-rise 320ms cubic-bezier(0.45, 0, 0.3, 1) calc(var(--ms) - 320ms);
     }
-    /* The shadow is the card's own, thrown further down the table the higher the card is: seen from the side, that is where the felt under it shows. */
+    /*
+     * The heights a card is at, in pixels: in the pack, in a packet, in the
+     * air, spread on the felt, picked up, lifted in the hand. --far-* is how
+     * far up that is, from 0 (low: --low and under, a card on others) to 1
+     * (as high as the shuffle goes).
+     */
     .deck-shuffle > .deck-card {
-      border-radius: 1.5rem;
-      translate: 0 0 var(--h);
-      box-shadow: 0 calc(var(--h) * 0.75) calc(var(--h) * 0.5) calc(var(--h) * -0.06) rgb(0 0 0 / 0.36);
+      --stack: calc(var(--j) * 2);
+      --cut: calc(var(--packet) * 4);
+      --air: calc(var(--hop, 64) * var(--rise));
+      --lain: calc(var(--j) * 0.75);
+      --gathered: calc((22 + var(--j) * 3) * var(--rise));
+      --lifted: calc((150 + var(--j) * 5) * var(--rise));
+      --low: calc(var(--top) * var(--rise) / 4);
+      --far-stack: clamp(0, (var(--stack) - var(--low)) / (var(--low) * 3), 1);
+      --far-cut: clamp(0, (var(--cut) - var(--low)) / (var(--low) * 3), 1);
+      --far-air: clamp(0, (var(--air) - var(--low)) / (var(--low) * 3), 1);
+      --far-lain: clamp(0, (var(--lain) - var(--low)) / (var(--low) * 3), 1);
+      --far-gathered: clamp(0, (var(--gathered) - var(--low)) / (var(--low) * 3), 1);
+      --far-lifted: clamp(0, (var(--lifted) - var(--low)) / (var(--low) * 3), 1);
+    }
+    /*
+     * The shadow is the card's own shape, thrown further down the table the
+     * higher the card is (three quarters of its height): seen from the side,
+     * that is where the felt under it shows. The higher, the softer. A blur
+     * that changes is painted again at every frame, so there are two shadows
+     * painted once, behind the card, and each keyframe of a height (-h) has
+     * one for them (-s): where the shadow is (--y-*) and how much of each
+     * shows (--o-*).
+     *   ::after   the close one, of a card lying on others: as sharp and as
+     *             far as it is in the pack. Only its lower edge ever shows,
+     *             so it is only the foot of the card.
+     *   ::before  the soft one, of a card in the air: as soft as at the top
+     *             of the shuffle. A box drawn in by --soft whose shadow
+     *             spreads as far back out is the card's outline, blurred.
+     * At no height there is neither.
+     */
+    .deck-shuffle > .deck-card::before,
+    .deck-shuffle > .deck-card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      opacity: 0;
+    }
+    .deck-shuffle > .deck-card::after {
+      inset: auto 0 0;
+      height: 3rem;
+      border-radius: 0 0 1.5rem 1.5rem;
+      box-shadow: 0 calc(var(--stack) * 0.75px) calc(var(--stack) * 0.5px) calc(var(--stack) * -0.06px) rgb(0 0 0 / 0.36);
+      --y-none: calc(var(--stack) * -0.75px);
+      --y-stack: 0px;
+      --y-cut: calc((var(--cut) - var(--stack)) * 0.75px);
+      --y-air: calc((var(--air) - var(--stack)) * 0.75px);
+      --y-lain: calc((var(--lain) - var(--stack)) * 0.75px);
+      --y-gathered: calc((var(--gathered) - var(--stack)) * 0.75px);
+      --y-lifted: calc((var(--lifted) - var(--stack)) * 0.75px);
+      --o-stack: calc(1 - var(--far-stack));
+      --o-cut: calc(1 - var(--far-cut));
+      --o-air: calc(1 - var(--far-air));
+      --o-lain: calc(1 - var(--far-lain));
+      --o-gathered: calc(1 - var(--far-gathered));
+      --o-lifted: calc(1 - var(--far-lifted));
+    }
+    .deck-shuffle > .deck-card::before {
+      --soft: calc(var(--top) * var(--rise) * 0.5px);
+      inset: var(--soft);
+      border-radius: calc(1.5rem - var(--soft));
+      background: rgb(0 0 0 / 0.36);
+      box-shadow: 0 0 var(--soft) var(--soft) rgb(0 0 0 / 0.36);
+      --y-none: 0px;
+      --y-stack: calc(var(--stack) * 0.75px);
+      --y-cut: calc(var(--cut) * 0.75px);
+      --y-air: calc(var(--air) * 0.75px);
+      --y-lain: calc(var(--lain) * 0.75px);
+      --y-gathered: calc(var(--gathered) * 0.75px);
+      --y-lifted: calc(var(--lifted) * 0.75px);
+      --o-stack: var(--far-stack);
+      --o-cut: var(--far-cut);
+      --o-air: var(--far-air);
+      --o-lain: var(--far-lain);
+      --o-gathered: var(--far-gathered);
+      --o-lifted: var(--far-lifted);
     }
 
     /* Riffle, 1.3 s: the cut (260 ms), then the cards fall back one by one, alternately from each side (from 300 ms, 60 ms apart, 260 ms each), and the pack is squared. */
     .deck-riffle {
       --ms: 1300ms;
+      --top: 64;
     }
     .deck-riffle > .deck-card {
       animation:
@@ -66,6 +143,13 @@
         deck-riffle 260ms cubic-bezier(0.3, 0, 0.3, 1) calc(300ms + var(--j) * 60ms) forwards,
         deck-hop-h 260ms calc(300ms + var(--j) * 60ms) forwards,
         deck-square 240ms ease-in calc(var(--ms) - 300ms) forwards;
+    }
+    .deck-riffle > .deck-card::before,
+    .deck-riffle > .deck-card::after {
+      animation:
+        deck-cut-s 260ms var(--ease) both,
+        deck-hop-s 260ms calc(300ms + var(--j) * 60ms) forwards,
+        deck-square-s 240ms ease-in calc(var(--ms) - 300ms) forwards;
     }
 
     /*
@@ -78,7 +162,8 @@
      */
     .deck-bridge {
       --ms: 1400ms;
-      --hop: 26px;
+      --hop: 26;
+      --top: 26;
     }
     .deck-bridge > .deck-card {
       transform-origin: calc(50% + var(--side) * 50%) 50%;
@@ -91,20 +176,33 @@
         deck-bridge-fall 190ms cubic-bezier(0.4, 0, 0.6, 1) calc(990ms + var(--j) * 10ms) forwards,
         deck-square 220ms ease-in calc(var(--ms) - 380ms) forwards;
     }
+    .deck-bridge > .deck-card::before,
+    .deck-bridge > .deck-card::after {
+      animation:
+        deck-cut-s 220ms var(--ease) both,
+        deck-hop-s 205ms calc(240ms + var(--j) * 45ms) forwards,
+        deck-square-s 220ms ease-in calc(var(--ms) - 380ms) forwards;
+    }
 
     /* Wash, 1.4 s: spread on the felt (to 24 %), swirled round the pack (to 66 %), picked up, gathered and squared. Each card a touch after the one below. */
     .deck-wash {
       --ms: 1400ms;
+      --top: 43;
     }
     .deck-wash > .deck-card {
       animation:
         deck-wash 1180ms calc(var(--j) * 14ms) both,
         deck-wash-h 1180ms calc(var(--j) * 14ms) both;
     }
+    .deck-wash > .deck-card::before,
+    .deck-wash > .deck-card::after {
+      animation: deck-wash-s 1180ms calc(var(--j) * 14ms) both;
+    }
 
     /* Overhand, 1.3 s: the pack is lifted well clear of the felt (220 ms), then dropped back two cards at a time, 190 ms apart, the last ones on top. */
     .deck-overhand {
       --ms: 1300ms;
+      --top: 170;
     }
     .deck-overhand > .deck-card {
       animation:
@@ -113,6 +211,13 @@
         deck-drop 190ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(240ms + var(--packet) * 190ms) forwards,
         deck-drop-h 190ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(240ms + var(--packet) * 190ms) forwards,
         deck-square 200ms ease-in calc(var(--ms) - 280ms) forwards;
+    }
+    .deck-overhand > .deck-card::before,
+    .deck-overhand > .deck-card::after {
+      animation:
+        deck-lift-s 220ms var(--ease) both,
+        deck-drop-s 190ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(240ms + var(--packet) * 190ms) forwards,
+        deck-square-s 200ms ease-in calc(var(--ms) - 280ms) forwards;
     }
   }
 }
@@ -136,33 +241,65 @@
   }
 }
 
-/* Heights shared by the shuffles. A pack is its cards one on another; cut in two, each packet is half as high. */
+/* Heights shared by the shuffles, each twice: the card's (-h, and deck-square) and its shadows' (-s). A pack is its cards one on another; cut in two, each packet is half as high. */
 @keyframes deck-cut-h {
   from {
-    --h: calc(var(--j) * 2px);
+    translate: 0 0 calc(var(--stack) * 1px);
   }
   to {
-    --h: calc(var(--packet) * 4px);
+    translate: 0 0 calc(var(--cut) * 1px);
+  }
+}
+@keyframes deck-cut-s {
+  from {
+    translate: 0 var(--y-stack);
+    opacity: var(--o-stack);
+  }
+  to {
+    translate: 0 var(--y-cut);
+    opacity: var(--o-cut);
   }
 }
 /* A card leaves its packet, hops (--hop high) and lands on the pile, on the cards that landed before it. */
 @keyframes deck-hop-h {
   from {
-    --h: calc(var(--packet) * 4px);
+    translate: 0 0 calc(var(--cut) * 1px);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
   }
   50% {
-    --h: calc(var(--hop, 64px) * var(--rise));
+    translate: 0 0 calc(var(--air) * 1px);
     animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
   }
   to {
-    --h: calc(var(--j) * 2px);
+    translate: 0 0 calc(var(--stack) * 1px);
+  }
+}
+@keyframes deck-hop-s {
+  from {
+    translate: 0 var(--y-cut);
+    opacity: var(--o-cut);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  50% {
+    translate: 0 var(--y-air);
+    opacity: var(--o-air);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  to {
+    translate: 0 var(--y-stack);
+    opacity: var(--o-stack);
   }
 }
 /* The pack is squared: pressed down to the one card it is drawn as. It starts from whatever height the card has. */
 @keyframes deck-square {
   to {
-    --h: 0px;
+    translate: 0 0 0px;
+  }
+}
+@keyframes deck-square-s {
+  to {
+    translate: 0 var(--y-none);
+    opacity: 0;
   }
 }
 
@@ -261,17 +398,36 @@
 }
 @keyframes deck-wash-h {
   from {
-    --h: calc(var(--j) * 2px);
+    translate: 0 0 calc(var(--stack) * 1px);
   }
   24%,
   66% {
-    --h: calc(var(--j) * 0.75px);
+    translate: 0 0 calc(var(--lain) * 1px);
   }
   84% {
-    --h: calc((22px + var(--j) * 3px) * var(--rise));
+    translate: 0 0 calc(var(--gathered) * 1px);
   }
   to {
-    --h: 0px;
+    translate: 0 0 0px;
+  }
+}
+@keyframes deck-wash-s {
+  from {
+    translate: 0 var(--y-stack);
+    opacity: var(--o-stack);
+  }
+  24%,
+  66% {
+    translate: 0 var(--y-lain);
+    opacity: var(--o-lain);
+  }
+  84% {
+    translate: 0 var(--y-gathered);
+    opacity: var(--o-gathered);
+  }
+  to {
+    translate: 0 var(--y-none);
+    opacity: 0;
   }
 }
 
@@ -286,10 +442,20 @@
 }
 @keyframes deck-lift-h {
   from {
-    --h: calc(var(--j) * 2px);
+    translate: 0 0 calc(var(--stack) * 1px);
   }
   to {
-    --h: calc((150px + var(--j) * 5px) * var(--rise));
+    translate: 0 0 calc(var(--lifted) * 1px);
+  }
+}
+@keyframes deck-lift-s {
+  from {
+    translate: 0 var(--y-stack);
+    opacity: var(--o-stack);
+  }
+  to {
+    translate: 0 var(--y-lifted);
+    opacity: var(--o-lifted);
   }
 }
 @keyframes deck-drop {
@@ -302,9 +468,19 @@
 }
 @keyframes deck-drop-h {
   from {
-    --h: calc((150px + var(--j) * 5px) * var(--rise));
+    translate: 0 0 calc(var(--lifted) * 1px);
   }
   to {
-    --h: calc(var(--j) * 2px);
+    translate: 0 0 calc(var(--stack) * 1px);
+  }
+}
+@keyframes deck-drop-s {
+  from {
+    translate: 0 var(--y-lifted);
+    opacity: var(--o-lifted);
+  }
+  to {
+    translate: 0 var(--y-stack);
+    opacity: var(--o-stack);
   }
 }
