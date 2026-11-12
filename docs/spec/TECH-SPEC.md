@@ -212,8 +212,8 @@ Points d'attention :
 | `me` | `GET /me` (profil, clinique, rôle) ; la connexion et la déconnexion passent par Supabase côté front | Connecté |
 | `onboarding` | `POST /practices` (création à la première connexion), `GET /invitations/:token`, `POST /invitations/:token/accept` | Connecté |
 | `members` | `POST /invitations`, `DELETE /invitations/:id`, `GET /members`, `DELETE /members/:id` | Propriétaire |
-| `bank` | `GET /bank` (complète, ETag), `GET /bank/demo` | Connecté / public |
-| `sync` | `POST /sync` : sessions et fiches en lot, idempotent par identifiant ; réponse : état fusionné | Connecté |
+| `bank` | `GET /bank` (complète), `GET /bank/demo`, avec `?version=` : les cartes ne reviennent que si la version a changé | Connecté / public |
+| `sync` | `POST /sync` : sessions et fiches en lot, idempotent par identifiant, avec le `since` de la synchronisation précédente ; réponse : sessions modifiées depuis (toutes sans `since`) et nouveau `cursor` | Connecté |
 | `records` | `GET /records`, `PATCH /records/:id/reflection`, exports CSV et JSON | Membre (les siennes) / propriétaire (toutes) |
 | `reports` | `POST /reports` | Connecté |
 | `stats` | `POST /stats` (compteurs en lot, sans identité) | Connecté hors admins |
@@ -226,7 +226,7 @@ Erreurs : un petit ensemble d'erreurs Schema partagées (`Unauthorized`, `Forbid
 | Élément | Règle |
 |---|---|
 | Application | Précachée par le service worker après la première visite |
-| Banque | Mise en cache dans IndexedDB avec son ETag ; rafraîchie quand le réseau revient |
+| Banque | Mise en cache dans IndexedDB avec sa version ; redemandée à chaque ouverture, renvoyée seulement si elle a changé ; au-delà de 4 s sans réponse, la copie de l'appareil sert |
 | Partie en cours | Enregistrée après chaque action, jamais envoyée au serveur |
 | Fiches, signalements, statistiques | Placés dans une **file d'envoi** locale, envoyés dès que possible, chacun avec un identifiant pour rendre l'envoi idempotent |
 | Fusion des fiches | Une fiche est immuable sauf sa réflexion ; la réflexion la plus récente gagne en comparant les dates d'édition (correctif de SPEC B11) |
