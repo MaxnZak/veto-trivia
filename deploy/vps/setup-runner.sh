@@ -6,7 +6,7 @@
 set -euo pipefail
 token_file=${1:?file holding the registration token}
 version=2.338.2
-repo=https://github.com/maximax1501/veto-trivia
+repo=https://github.com/MaxnZak/veto-trivia
 id vetotrivia-ci >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/vetotrivia-ci --shell /usr/sbin/nologin vetotrivia-ci
 chmod 0750 /home/vetotrivia-ci
 dir=/home/vetotrivia-ci/actions-runner
