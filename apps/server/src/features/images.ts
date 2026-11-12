@@ -1,6 +1,6 @@
 import { CardInvalid, NotFound, type AuthUser } from "@vet-rounds/api"
 import { IMAGE_MAX_BYTES, isPng } from "@vet-rounds/domain"
-import { Context, Effect, Layer } from "effect"
+import { Clock, Context, Effect, Layer } from "effect"
 import { SqlClient } from "effect/sql"
 import { Db } from "../db.ts"
 
@@ -8,6 +8,9 @@ import { Db } from "../db.ts"
  * Card images, kept in the database (migration card_images). Anyone may read
  * one; only administrators write, checked here and by row level security.
  */
+const KEEP_MS = 10 * 60_000
+const KEEP_MAX = 64
+
 export class Images extends Context.Service<
   Images,
   {
@@ -21,9 +24,17 @@ export class Images extends Context.Service<
       const sql = yield* SqlClient.SqlClient
       const db = yield* Db
 
+      // A handful of pictures, read again and again by every device that loads the bank: kept in memory for a while.
+      const kept = new Map<string, { readonly bytes: Uint8Array; readonly until: number }>()
+
       const get = Effect.fn("Images.get")(function* (name: string) {
+        const now = yield* Clock.currentTimeMillis
+        const hit = kept.get(name)
+        if (hit && hit.until > now) return hit.bytes
         const [row] = yield* db.asUser(null, sql<{ bytes: Uint8Array }>`select bytes from card_images where name = ${name}`).pipe(Effect.orDie)
         if (!row) return yield* new NotFound({ message: "No such image." })
+        if (kept.size >= KEEP_MAX) kept.delete(kept.keys().next().value ?? "")
+        kept.set(name, { bytes: row.bytes, until: now + KEEP_MS })
         return row.bytes
       })
 
@@ -36,6 +47,7 @@ export class Images extends Context.Service<
                 on conflict (name) do update set bytes = excluded.bytes, updated_at = now(), updated_by = excluded.updated_by`,
           )
           .pipe(Effect.orDie)
+        kept.delete(name)
         return { name }
       })
 
