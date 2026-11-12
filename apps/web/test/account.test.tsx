@@ -47,7 +47,7 @@ describe("deleting one's account", () => {
     const requests = fakeServer({
       "GET /api/me": () => ({ status: 200, body: me("member") }),
       "POST /api/me/delete": () => ({ status: 200, body: { status: "deleted" } }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
     })
     const router = renderApp("/account")
     expect(await screen.findByText("Signed in as mia@practice.test")).toBeTruthy()
@@ -65,7 +65,7 @@ describe("deleting one's account", () => {
     fakeServer({
       "GET /api/me": () => ({ status: 200, body: me("owner") }),
       "POST /api/me/delete": () => ({ status: 200, body: { status: "close_practice_first" } }),
-      "POST /api/sync": () => ({ status: 200, body: { sessions: [] } }),
+      "POST /api/sync": () => ({ status: 200, body: { sessions: [], cursor: 0 } }),
     })
     renderApp("/account")
     await confirmDelete(user)

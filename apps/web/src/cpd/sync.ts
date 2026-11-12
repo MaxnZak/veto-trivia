@@ -22,6 +22,9 @@ const setStatus = (next: SyncStatus) => {
   for (const l of listeners) l()
 }
 
+/** Sessions per request; the server takes up to 200. */
+const BATCH = 50
+
 let inflight: Promise<boolean> | null = null
 let queued: Promise<boolean> | null = null
 
@@ -29,14 +32,17 @@ const run = async (): Promise<boolean> => {
   const copy = cpdStore.get()
   // Only a copy claimed by the signed-in practice is ever sent (SPEC CPT-33).
   if (copy.practiceId === null || !(await accessToken())) return false
-  const sending = copy.sessions.filter((s) => copy.unsent.includes(s.id))
+  const unsent = copy.sessions.filter((s) => copy.unsent.includes(s.id))
+  const sending = unsent.slice(0, BATCH)
   const sent = new Map(sending.map((s) => [s.id, s.updatedAt]))
   setStatus({ ...status, phase: "syncing" })
   try {
-    const response = await api((c) => c.sync.push({ payload: { sessions: sending } }))
+    const response = await api((c) => c.sync.push({ payload: { sessions: sending, since: copy.cursor } }))
     // The practice may have changed while the request was in flight: drop the answer then.
     if (cpdStore.get().practiceId !== copy.practiceId) return false
-    cpdStore.receive(response.sessions, sent)
+    cpdStore.receive(response.sessions, sent, response.cursor)
+    // A device that was offline for long sends the rest in further rounds.
+    if (unsent.length > sending.length) return await run()
     setStatus({ phase: "idle", lastSyncedAt: Date.now() })
     return true
   } catch {

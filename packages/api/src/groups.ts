@@ -112,16 +112,24 @@ export class InvitationGroup extends HttpApiGroup.make("invitation").add(
 
 /* ---- the card bank (SPEC §6) --------------------------------------------- */
 
-export const BankResponse = Schema.Struct({ cards: Schema.Array(Card) })
+export const BankResponse = Schema.Struct({
+  /** Changes whenever a card of this bank is published, edited or withdrawn. */
+  version: Schema.String,
+  /** null when the device already holds this version (it sent it as `version`). */
+  cards: Schema.NullOr(Schema.Array(Card)),
+})
 export type BankResponse = typeof BankResponse.Type
+
+/** The version the device holds, if any: the bank comes back only when it changed. */
+const BankQuery = { version: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(100))) }
 
 /** The full bank needs a practice (SPEC BAN-03). */
 export class BankGroup extends HttpApiGroup.make("bank")
-  .add(HttpApiEndpoint.get("full", "/bank", { success: BankResponse, error: Forbidden }))
+  .add(HttpApiEndpoint.get("full", "/bank", { query: BankQuery, success: BankResponse, error: Forbidden }))
   .middleware(Authentication) {}
 
 /** The demo bank is public (SPEC DEM-01). */
-export class DemoGroup extends HttpApiGroup.make("demo").add(HttpApiEndpoint.get("bank", "/bank/demo", { success: BankResponse })) {}
+export class DemoGroup extends HttpApiGroup.make("demo").add(HttpApiEndpoint.get("bank", "/bank/demo", { query: BankQuery, success: BankResponse })) {}
 
 /* ---- card images (SPEC ADM-20) ------------------------------------------ */
 
@@ -135,12 +143,18 @@ export class ImagesGroup extends HttpApiGroup.make("images").add(
 
 /* ---- CPD sessions and records (SPEC §7, TECH-SPEC §9) ---------------------- */
 
-export const SyncPayload = Schema.Struct({ sessions: Schema.Array(CpdSession) })
+export const SyncPayload = Schema.Struct({
+  sessions: Schema.Array(CpdSession).check(Schema.isMaxLength(200)),
+  /** The `cursor` of the last sync this device received; absent, every readable session comes back. */
+  since: Schema.optionalKey(Schema.NullOr(Schema.Number)),
+})
 export type SyncPayload = typeof SyncPayload.Type
 
 export const SyncResponse = Schema.Struct({
-  /** Every session the caller may read, after merging what was sent. */
+  /** Every session the caller may read that changed since `since` (all of them without it), after merging what was sent. */
   sessions: Schema.Array(CpdSession),
+  /** To send as `since` next time. */
+  cursor: Schema.Number,
 })
 export type SyncResponse = typeof SyncResponse.Type
 

@@ -24,7 +24,7 @@ beforeEach(() => {
   localStorage.clear()
   localStorage.setItem("vet-rounds.locale", "en")
   gameStore.clear()
-  fakeServer({ "GET /api/bank/demo": () => ({ status: 200, body: { cards: makeCards("open") } }) })
+  fakeServer({ "GET /api/bank/demo": () => ({ status: 200, body: { version: "1", cards: makeCards("open") } }) })
 })
 afterEach(() => {
   cleanup()
