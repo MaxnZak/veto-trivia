@@ -1,8 +1,8 @@
 import { DIFFICULTIES, DISCIPLINES, POINTS, type Card, type GameState } from "@vet-rounds/domain"
 import { pileKey, pointsHave, pointsNeeded, progressOf } from "@vet-rounds/engine"
-import { makeIndex } from "@vet-rounds/judge"
+import { makeIndex, type ScoreIndex } from "@vet-rounds/judge"
 import { Dices } from "lucide-react"
-import { useMemo, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Chip, ChipStack } from "@/components/game/chip"
 import { Deck, gameShuffle } from "@/components/game/deck"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
@@ -32,14 +32,28 @@ interface Props {
 }
 
 /*
+ * Rare words weigh more in the oral judge: the weights come from the whole bank
+ * in play (SPEC §5.5). Tokenising the bank is costly, so it is done once per
+ * bank (the cards query keeps the same map), not each time the board mounts.
+ */
+const indexes = new WeakMap<ReadonlyMap<string, Card>, ScoreIndex>()
+const indexOf = (byId: ReadonlyMap<string, Card>): ScoreIndex => {
+  let index = indexes.get(byId)
+  if (!index) {
+    index = makeIndex([...byId.values()].map((c) => ({ question: c.locales.en.prompt, answer: c.locales.en.answer })))
+    indexes.set(byId, index)
+  }
+  return index
+}
+
+/*
  * The centre of the table (Tapis): one view per engine phase (SPEC §4.4).
  * The card is the only ivory object here; decisions of the table (whose turn,
  * which discipline, who buzzed in) are laid directly on the felt.
  */
 export function Board({ state, byId, act, onPlayAgain, onChangeSetup, recordsSlot }: Props) {
   const card = state.turn.card ? byId.get(state.turn.card.id) : undefined
-  // Rare words weigh more in the oral judge: the weights come from the whole bank in play (SPEC §5.5).
-  const index = useMemo(() => makeIndex([...byId.values()].map((c) => ({ question: c.locales.en.prompt, answer: c.locales.en.answer }))), [byId])
+  const index = indexOf(byId)
   // A card drawn before our eyes is turned over; one found face up (a reload, a return from the Monkey) is not.
   const [seen, setSeen] = useState({ phase: state.phase, drawn: false })
   if (seen.phase !== state.phase) setSeen({ phase: state.phase, drawn: seen.phase === "ready" && state.phase === "question" })
