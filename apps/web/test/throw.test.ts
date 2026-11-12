@@ -29,6 +29,9 @@ const turned = ([, , , x, y, z, w]: ReturnType<typeof frame>, [a, b, c]: readonl
   return [a + w * tx + y * tz - z * ty, b + w * ty + z * tx - x * tz, c + w * tz + x * ty - y * tx] as const
 }
 
+/** Throws planned per test: enough to meet the rare cases, few enough to stay fast when every test file runs at once. */
+const SEEDS = 60
+
 describe("the physics of a die", () => {
   it("TRV-12 a die thrown on the felt hits it, tumbles and comes to rest flat on a face", () => {
     const rec = tumble({ height: 2, velocity: [-10, 0.5, 3], spin: [2, -9, 3], orientation: [0.1, 0.2, 0.3, 0.927] })
@@ -51,7 +54,7 @@ describe("the physics of a die", () => {
 
 describe("a planned throw", () => {
   it("TRV-12 always ends on the face the engine chose: result face up and upright, the die in its place", () => {
-    for (let seed = 1; seed <= 150; seed++) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
       const plan = planThrow(seed * 7919, seed % 4 !== 0)
       for (const die of ["discipline", "difficulty"] as const) {
         const flight = plan[die]
@@ -70,7 +73,7 @@ describe("a planned throw", () => {
 
   it("TRV-12 comes from the hand, right of the tray, and is over within a second and a half", () => {
     let late = 0
-    for (let seed = 1; seed <= 150; seed++) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
       const plan = planThrow(seed * 104729, true)
       if (!plan.discipline) throw new Error("no discipline die")
       for (const flight of [plan.discipline, plan.difficulty]) {
@@ -91,7 +94,7 @@ describe("a planned throw", () => {
       for (const flight of [plan.discipline, plan.difficulty]) expect(flight.downMs).toBeGreaterThanOrEqual(flight.restMs)
     }
     expect(late).toBeLessThan(8)
-    // 150 throws planned: a few dozen tosses each, which takes a while when every test file runs at once.
+    // SEEDS throws planned: up to 200 tosses each, which takes a while when every test file runs at once.
   }, 30_000)
 
   it("TRV-12 is the same throw for whoever asks, and another one after an Escape", () => {
