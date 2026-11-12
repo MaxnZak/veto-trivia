@@ -1,0 +1,310 @@
+/*
+ * The shuffles of the pack (SPEC TRV-12, see components/game/deck.tsx): eight
+ * loose cards of the real size over the face-down card.
+ *
+ * They are seen in perspective, as the dice are while they fly: for the time
+ * of a shuffle the pack is looked at from the side of the table (the whole
+ * pack leans back, about its near edge, so nothing of it comes any nearer the
+ * player's name above it), and the cards have a height above the felt (--h).
+ * A card higher up is drawn nearer the eye, further up the table, and casts
+ * a wider, softer shadow. Then the pack is squared, every card back down at
+ * no height, and the eye rises to straight above it: the last frame is the
+ * face-down card of the game, flat, exactly as it lies when nothing plays.
+ *
+ * Each card carries --j (its place in the pack, 0 at the bottom), --side
+ * (-1 left, 1 right), --packet (two cards each) and, for the wash, where it
+ * lies once spread. The pack carries --ms (how long its shuffle lasts) and
+ * what shortens the travel on a phone: --spread, --reach, --rise (the
+ * heights), --tilt and --eye (how far back the eye leans, and how far it is).
+ * Only transforms, heights and shadows move, never the layout. With reduced
+ * motion there are no loose cards at all, and the pack never leans.
+ */
+
+/* A length the browser can animate: a card's height above the felt, which both lifts it and spreads its shadow. */
+@property --h {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer components {
+  /*
+   * On a phone the card is as wide as the screen, and a card of the wash or a
+   * packet of the riffle passes its edge: it is cut off there, the page never
+   * scrolls sideways for it. On both: the page's own clipping would only hide
+   * the scrollbar, the body's leaves nothing to scroll to.
+   */
+  html:has(.deck-shuffle),
+  html:has(.deck-shuffle) > body {
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The table: it leans back as the shuffle starts (16 % of the way), and comes back up over the last 320 ms. */
+    .deck-shuffle {
+      transform-origin: 50% 100%;
+      transform-style: preserve-3d;
+      animation:
+        deck-lean calc(var(--ms) - 320ms) var(--ease) backwards,
+        deck-rise 320ms cubic-bezier(0.45, 0, 0.3, 1) calc(var(--ms) - 320ms);
+    }
+    /* The shadow is the card's own, thrown further down the table the higher the card is: seen from the side, that is where the felt under it shows. */
+    .deck-shuffle > .deck-card {
+      border-radius: 1.5rem;
+      translate: 0 0 var(--h);
+      box-shadow: 0 calc(var(--h) * 0.75) calc(var(--h) * 0.5) calc(var(--h) * -0.06) rgb(0 0 0 / 0.36);
+    }
+
+    /* Riffle, 1.3 s: the cut (260 ms), then the cards fall back one by one, alternately from each side (from 300 ms, 60 ms apart, 260 ms each), and the pack is squared. */
+    .deck-riffle {
+      --ms: 1300ms;
+    }
+    .deck-riffle > .deck-card {
+      animation:
+        deck-cut 260ms var(--ease) both,
+        deck-cut-h 260ms var(--ease) both,
+        deck-riffle 260ms cubic-bezier(0.3, 0, 0.3, 1) calc(300ms + var(--j) * 60ms) forwards,
+        deck-hop-h 260ms calc(300ms + var(--j) * 60ms) forwards,
+        deck-square 240ms ease-in calc(var(--ms) - 300ms) forwards;
+    }
+
+    /*
+     * Riffle and bridge, 1.4 s. Each card hinges on its outer edge
+     * (transform-origin), so turning it lifts its inner edge off the felt.
+     *   0 to 220 ms       the cut: two packets side by side
+     *   240 to 760 ms     the riffle: the cards slide in one by one, alternately, 45 ms apart, and stop laced half over each other
+     *   780 to 980 ms     the bridge: the two halves are pushed together and arch
+     *   990 to 1250 ms    the arch falls from the bottom card up, and the pack is square
+     */
+    .deck-bridge {
+      --ms: 1400ms;
+      --hop: 26px;
+    }
+    .deck-bridge > .deck-card {
+      transform-origin: calc(50% + var(--side) * 50%) 50%;
+      animation:
+        deck-bridge-cut 220ms var(--ease) both,
+        deck-cut-h 220ms var(--ease) both,
+        deck-bridge-flick 205ms cubic-bezier(0.3, 0, 0.3, 1) calc(240ms + var(--j) * 45ms) forwards,
+        deck-hop-h 205ms calc(240ms + var(--j) * 45ms) forwards,
+        deck-bridge-arch 200ms var(--ease) 780ms forwards,
+        deck-bridge-fall 190ms cubic-bezier(0.4, 0, 0.6, 1) calc(990ms + var(--j) * 10ms) forwards,
+        deck-square 220ms ease-in calc(var(--ms) - 380ms) forwards;
+    }
+
+    /* Wash, 1.4 s: spread on the felt (to 24 %), swirled round the pack (to 66 %), picked up, gathered and squared. Each card a touch after the one below. */
+    .deck-wash {
+      --ms: 1400ms;
+    }
+    .deck-wash > .deck-card {
+      animation:
+        deck-wash 1180ms calc(var(--j) * 14ms) both,
+        deck-wash-h 1180ms calc(var(--j) * 14ms) both;
+    }
+
+    /* Overhand, 1.3 s: the pack is lifted well clear of the felt (220 ms), then dropped back two cards at a time, 190 ms apart, the last ones on top. */
+    .deck-overhand {
+      --ms: 1300ms;
+    }
+    .deck-overhand > .deck-card {
+      animation:
+        deck-lift 220ms var(--ease) both,
+        deck-lift-h 220ms var(--ease) both,
+        deck-drop 190ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(240ms + var(--packet) * 190ms) forwards,
+        deck-drop-h 190ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(240ms + var(--packet) * 190ms) forwards,
+        deck-square 200ms ease-in calc(var(--ms) - 280ms) forwards;
+    }
+  }
+}
+
+/* The eye leans back from above the pack, stays there, and rises again. Flat at both ends, with nothing left of the perspective. */
+@keyframes deck-lean {
+  from {
+    transform: perspective(var(--eye)) rotateX(0deg);
+  }
+  16%,
+  to {
+    transform: perspective(var(--eye)) rotateX(var(--tilt));
+  }
+}
+@keyframes deck-rise {
+  from {
+    transform: perspective(var(--eye)) rotateX(var(--tilt));
+  }
+  to {
+    transform: perspective(var(--eye)) rotateX(0deg);
+  }
+}
+
+/* Heights shared by the shuffles. A pack is its cards one on another; cut in two, each packet is half as high. */
+@keyframes deck-cut-h {
+  from {
+    --h: calc(var(--j) * 2px);
+  }
+  to {
+    --h: calc(var(--packet) * 4px);
+  }
+}
+/* A card leaves its packet, hops (--hop high) and lands on the pile, on the cards that landed before it. */
+@keyframes deck-hop-h {
+  from {
+    --h: calc(var(--packet) * 4px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  50% {
+    --h: calc(var(--hop, 64px) * var(--rise));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  to {
+    --h: calc(var(--j) * 2px);
+  }
+}
+/* The pack is squared: pressed down to the one card it is drawn as. It starts from whatever height the card has. */
+@keyframes deck-square {
+  to {
+    --h: 0px;
+  }
+}
+
+/*
+ * Riffle. A card slides to its side into a loose packet, and comes back to
+ * the middle, over the packets (its hop). All backs being alike, it reads as
+ * the next card leaving its packet for the growing pile in the middle.
+ */
+@keyframes deck-cut {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * var(--spread)), 0) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
+  }
+}
+@keyframes deck-riffle {
+  from {
+    transform: translate(calc(var(--side) * var(--spread)), 0) rotate(calc(var(--side) * (4deg + var(--j) * 0.5deg)));
+  }
+  55% {
+    transform: translate(calc(var(--side) * var(--spread) * 0.25), 0) rotate(calc(var(--side) * 1.5deg));
+  }
+  to {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+/*
+ * Riffle and bridge. The same functions in every keyframe, so the browser
+ * turns one into the next. The riffle is like the one above, but the cards
+ * stop short of the middle: two halves laced into each other. Then each half
+ * turns on its outer edge, which brings the laced edges up off the felt: the
+ * arch of the bridge, seen from the side of the table.
+ */
+@keyframes deck-bridge-cut {
+  from {
+    transform: translate(0, 0) rotate(0deg) rotateY(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * var(--spread) * 1.15), 0) rotate(calc(var(--side) * -3deg)) rotateY(0deg);
+  }
+}
+@keyframes deck-bridge-flick {
+  from {
+    transform: translate(calc(var(--side) * var(--spread) * 1.15), 0) rotate(calc(var(--side) * -3deg)) rotateY(0deg);
+  }
+  55% {
+    transform: translate(calc(var(--side) * var(--spread) * 0.7), 0) rotate(calc(var(--side) * -1.5deg)) rotateY(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * var(--spread) * 0.42), 0) rotate(0deg) rotateY(0deg);
+  }
+}
+@keyframes deck-bridge-arch {
+  from {
+    transform: translate(calc(var(--side) * var(--spread) * 0.42), 0) rotate(0deg) rotateY(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * var(--spread) * 0.24), 0) rotate(0deg) rotateY(calc(var(--side) * 28deg));
+  }
+}
+@keyframes deck-bridge-fall {
+  from {
+    transform: translate(calc(var(--side) * var(--spread) * 0.24), 0) rotate(0deg) rotateY(calc(var(--side) * 28deg));
+  }
+  to {
+    transform: translate(0, 0) rotate(0deg) rotateY(0deg);
+  }
+}
+
+/*
+ * Wash. A card goes round the pack (the first rotate, about the middle of the
+ * pack), out from it (the translate) and turns on itself (the second rotate,
+ * which also undoes the first: what is left is the angle the card is seen
+ * at). Back on the pack, how far round it went no longer shows. Spread, the
+ * cards lie on the felt, each a hair above the one it covers; they are picked
+ * up to be gathered.
+ */
+@keyframes deck-wash {
+  from {
+    transform: rotate(0deg) translate(0, 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  24% {
+    transform: rotate(0deg) translate(calc(var(--x) * var(--reach) * 100%), calc(var(--y) * var(--reach) * 100%)) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  66% {
+    transform: rotate(var(--round)) translate(calc(var(--x) * var(--reach) * 85%), calc(var(--y) * var(--reach) * 85%)) rotate(calc(var(--turn) * -0.6 - var(--round)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  to {
+    transform: rotate(calc(var(--round) + 60deg)) translate(0, 0) rotate(calc(-60deg - var(--round)));
+  }
+}
+@keyframes deck-wash-h {
+  from {
+    --h: calc(var(--j) * 2px);
+  }
+  24%,
+  66% {
+    --h: calc(var(--j) * 0.75px);
+  }
+  84% {
+    --h: calc((22px + var(--j) * 3px) * var(--rise));
+  }
+  to {
+    --h: 0px;
+  }
+}
+
+/* Overhand. Lifted well clear of the table, each packet a little askew in the hand, then dropped back on the pile. */
+@keyframes deck-lift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(calc(var(--side) * 2%), -3%) rotate(calc(var(--side) * 3deg));
+  }
+}
+@keyframes deck-lift-h {
+  from {
+    --h: calc(var(--j) * 2px);
+  }
+  to {
+    --h: calc((150px + var(--j) * 5px) * var(--rise));
+  }
+}
+@keyframes deck-drop {
+  from {
+    transform: translate(calc(var(--side) * 2%), -3%) rotate(calc(var(--side) * 3deg));
+  }
+  to {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+@keyframes deck-drop-h {
+  from {
+    --h: calc((150px + var(--j) * 5px) * var(--rise));
+  }
+  to {
+    --h: calc(var(--j) * 2px);
+  }
+}

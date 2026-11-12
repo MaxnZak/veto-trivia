@@ -1,0 +1,497 @@
+{
+ "schemaVersion": 1,
+ "extractedFromCommit": "3aac157",
+ "disciplines": [
+  {
+   "id": "cardio",
+   "label": "Cardiology",
+   "short": "Cardio",
+   "icon": "❤️",
+   "color": "#ff4d5e",
+   "label_fr": "Cardiologie",
+   "label_es": "Cardiología"
+  },
+  {
+   "id": "neuro",
+   "label": "Neurology",
+   "short": "Neuro",
+   "icon": "🧠",
+   "color": "#37d67a",
+   "label_fr": "Neurologie",
+   "label_es": "Neurología"
+  },
+  {
+   "id": "infect",
+   "label": "Infectious Disease",
+   "short": "Infect",
+   "icon": "🦠",
+   "color": "#ff9330",
+   "label_fr": "Maladies infectieuses",
+   "label_es": "Enfermedades infecciosas"
+  },
+  {
+   "id": "git",
+   "label": "Gastro-Intestinal",
+   "short": "GIT",
+   "icon": "🍽️",
+   "color": "#ffd23f",
+   "label_fr": "Gastro-entérologie",
+   "label_es": "Gastroenterología"
+  },
+  {
+   "id": "nephro",
+   "label": "Nephrology",
+   "short": "Nephro",
+   "icon": "🫘",
+   "color": "#4d8dff",
+   "label_fr": "Néphrologie",
+   "label_es": "Nefrología"
+  },
+  {
+   "id": "endo",
+   "label": "Endocrinology",
+   "short": "Endo",
+   "icon": "🦋",
+   "color": "#b06cff",
+   "label_fr": "Endocrinologie",
+   "label_es": "Endocrinología"
+  },
+  {
+   "id": "emergency",
+   "label": "Emergency",
+   "short": "ER",
+   "icon": "🚑",
+   "color": "#00d9d0",
+   "label_fr": "Urgences",
+   "label_es": "Urgencias"
+  }
+ ],
+ "difficulties": [
+  {
+   "id": "green",
+   "label": "Easy",
+   "points": 1,
+   "spokenPassBar": 0.9,
+   "color": "#37d67a"
+  },
+  {
+   "id": "yellow",
+   "label": "Medium",
+   "points": 2,
+   "spokenPassBar": 0.8,
+   "color": "#ffd23f"
+  },
+  {
+   "id": "orange",
+   "label": "Hard",
+   "points": 3,
+   "spokenPassBar": 0.7,
+   "color": "#ff9330"
+  },
+  {
+   "id": "red",
+   "label": "Very Hard",
+   "points": 4,
+   "spokenPassBar": 0.6,
+   "color": "#ff4d5e"
+  }
+ ],
+ "dice": {
+  "category": [
+   "cardio",
+   "neuro",
+   "infect",
+   "git",
+   "nephro",
+   "endo",
+   "emergency",
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "difficulty": [
+   "green",
+   "yellow",
+   "orange",
+   "red",
+   "choose",
+   "choose"
+  ]
+ },
+ "challenges": [
+  {
+   "id": "ch-short-1",
+   "tier": "short",
+   "name": "Triage",
+   "est": 21,
+   "blurb": "A little of everything that walks through the door.",
+   "goal": [
+    {
+     "category": "emergency",
+     "points": 2
+    },
+    {
+     "category": "cardio",
+     "points": 2
+    },
+    {
+     "category": "neuro",
+     "points": 2
+    },
+    {
+     "category": "nephro",
+     "points": 2
+    },
+    {
+     "category": "git",
+     "points": 2
+    }
+   ]
+  },
+  {
+   "id": "ch-short-2",
+   "tier": "short",
+   "name": "First Opinion",
+   "est": 22,
+   "blurb": "Bread and butter general practice, with a cardiac twist.",
+   "goal": [
+    {
+     "category": "cardio",
+     "points": 3
+    },
+    {
+     "category": "git",
+     "points": 2
+    },
+    {
+     "category": "endo",
+     "points": 2
+    },
+    {
+     "category": "infect",
+     "points": 2
+    },
+    {
+     "category": "emergency",
+     "points": 2
+    }
+   ]
+  },
+  {
+   "id": "ch-short-3",
+   "tier": "short",
+   "name": "Ward Round",
+   "est": 31,
+   "blurb": "Every discipline, none of them deeply.",
+   "goal": [
+    {
+     "category": "cardio",
+     "points": 2
+    },
+    {
+     "category": "neuro",
+     "points": 2
+    },
+    {
+     "category": "infect",
+     "points": 2
+    },
+    {
+     "category": "git",
+     "points": 2
+    },
+    {
+     "category": "nephro",
+     "points": 2
+    },
+    {
+     "category": "endo",
+     "points": 2
+    },
+    {
+     "category": "emergency",
+     "points": 2
+    }
+   ]
+  },
+  {
+   "id": "ch-std-1",
+   "tier": "standard",
+   "name": "The Internist",
+   "est": 34,
+   "blurb": "Master the slow burners.",
+   "goal": [
+    {
+     "category": "endo",
+     "points": 4
+    },
+    {
+     "category": "nephro",
+     "points": 4
+    },
+    {
+     "category": "git",
+     "points": 4
+    },
+    {
+     "category": "infect",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "ch-std-2",
+   "tier": "standard",
+   "name": "The Critical Care Resident",
+   "est": 34,
+   "blurb": "Everything is on fire and you are holding the extinguisher.",
+   "goal": [
+    {
+     "category": "emergency",
+     "points": 6
+    },
+    {
+     "category": "cardio",
+     "points": 4
+    },
+    {
+     "category": "nephro",
+     "points": 4
+    },
+    {
+     "category": "neuro",
+     "points": 3
+    }
+   ]
+  },
+  {
+   "id": "ch-std-3",
+   "tier": "standard",
+   "name": "Ward Cover",
+   "est": 63,
+   "blurb": "Four points in every discipline. The whole hospital is yours tonight.",
+   "goal": [
+    {
+     "category": "cardio",
+     "points": 4
+    },
+    {
+     "category": "neuro",
+     "points": 4
+    },
+    {
+     "category": "infect",
+     "points": 4
+    },
+    {
+     "category": "git",
+     "points": 4
+    },
+    {
+     "category": "nephro",
+     "points": 4
+    },
+    {
+     "category": "endo",
+     "points": 4
+    },
+    {
+     "category": "emergency",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "ch-long-1",
+   "tier": "marathon",
+   "name": "The Diplomate",
+   "est": 90,
+   "blurb": "Six points in every discipline. No shortcuts.",
+   "goal": [
+    {
+     "category": "cardio",
+     "points": 6
+    },
+    {
+     "category": "neuro",
+     "points": 6
+    },
+    {
+     "category": "infect",
+     "points": 6
+    },
+    {
+     "category": "git",
+     "points": 6
+    },
+    {
+     "category": "nephro",
+     "points": 6
+    },
+    {
+     "category": "endo",
+     "points": 6
+    },
+    {
+     "category": "emergency",
+     "points": 6
+    }
+   ]
+  },
+  {
+   "id": "ch-long-2",
+   "tier": "marathon",
+   "name": "The Referral Clinician",
+   "est": 67,
+   "blurb": "Cardiology and neurology to the hilt, with infectious disease on top. The original.",
+   "goal": [
+    {
+     "category": "cardio",
+     "points": 11
+    },
+    {
+     "category": "neuro",
+     "points": 11
+    },
+    {
+     "category": "infect",
+     "points": 6
+    }
+   ]
+  }
+ ],
+ "soloTargets": [
+  {
+   "id": "solo-short",
+   "tier": "short",
+   "name": "Rotation",
+   "points": 16,
+   "est": 20,
+   "blurb": "A stint on one service. Long enough to find the gaps."
+  },
+  {
+   "id": "solo-standard",
+   "tier": "standard",
+   "name": "The Deep Dive",
+   "points": 24,
+   "est": 33,
+   "blurb": "One discipline, properly. The easy points will not carry you."
+  },
+  {
+   "id": "solo-marathon",
+   "tier": "marathon",
+   "name": "The Specialist",
+   "points": 44,
+   "est": 70,
+   "blurb": "Board-certified depth in a single subject. Bring coffee."
+  }
+ ],
+ "defaultRules": {
+  "monkeys": 2,
+  "escapes": 3,
+  "timerSeconds": 0,
+  "stealOnMiss": true,
+  "streakLimit": 3,
+  "challengeMode": "same",
+  "soloCategory": "cardio",
+  "voiceAnswers": false,
+  "voiceLang": "auto"
+ },
+ "presets": {
+  "relaxed": {
+   "monkeys": 3,
+   "escapes": 4,
+   "streakLimit": 3,
+   "stealOnMiss": true,
+   "timerSeconds": 0
+  },
+  "standard": {
+   "monkeys": 2,
+   "escapes": 3,
+   "streakLimit": 3,
+   "stealOnMiss": true,
+   "timerSeconds": 0
+  },
+  "competitive": {
+   "monkeys": 1,
+   "escapes": 1,
+   "streakLimit": 3,
+   "stealOnMiss": true,
+   "timerSeconds": 60
+  }
+ },
+ "ruleBounds": {
+  "monkeys": [
+   0,
+   9
+  ],
+  "escapes": [
+   0,
+   9
+  ],
+  "streakLimit": [
+   1,
+   9
+  ],
+  "timerSeconds": [
+   0,
+   30,
+   60,
+   90
+  ]
+ },
+ "voice": {
+  "tries": 2,
+  "closedTries": 1,
+  "nearBand": 0.22,
+  "autoJudgeDelay": 1500,
+  "autoMissDelay": 2600,
+  "languages": [
+   {
+    "id": "auto",
+    "label": "Match the card",
+    "tag": "🌍"
+   },
+   {
+    "id": "en",
+    "label": "English",
+    "tag": "🇬🇧",
+    "speech": "en-GB"
+   },
+   {
+    "id": "fr",
+    "label": "Français",
+    "tag": "🇫🇷",
+    "speech": "fr-FR"
+   },
+   {
+    "id": "es",
+    "label": "Español",
+    "tag": "🇪🇸",
+    "speech": "es-ES"
+   }
+  ]
+ },
+ "players": {
+  "min": 1,
+  "max": 15,
+  "nameMaxLength": 18,
+  "colors": [
+   "#ff4d5e",
+   "#37d67a",
+   "#ff9330",
+   "#ffd23f",
+   "#4d8dff",
+   "#b06cff",
+   "#00d9d0",
+   "#ff6fb5",
+   "#8de04a",
+   "#ff8a5c",
+   "#5ce1e6",
+   "#c792ea",
+   "#f7b267",
+   "#7bdff2",
+   "#e56399"
+  ]
+ }
+}

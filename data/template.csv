@@ -1,5 +1,0 @@
-category,difficulty,question,answer,explanation,accept,choice_a,choice_b,choice_c,choice_d,correct
-cardiology,easy,"In the dog, which heart valve is most commonly affected by myxomatous degeneration?","The mitral valve.","Most common acquired cardiac disease of the dog.","mitral valve / mitral",,,,,
-neurology,medium,"Which breed is predisposed to Chiari-like malformation and syringomyelia?","The Cavalier King Charles Spaniel.",,"cavalier king charles / cavalier",,,,,
-infectious,hard,"Which antiviral transformed the prognosis of FIP?","GS-441524, a nucleoside analogue inhibiting the viral RdRp.",,,"Famciclovir","GS-441524","Interferon omega","Prednisolone",b
-emergency,very hard,"Define the shock index in the dog and give its cut-off.","Heart rate divided by systolic blood pressure; above 1.0 suggests haemorrhagic shock.",,,,,,,

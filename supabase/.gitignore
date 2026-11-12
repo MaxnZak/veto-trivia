@@ -1,0 +1,11 @@
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+
+# Local-only JWT signing key: generate yours with `pnpm db:keys`. Never commit it.
+signing_keys.json

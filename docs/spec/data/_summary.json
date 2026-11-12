@@ -1,0 +1,166 @@
+{
+ "commit": "3aac157",
+ "full": {
+  "total": 1429,
+  "grid": {
+   "cardio": {
+    "green": 51,
+    "yellow": 68,
+    "orange": 52,
+    "red": 29,
+    "total": 200
+   },
+   "neuro": {
+    "green": 50,
+    "yellow": 72,
+    "orange": 49,
+    "red": 34,
+    "total": 205
+   },
+   "infect": {
+    "green": 51,
+    "yellow": 75,
+    "orange": 50,
+    "red": 30,
+    "total": 206
+   },
+   "git": {
+    "green": 52,
+    "yellow": 71,
+    "orange": 50,
+    "red": 31,
+    "total": 204
+   },
+   "nephro": {
+    "green": 51,
+    "yellow": 73,
+    "orange": 50,
+    "red": 30,
+    "total": 204
+   },
+   "endo": {
+    "green": 52,
+    "yellow": 70,
+    "orange": 54,
+    "red": 33,
+    "total": 209
+   },
+   "emergency": {
+    "green": 53,
+    "yellow": 70,
+    "orange": 51,
+    "red": 27,
+    "total": 201
+   }
+  },
+  "types": {
+   "open": 1016,
+   "true_false": 222,
+   "mcq": 191
+  },
+  "translations": {
+   "fr": {
+    "reviewed": 126,
+    "machine": 1303,
+    "stale": 0,
+    "missing": 0
+   },
+   "es": {
+    "reviewed": 126,
+    "machine": 1303,
+    "stale": 0,
+    "missing": 0
+   }
+  },
+  "applied": 44,
+  "stale": [],
+  "retired": []
+ },
+ "sample": {
+  "total": 56,
+  "grid": {
+   "cardio": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "neuro": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "infect": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "git": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "nephro": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "endo": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   },
+   "emergency": {
+    "green": 2,
+    "yellow": 2,
+    "orange": 2,
+    "red": 2,
+    "total": 8
+   }
+  },
+  "types": {
+   "open": 56,
+   "true_false": 0,
+   "mcq": 0
+  },
+  "translations": {
+   "fr": {
+    "reviewed": 0,
+    "machine": 56,
+    "stale": 0,
+    "missing": 0
+   },
+   "es": {
+    "reviewed": 0,
+    "machine": 56,
+    "stale": 0,
+    "missing": 0
+   }
+  }
+ },
+ "checks": {
+  "langDiff": 12,
+  "mcqPriority": 26,
+  "multiQ": 13,
+  "tfNoVerdict": 2,
+  "dupes": 1,
+  "noAnswer": 0,
+  "veryShortAnswer": 1,
+  "struckThrough": 17,
+  "shortQ": 1,
+  "markup": 1
+ },
+ "uiStrings": 567,
+ "outcomesUntranslated": 0
+}

@@ -1,4 +1,6 @@
-# Trivia Veto
+# The Vet Rounds
+
+Read [`AGENTS.md`](AGENTS.md) first: layout, commands and conventions. `pnpm check` must pass before you call a change done.
 
 ## Browser verification
 

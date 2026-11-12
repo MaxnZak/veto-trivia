@@ -1,0 +1,680 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource/alfa-slab-one/400.css";
+@import "@fontsource-variable/karla/wght.css";
+@import "./shuffles.css";
+
+/*
+ * Direction "Tapis", chosen by Max: a felt card table in the evening, after
+ * clinic. Green felt, ivory cards and dice, brass, playing-card red, ink.
+ * The mockups of every screen are on the Doop canvas, pages "Tapis · 1" to "7".
+ *
+ * Components only use the semantic names below (bg-primary, text-heading…),
+ * never raw colours. An ivory surface (the `surface` class: cards, records,
+ * dialogs) redefines those names for everything inside it, so a button or a
+ * muted text placed on a card adapts on its own. The `light` class on <html>
+ * is the light theme: the card first, the felt kept for accents.
+ *
+ * Brass is the accent and stays rare: the primary action, the player whose
+ * turn it is, and one key figure per screen. Never a coloured stripe on one
+ * side of a box.
+ */
+
+:root {
+  /* The palette. Components use the semantic names, not these. */
+  --felt: #0e4d3a;
+  --felt-night: #093427;
+  --ivory: #f4efe0;
+  --ivory-raised: #fffbf0;
+  --brass: #c9a227;
+  --card-red: #c4242c;
+  --ink: #1a1712;
+
+  --radius: 1rem;
+  --font-display: "Alfa Slab One", Rockwell, serif;
+  --font-body: "Karla Variable", "Karla", system-ui, sans-serif;
+  /* One curve for the whole interface. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* On the felt (the default theme). */
+  --background: var(--felt);
+  --foreground: var(--ivory);
+  --heading: var(--ivory);
+  --muted: var(--felt-night);
+  --muted-foreground: #b6cbbd;
+  --border: #2c6c56;
+  --ring: #ffffff;
+  --primary: var(--brass);
+  --primary-foreground: var(--ink);
+  --primary-shadow: #8c7116;
+  --secondary: var(--ivory);
+  --secondary-foreground: var(--ink);
+  --secondary-shadow: #c7bea3;
+  --accent: var(--felt-night);
+  --accent-foreground: var(--ivory);
+  --destructive: var(--card-red);
+  --destructive-foreground: #ffffff;
+  --destructive-shadow: #84161c;
+  /* Error text: a light red reads on the felt, the card red on ivory. */
+  --error-text: #ffb3b3;
+  --success: #2e9e5b;
+  --success-foreground: #ffffff;
+  --success-shadow: #1d6b3c;
+  --input: var(--ivory);
+  --input-foreground: var(--ink);
+  --input-border: transparent;
+  --card: var(--ivory);
+  --card-foreground: var(--ink);
+  --card-shadow: 0 8px 0 var(--felt-night);
+  --popover: var(--ivory);
+  --popover-foreground: var(--ink);
+
+  /* The seven suits of the game, printed on ivory. */
+  --cardio: #c4242c;
+  --neuro: #2b7a4b;
+  --infect: #c8601a;
+  --git: #a07c10;
+  --nephro: #1f5fa8;
+  --endo: #6c3a9c;
+  --emergency: #0e7f86;
+  /* The four chips: 1, 2, 3 and 4 points. */
+  --chip-green: #2e9e5b;
+  --chip-yellow: #e9c22e;
+  --chip-orange: #e67e22;
+  --chip-red: #c4242c;
+}
+
+/* An ivory surface, or the whole page in the light theme. */
+.surface,
+.light {
+  --background: var(--ivory);
+  --foreground: var(--ink);
+  --heading: var(--felt);
+  --muted: var(--ivory-raised);
+  --muted-foreground: #5f5a4c;
+  --border: #d6cdb2;
+  --ring: var(--felt);
+  --secondary: var(--felt);
+  --secondary-foreground: var(--ivory);
+  --secondary-shadow: var(--felt-night);
+  --accent: var(--ivory-raised);
+  --accent-foreground: var(--ink);
+  --error-text: var(--card-red);
+  --input: var(--ivory-raised);
+  --input-border: #d6cdb2;
+}
+.surface {
+  background: var(--background);
+  color: var(--foreground);
+}
+.light {
+  --primary: var(--felt);
+  --primary-foreground: var(--ivory);
+  --primary-shadow: var(--felt-night);
+  --border: #cfc7ae;
+  --card: var(--ivory-raised);
+  --card-shadow: 0 1px 0 #d6cdb2, 0 10px 30px rgb(26 23 18 / 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --ease-ui: var(--ease);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-shadow: var(--primary-shadow);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-shadow: var(--secondary-shadow);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-shadow: var(--destructive-shadow);
+  --color-error-text: var(--error-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-shadow: var(--success-shadow);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+  --color-input-border: var(--input-border);
+  --color-ring: var(--ring);
+  --color-felt: var(--felt);
+  --color-felt-night: var(--felt-night);
+  --color-ivory: var(--ivory);
+  --color-ivory-raised: var(--ivory-raised);
+  --color-brass: var(--brass);
+  --color-card-red: var(--card-red);
+  --color-ink: var(--ink);
+  --color-cardio: var(--cardio);
+  --color-neuro: var(--neuro);
+  --color-infect: var(--infect);
+  --color-git: var(--git);
+  --color-nephro: var(--nephro);
+  --color-endo: var(--endo);
+  --color-emergency: var(--emergency);
+  --color-chip-green: var(--chip-green);
+  --color-chip-yellow: var(--chip-yellow);
+  --color-chip-orange: var(--chip-orange);
+  --color-chip-red: var(--chip-red);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  /* Alfa Slab One has a single weight: never ask it for bold. */
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--heading);
+    line-height: 1.08;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/*
+ * Game objects (Tapis): chips, dice. Physical things set down on the table,
+ * so they keep their own materials whatever the theme. The die is seen from
+ * above, as designed with Fable 5.2: --s size, --a tilt, --k scale (lifted),
+ * --l height of its shadow (1 = resting). Light and shadow never rotate with
+ * it. The throw (further down) moves the die and its shadow on top of these.
+ */
+/* The die's angle, size and height are numbers the browser can animate: a die swept off a phone's table turns and lifts by them. */
+@property --a {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer components {
+  .chip {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--t, #fff);
+    border: 2px dashed rgb(255 255 255 / 0.75);
+    outline: 2px solid var(--c);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .chip-stack {
+    display: inline-flex;
+  }
+  .chip-stack > .chip + .chip {
+    margin-left: -8px;
+  }
+  .die {
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    flex: none;
+    --a: 0deg;
+    --k: 1;
+    --l: 1;
+  }
+  .die-shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+    background: #000;
+    --o: calc(0.5 - var(--l) * 0.07);
+    opacity: var(--o);
+    filter: blur(calc(var(--s) * 0.035 * (1 + var(--l))));
+    transform: translate(calc(var(--s) * 0.035 * var(--l)), calc(var(--s) * 0.06 * var(--l))) rotate(var(--a)) scale(var(--k));
+  }
+  .die-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+    transform: rotate(var(--a)) scale(var(--k));
+    background: linear-gradient(calc(135deg - var(--a)), #fffdf6 0%, #f3ecd9 38%, #ddd3b6 72%, #bfb390 100%);
+    box-shadow: 0 0 0 1px rgb(26 23 18 / 0.22);
+  }
+  .die-face {
+    position: absolute;
+    inset: 7.5%;
+    display: grid;
+    place-items: center;
+    border-radius: 17%;
+    background: radial-gradient(circle at 34% 30%, #fffcf3, #f4efe0 78%);
+    box-shadow: 0 0 calc(var(--s) * 0.04) calc(var(--s) * 0.014) #f5f0e1;
+  }
+  /* Engraved: a light lower edge and a dark upper edge. */
+  .die-face > svg {
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -1px 0.6px rgb(26 23 18 / 0.38));
+  }
+  .die-face .die-question {
+    font-family: var(--font-display);
+    font-size: calc(var(--s) * 0.6);
+    line-height: 1;
+    color: var(--card-red);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.95), 0 -1px 1px rgb(26 23 18 / 0.4);
+  }
+  .die-well {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    padding: calc(var(--s) * 0.04);
+    background: #e4dcc4;
+    box-shadow: inset 1px 2px 3px rgb(26 23 18 / 0.42), inset -1px -1px 0 rgb(255 255 255 / 0.9);
+  }
+}
+
+/*
+ * Motion of the game objects (SPEC TRV-12): the dice throw, the card flip
+ * (the shuffles are in shuffles.css). Only transforms and opacity move. Each
+ * one plays once, when its element appears, and ends on the resting state the
+ * element would have had anyway: nothing waits for it, and a reload shows the
+ * result. With reduced motion none of this exists: things are simply there.
+ */
+@layer components {
+  /*
+   * A thrown die drawn with CSS is a cube (SPEC TRV-12): its parts are named
+   * in components/game/die-cube.tsx, and game/dice-css.ts moves and lights
+   * them. Here is only what they are made of, which is what the flat die is
+   * made of: at rest the cube is that die. Unseen until it is played.
+   */
+  .die3d {
+    position: absolute;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+  }
+  .die3d-shadow,
+  .die3d-cube {
+    position: absolute;
+    left: calc(var(--s) * -0.5);
+    top: calc(var(--s) * -0.5);
+    width: var(--s);
+    height: var(--s);
+  }
+  .die3d-shadow {
+    border-radius: 22%;
+    background: #000;
+    filter: blur(calc(var(--s) * 0.07));
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .die3d-cube {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .die3d-body,
+  .die3d-core {
+    position: absolute;
+    inset: 0;
+    border-radius: 22%;
+  }
+  /* The body under a bevel that has faded (a side turned to the light) is the middle of the bevel's own colours. */
+  .die3d-body {
+    overflow: hidden;
+    background: #ece4cc;
+  }
+  .die3d-core {
+    background: #ddd3b6;
+  }
+  .die3d-body,
+  .die3d-face {
+    backface-visibility: hidden;
+  }
+  /*
+   * The flat die's bevel, light to dark, on a square big enough to be turned
+   * any way inside the body: its side is the body's diagonal, so the light
+   * runs the same length as it does from corner to corner of the flat die.
+   */
+  .die3d-bevel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 141.5%;
+    height: 141.5%;
+    margin: -70.75% 0 0 -70.75%;
+    background: linear-gradient(180deg, #fffdf6 0%, #f3ecd9 38%, #ddd3b6 72%, #bfb390 100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /*
+     * The throw (game/components/dice-flight.tsx): really thrown dice drawn
+     * over the table, by three.js on a canvas or as cubes of CSS, seen from
+     * straight above all along. At rest they are the flat dice, which stay
+     * out of sight until the last one is down (--flat). They are then put
+     * down at once, under the dice drawn, which melt away over them (--fade,
+     * to --end): the edges of a die drawn are not lit quite as the flat
+     * die's are. Two pictures
+     * crossing over would both be half there halfway, and the die would go
+     * grey for an instant. A die's name appears as it stops (--rest).
+     * `dice-clock` moves nothing: it is the time the throw is drawn by.
+     */
+    .die-flown .die {
+      animation: die-arrive var(--flat) step-end;
+    }
+    .die-flown > figcaption {
+      animation: die-name 180ms var(--ease) calc(var(--rest) - 60ms) backwards;
+    }
+    .dice-flight {
+      animation:
+        dice-clock var(--end) linear forwards,
+        die-arrive 60ms linear,
+        dice-leave var(--fade) linear calc(var(--end) - var(--fade)) forwards;
+    }
+
+    /*
+     * The dice of a phone (game/components/phone-table.tsx), thrown where the
+     * card lies. `data-dice` on the table says where the sequence is
+     * (game/phone-sequence.ts); `dice-beat` and `dice-clear` move nothing,
+     * they are the time the dice lie there and the time they take to leave.
+     *   shown     the card is kept away; a pack that was there fades off
+     *   clearing  the dice leave and the card comes, one of two ways:
+     *     swept    both dice slide off to the right from 0 to 420 ms, turning
+     *              (--spin) and drifting (--drift) each its own way, a little
+     *              off the felt; the card is dealt in from the left, 160 to 520 ms
+     *     corners  the card grows in place, 0 to 300 ms; each die shrinks (--to-k)
+     *              into its corner of it (--to-x, --to-y), 420 ms, the second
+     *              70 ms after the first, and stays there
+     *   cleared   the same rules as clearing, so nothing plays again
+     * The names under the dice go as the dice start to leave.
+     */
+    .phone-dice {
+      animation: dice-beat var(--beat) linear;
+    }
+    [data-dice="shown"] .deck {
+      opacity: 0;
+    }
+    [data-dice="shown"][data-pack] .deck {
+      animation: deck-away 160ms linear;
+    }
+    [data-dice="clearing"] .phone-dice,
+    [data-dice="cleared"] .phone-dice {
+      animation: dice-clear var(--clear) linear;
+    }
+    [data-dice="clearing"] .phone-dice figcaption,
+    [data-dice="cleared"] .phone-dice figcaption {
+      animation: dice-leave 140ms linear forwards;
+    }
+    [data-dice="clearing"][data-clear="swept"] .phone-dice .die {
+      animation: dice-swept 420ms cubic-bezier(0.5, 0, 0.9, 0.55) forwards;
+    }
+    [data-dice="clearing"][data-clear="swept"] .deck,
+    [data-dice="cleared"][data-clear="swept"] .deck {
+      animation: card-dealt 360ms var(--ease) 160ms backwards;
+    }
+    [data-dice="clearing"][data-clear="corners"] .phone-dice .die,
+    [data-dice="cleared"][data-clear="corners"] .phone-dice .die {
+      animation: dice-corner 420ms cubic-bezier(0.5, 0, 0.2, 1) calc(60ms + var(--i) * 70ms) forwards;
+    }
+    [data-dice="clearing"][data-clear="corners"] .deck,
+    [data-dice="cleared"][data-clear="corners"] .deck {
+      animation: card-grown 300ms var(--ease) backwards;
+    }
+
+    /*
+     * The flip, 360 ms: the card turns on its vertical axis at a steady speed
+     * until it is edge-on (180 ms), swaps its back for its face there, and
+     * slows down as the face comes round. The two halves join at the same
+     * speed, so it reads as one ease-out. The card keeps its own tilt.
+     */
+    .card-flip {
+      animation: card-flip 360ms;
+    }
+    .card-flip-back {
+      animation: card-flip-back 180ms step-end forwards;
+    }
+
+    /*
+     * Confetti (SPEC TRV-12, see game/components/confetti.tsx). A burst
+     * leaves one point, rises --up while spreading, then falls to --fall and
+     * fades; the rain falls the height of the screen, drifting --dx. Each
+     * piece has its own length --t, delay --d and spin --r.
+     */
+    .confetti-burst > * {
+      animation: confetti-burst var(--t) var(--d) both;
+    }
+    .confetti-rain > * {
+      animation: confetti-rain var(--t) linear var(--d) both;
+    }
+  }
+}
+
+/*
+ * Reduced motion, on request: the animation lab (lab/lab.tsx) shows what a
+ * device asking for it sees, without changing the device. Same result as the
+ * media query above: nothing plays, nothing made for a motion is shown.
+ */
+.motion-still *,
+.motion-still *::before,
+.motion-still *::after {
+  animation: none !important;
+}
+.motion-still .deck-card,
+.motion-still .card-flip-back {
+  display: none !important;
+}
+
+/* The dice lying on a phone's table are over what is pressed there, and let every press through. */
+.phone-dice {
+  pointer-events: none;
+}
+/* Dice swept off a phone's table pass the edge of the screen: they are cut off there, the page never scrolls sideways for them (as for the shuffles). */
+html:has([data-dice="clearing"]),
+html:has([data-dice="clearing"]) > body {
+  overflow-x: clip;
+}
+
+/* Where the thrown dice are drawn: over the table, in the window, in nobody's way. */
+.dice-flight {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Paper and chips thrown over the table. Invisible unless animated: nothing shows under reduced motion. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti > * {
+  position: absolute;
+  opacity: 0;
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.16, 0.8, 0.4, 1);
+  }
+  40% {
+    opacity: 1;
+    translate: calc(var(--dx) * 0.8) var(--up);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--fall);
+    rotate: var(--r);
+  }
+}
+@keyframes confetti-rain {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) 108vh;
+    rotate: var(--r);
+  }
+}
+
+@keyframes die-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dice-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dice-clock {
+  to {
+    order: 1;
+  }
+}
+@keyframes dice-beat {
+  to {
+    --beat-over: 1;
+  }
+}
+@keyframes dice-clear {
+  to {
+    --clear-over: 1;
+  }
+}
+@keyframes deck-away {
+  from {
+    opacity: 1;
+  }
+}
+/* A die swept away is pushed: it leaves the felt a little (--l, --k), turns as it slides, and is gone past the edge. */
+@keyframes dice-swept {
+  30% {
+    --k: 1.06;
+    --l: 2.2;
+  }
+  100% {
+    translate: 100vw var(--drift);
+    --a: var(--spin);
+    --k: 1.03;
+    --l: 1.6;
+  }
+}
+@keyframes dice-corner {
+  to {
+    translate: var(--to-x) var(--to-y);
+    scale: var(--to-k);
+    --a: 0deg;
+  }
+}
+@keyframes card-dealt {
+  from {
+    opacity: 0;
+    translate: -44px 0;
+    rotate: -4deg;
+  }
+}
+@keyframes card-grown {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes die-name {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes card-flip {
+  0% {
+    transform: perspective(1400px) rotateY(0deg);
+    animation-timing-function: linear;
+  }
+  49.99% {
+    transform: perspective(1400px) rotateY(90deg);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: perspective(1400px) rotateY(-90deg);
+    animation-timing-function: cubic-bezier(0.33, 0.33, 0.3, 1);
+  }
+  100% {
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+@keyframes card-flip-back {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* CPD records print on A4, one person per page, on white with a green band (SPEC §7.4, CPD-33). */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@media print {
+  html,
+  body {
+    --background: #ffffff;
+    --foreground: var(--ink);
+    --heading: var(--felt);
+    --muted-foreground: #5f5a4c;
+    --border: #cfc7ae;
+    background: #ffffff;
+  }
+  .surface {
+    --background: #ffffff;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .record-sheet {
+    break-after: page;
+  }
+}
