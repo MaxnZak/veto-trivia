@@ -1,5 +1,6 @@
 import type { GameState } from "@vet-rounds/domain"
 import { FRAME_MS, tumble, type Tumble } from "./dice-physics"
+import { whenIdle } from "./idle"
 
 /*
  * A throw of the dice, planned before it is shown (SPEC TRV-12). The engine
@@ -198,36 +199,53 @@ const within = (flight: Flight, die: DieName): boolean => flight.restMs >= REST_
 
 /**
  * Plans a throw: dice are thrown until one suits, or two that suit each other
- * (a few dozen throws as a rule, a third of a millisecond each). The discipline die
- * comes to rest first, so the eye reads one result, then the other.
+ * (a few dozen throws as a rule, a third of a millisecond each on a fast
+ * machine, a good deal more on a phone). The discipline die comes to rest
+ * first, so the eye reads one result, then the other.
+ *
+ * It is planned one throw at a time: each call throws once more, and gives
+ * the plan once it has it. However the calls are spread in time, the plan is
+ * the same: it only goes by the seed.
  */
-export const planThrow = (seed: number, both: boolean, lay: Lay = TRAY): Throw => {
+const planner = (seed: number, both: boolean, lay: Lay): (() => Throw | null) => {
   const random = randomFrom(seed)
   // Each throw that comes from the hand, dressed as either die.
   const firsts: Array<Flight> = []
   const seconds: Array<Flight> = []
   let spare: Tumble | null = null
-  for (let i = 0; i < 200; i++) {
-    const rec = toss(random)
-    if (!rec) continue
-    spare ??= rec
-    const difficulty = dress(rec, REST_TILT.difficulty, lay.hand)
-    const discipline = both ? dress(rec, REST_TILT.discipline, lay.hand) : null
-    if (difficulty && within(difficulty, "difficulty")) {
-      const before = both ? firsts.find((f) => difficulty.restMs - f.restMs >= REST_APART_MS && clear(f, difficulty, lay.slot)) : null
-      if (before !== undefined) return { discipline: before, difficulty }
+  let thrown = 0
+  return () => {
+    if (thrown++ < 200) {
+      const rec = toss(random)
+      if (!rec) return null
+      spare ??= rec
+      const difficulty = dress(rec, REST_TILT.difficulty, lay.hand)
+      const discipline = both ? dress(rec, REST_TILT.discipline, lay.hand) : null
+      if (difficulty && within(difficulty, "difficulty")) {
+        const before = both ? firsts.find((f) => difficulty.restMs - f.restMs >= REST_APART_MS && clear(f, difficulty, lay.slot)) : null
+        if (before !== undefined) return { discipline: before, difficulty }
+      }
+      if (discipline && within(discipline, "discipline")) {
+        const after = seconds.find((f) => within(f, "difficulty") && f.restMs - discipline.restMs >= REST_APART_MS && clear(discipline, f, lay.slot))
+        if (after) return { discipline, difficulty: after }
+        firsts.push(discipline)
+      }
+      if (difficulty) seconds.push(difficulty)
+      return null
     }
-    if (discipline && within(discipline, "discipline")) {
-      const after = seconds.find((f) => within(f, "difficulty") && f.restMs - discipline.restMs >= REST_APART_MS && clear(discipline, f, lay.slot))
-      if (after) return { discipline, difficulty: after }
-      firsts.push(discipline)
-    }
-    if (difficulty) seconds.push(difficulty)
+    // Hardly ever: nothing suited in time. Dice that come from the hand at least, whenever they stop.
+    const difficulty = seconds.at(-1) ?? (spare && dress(spare, REST_TILT.difficulty, lay.hand, true))
+    if (!difficulty) throw new Error("throw: the dice never came to rest")
+    return { discipline: both ? (firsts.find((f) => clear(f, difficulty, lay.slot)) ?? dress(spare as Tumble, REST_TILT.discipline, lay.hand, true)) : null, difficulty }
   }
-  // Hardly ever: nothing suited in time. Dice that come from the hand at least, whenever they stop.
-  const difficulty = seconds.at(-1) ?? (spare && dress(spare, REST_TILT.difficulty, lay.hand, true))
-  if (!difficulty) throw new Error("throw: the dice never came to rest")
-  return { discipline: both ? (firsts.find((f) => clear(f, difficulty, lay.slot)) ?? dress(spare as Tumble, REST_TILT.discipline, lay.hand, true)) : null, difficulty }
+}
+
+export const planThrow = (seed: number, both: boolean, lay: Lay = TRAY): Throw => {
+  const next = planner(seed, both, lay)
+  for (;;) {
+    const plan = next()
+    if (plan) return plan
+  }
 }
 
 /** A number that names this throw of this game: the session, the turn, and the throws already made in it. */
@@ -238,7 +256,22 @@ const seedOf = (state: GameState): number => {
   return h >>> 0
 }
 
-let latest: { readonly seed: number; readonly both: boolean; readonly lay: Lay; readonly plan: Throw } | null = null
+/** The throw last asked for: planned, or being planned (`next` throws once more). */
+interface Planned {
+  readonly seed: number
+  readonly both: boolean
+  readonly lay: Lay
+  readonly next: () => Throw | null
+  plan: Throw | null
+  /** Calls off the quiet moment it waits for, when it is planned ahead. */
+  waiting: (() => void) | null
+}
+let latest: Planned | null = null
+
+const planned = (seed: number, both: boolean, lay: Lay): Planned => {
+  if (latest?.seed !== seed || latest.both !== both || latest.lay !== lay) latest = { seed, both, lay, next: planner(seed, both, lay), plan: null, waiting: null }
+  return latest
+}
 
 /**
  * The throw that put these dice on the table: the same for everyone who asks
@@ -246,8 +279,40 @@ let latest: { readonly seed: number; readonly both: boolean; readonly lay: Lay; 
  * `lay` is how the dice lie on the table that shows it.
  */
 export const throwOf = (state: GameState, lay: Lay = TRAY): Throw => {
-  const seed = seedOf(state)
-  const both = state.turn.dice?.discipline != null
-  if (latest?.seed !== seed || latest.both !== both || latest.lay !== lay) latest = { seed, both, lay, plan: planThrow(seed, both, lay) }
-  return latest.plan
+  const asked = planned(seedOf(state), state.turn.dice?.discipline != null, lay)
+  // Planned ahead as a rule (`planAhead`); what is left of it is done now.
+  while (!asked.plan) asked.plan = asked.next()
+  return asked.plan
+}
+
+/**
+ * Plans the throw this turn will make, before it is made: the dice are not
+ * thrown yet, but how they will travel only goes by the turn (`seedOf`), not
+ * by the faces they will show. It is done in quiet moments, a few throws at a
+ * time, so the press that throws the dice finds its plan ready instead of
+ * working it out while the finger waits. For a table to call when a turn
+ * that throws the dice starts.
+ */
+export const planAhead = (state: GameState, lay: Lay = TRAY): void => {
+  if (state.phase !== "turnStart" || state.turn.isBonus) return
+  // The discipline die is thrown unless the game has one discipline only.
+  const ahead = planned(seedOf(state), state.soloDiscipline === null, lay)
+  if (ahead.plan || ahead.waiting) return
+  const more = () => {
+    ahead.waiting = whenIdle((left) => {
+      ahead.waiting = null
+      // Another throw was asked for meanwhile: this one is dropped.
+      if (latest !== ahead) return
+      try {
+        do {
+          ahead.plan ??= ahead.next()
+        } while (!ahead.plan && left() > 2)
+      } catch {
+        // Dice that never came to rest: the throw itself will say so (`throwOf`).
+        return
+      }
+      if (!ahead.plan) more()
+    })
+  }
+  more()
 }
