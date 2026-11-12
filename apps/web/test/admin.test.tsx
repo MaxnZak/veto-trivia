@@ -9,11 +9,9 @@ import { fakeServer, renderApp } from "./app"
 
 const google = vi.hoisted(() => ({ session: { access_token: "t", user: { id: "u-max", user_metadata: {} } } }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: google.session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: google.session } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve("t"),
   signInWithGoogle: vi.fn(),

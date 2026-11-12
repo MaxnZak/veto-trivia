@@ -7,11 +7,9 @@ import { makeCards } from "./fixtures"
 /* Preparing a game (SPEC §3), through the real screen, on the demo bank. */
 
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: null } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: null } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(null),
   signInWithGoogle: vi.fn(),

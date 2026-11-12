@@ -13,11 +13,9 @@ const google = vi.hoisted(() => ({
   signIn: vi.fn(),
 }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: google.session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: google.session } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(google.session?.access_token ?? null),
   signInWithGoogle: google.signIn,

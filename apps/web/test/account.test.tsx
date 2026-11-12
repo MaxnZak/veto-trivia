@@ -8,11 +8,9 @@ import { fakeServer, renderApp } from "./app"
 const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, "")}.s`
 const google = vi.hoisted(() => ({ signOut: vi.fn(() => Promise.resolve()) }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: { access_token: "h.eyJzdWIiOiJ1LW1pYSJ9.s", user: { id: "u-mia", user_metadata: {} } } } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: { access_token: "h.eyJzdWIiOiJ1LW1pYSJ9.s", user: { id: "u-mia", user_metadata: {} } } } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(jwt("u-mia")),
   signInWithGoogle: vi.fn(),
