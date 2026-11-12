@@ -1,7 +1,8 @@
 import { buildSession } from "@vet-rounds/cpd"
+import type { GameState } from "@vet-rounds/domain"
 import { startGame, tallies } from "@vet-rounds/engine"
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cpdStore, useCpdCopy } from "@/cpd/store"
 import { requestSync } from "@/cpd/sync"
@@ -172,7 +173,8 @@ function Game() {
     <div className="flex flex-col gap-4">
       {party && <Confetti key={party.id} size={party.size} />}
       {/* One line even on a phone: the round truncates, "End the game" becomes an icon there. */}
-      <div className="flex items-center gap-x-3">
+      <div className="flex scroll-mt-2 items-center gap-x-3">
+        <KeepInView phase={step === "play" ? state.phase : null} />
         <span className="min-w-0 truncate text-[15px] text-muted-foreground">
           {t("game.round", { n: state.round })} · {labels.challengeName(state.challenge)}
           {demo && ` · ${t("game.demoBadge")}`}
@@ -188,7 +190,7 @@ function Game() {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]">
         {!compact && <DiceTray state={state} act={act} className="hidden lg:flex" />}
-        <PhoneTable state={state} className="flex min-w-0 flex-col items-center gap-4">
+        <PhoneTable state={state} className="flex min-w-0 flex-col items-center gap-4 max-lg:min-h-[calc(100svh-4rem)]">
           {step === "ending" && !over ? (
             <Sheet className="w-full max-w-xl -rotate-[0.4deg]" role="dialog" aria-label={t("game.endTitle")}>
               <h2 className="text-[1.75rem]">{t("game.endTitle")}</h2>
@@ -220,8 +222,8 @@ function Game() {
           ) : (
             <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
           )}
-          {/* With a card on the table the tokens travel in its bottom bar (board.tsx, question.tsx); at the turn's end they are no use. */}
-          {!over && !["turnStart", "ready", "question", "stealAnswer", "turnEnd"].includes(state.phase) && <DiceTray compact state={state} act={act} className="lg:hidden" />}
+          {/* With a card on the table the tokens sit on the line of who plays (board.tsx, question.tsx); otherwise at the top of the table; at the turn's end they are no use. */}
+          {!over && !["turnStart", "ready", "question", "stealAnswer", "turnEnd"].includes(state.phase) && <DiceTray compact state={state} act={act} className="lg:hidden max-lg:order-first max-lg:self-end" />}
         </PhoneTable>
         <aside className="flex flex-col gap-4">
           <h2 className="text-[1.375rem]">{t("game.players")}</h2>
@@ -235,4 +237,50 @@ function Game() {
       </div>
     </div>
   )
+}
+
+/** The phases in which a card is on the table (or about to be): on a phone the turn is then one screen tall (PHONE_TURN in question.tsx). */
+const CARD_PHASES: ReadonlyArray<GameState["phase"]> = ["turnStart", "ready", "question", "stealAnswer", "turnEnd"]
+
+/**
+ * On a phone, a turn with a card fills the screen under the line this sits
+ * in (the round, the sound, the flag). As a card comes, that line is brought
+ * to the top of the screen, so the card is seen whole, in the middle: the
+ * header and any banner go up out of the way. Something that appears above
+ * it later (a banner) does not push the card down. Elsewhere it does nothing.
+ */
+function KeepInView({ phase }: { readonly phase: GameState["phase"] | null }) {
+  const mark = useRef<HTMLSpanElement>(null)
+  const compact = useCompact()
+  const first = useRef(true)
+  const card = phase !== null && CARD_PHASES.includes(phase)
+  useEffect(() => {
+    const line = mark.current?.parentElement
+    if (!compact || !card || !line) return
+    const still = first.current || matchMedia("(prefers-reduced-motion: reduce)").matches
+    first.current = false
+    const margin = parseFloat(getComputedStyle(line).scrollMarginTop) || 0
+    // Where the line is in the page: the page scrolls to it, and back to it if what is above it grows (Safari keeps no anchor).
+    const at = () => line.getBoundingClientRect().top + scrollY - margin
+    let target = at()
+    const align = (behavior: ScrollBehavior) => {
+      if (Math.abs(scrollY - target) >= 2) scrollTo({ top: target, behavior })
+    }
+    // After the frame: the router puts a new page at its top once it is drawn.
+    const frame = requestAnimationFrame(() => align(still ? "instant" : "smooth"))
+    const watch = new ResizeObserver(() => {
+      const now = at()
+      if (Math.abs(now - target) < 1) return
+      // Only if the table was in its place: someone who scrolled away is left there.
+      const placed = Math.abs(scrollY - target) < 2
+      target = now
+      if (placed) align("instant")
+    })
+    watch.observe(document.body)
+    return () => {
+      cancelAnimationFrame(frame)
+      watch.disconnect()
+    }
+  }, [compact, card, phase])
+  return <span ref={mark} hidden />
 }

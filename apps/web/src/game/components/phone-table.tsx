@@ -20,8 +20,10 @@ import { TurnStrip } from "./question"
  * The dice are laid over the table, never in the way of a press. While a
  * "choose" face waits for its choice they have a row of their own above the
  * choices, under the name of who plays; once the turn is ready to draw they
- * lie over the card's place, exactly where they were, and the card is kept
- * away until they are cleared (phone-sequence.ts says when, styles.css how):
+ * are thrown in the card's own place (measured from the card, `.deck`), over
+ * the outline of the card to come, so that nothing around them moves when
+ * they come nor when the card takes their place. The card is kept away until
+ * they are cleared (phone-sequence.ts says when, styles.css how):
  *   swept    both slide off to the right, turning, as a hand would clear
  *            them, and the card is dealt in after them
  *   corners  the card comes first, and each die shrinks into the corner where
@@ -76,6 +78,24 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
   }, [stage, clear])
 
   const over = state.phase === "ready"
+  // Where the card lies, for the dice to be thrown there: measured before anything is painted, and again if the screen changes size.
+  useLayoutEffect(() => {
+    const dice = lying.current
+    if (!out || !over || !dice) return
+    const measure = () => {
+      const card = table.current?.querySelector<HTMLElement>(".deck")
+      const box = table.current?.getBoundingClientRect()
+      if (!card || !box) return delete dice.dataset["placed"]
+      // Its own size, not its box: a card on its way in is smaller for now.
+      const at = card.getBoundingClientRect()
+      const place = { left: at.left + at.width / 2 - box.left - card.offsetWidth / 2, top: at.top + at.height / 2 - box.top - card.offsetHeight / 2 }
+      Object.assign(dice.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px` })
+      dice.dataset["placed"] = ""
+    }
+    measure()
+    addEventListener("resize", measure)
+    return () => removeEventListener("resize", measure)
+  }, [out, over, throws])
   const flat = plan ? flatMs(plan) : 0
   const thrown = plan ? ORDER.flatMap((die) => (plan[die] ? [{ die, flight: plan[die] }] : [])) : []
   return (
@@ -85,14 +105,18 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
           ref={lying}
           key={throws}
           aria-hidden={over}
-          className={cn("phone-dice flex w-full flex-col items-center gap-4", over && "absolute inset-x-0 top-0 z-10")}
+          className={cn("phone-dice group flex w-full flex-col items-center gap-4", over && "absolute inset-x-0 top-0 z-10 justify-center")}
           style={{ "--beat": `${readMs(plan)}ms`, "--clear": `${CLEAR_MS[clear]}ms`, "--to-k": INDEX.size / PHONE_DIE } as React.CSSProperties}
         >
           <span ref={clock} className="motion-clock" />
-          {/* The name of who plays: seen above the choices, and only taking its room over the card's own. */}
-          <div className={cn("flex w-full justify-center", over && "invisible")}>
-            <TurnStrip state={state} />
-          </div>
+          {/* The outline of the card to come, under the dice: it goes as they leave. */}
+          {over && <span aria-hidden="true" className="phone-dice-place pointer-events-none absolute inset-0 hidden rounded-3xl border-2 border-dashed border-brass/45 group-data-[placed]:block" />}
+          {/* The name of who plays, above the choices; over the card's place, the strip above it already says it. */}
+          {!over && (
+            <div className="flex w-full justify-center">
+              <TurnStrip state={state} />
+            </div>
+          )}
           <div className="flex justify-center">
             {thrown.map(({ die, flight }, i) => (
               // As far apart as the throw was planned for.

@@ -24,20 +24,40 @@ const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
 
 /**
  * The playing card on the table: as tall as the screen allows on a computer,
- * the full width on a phone, always 5:7. Its content scrolls inside if a
- * question is very long. The bottom margin keeps what follows out of its
- * shadow, which falls about 40 px below the card. One size in every phase,
- * pack and shuffle included, so the card never changes size on the table; on
- * a phone it is the full width and the commands sit in PHONE_BAR.
+ * always 5:7. Its content scrolls inside if a question is very long. The
+ * bottom margin keeps what follows out of its shadow, which falls about 40 px
+ * below the card. One size in every phase, pack and shuffle included, so the
+ * card never changes size on the table.
+ *
+ * On a phone a turn with a card on the table is one screen tall (PHONE_TURN):
+ * the turn strip, the card's place (CARD_SLOT), then the commands (PHONE_BAR).
+ * The card is as big as its place allows, whole: the full width on a tall
+ * screen, a little narrower on a short one. The dice are thrown in that same
+ * place (phone-table.tsx), so nothing else moves when they come or go.
  */
-export const GAME_CARD = "mb-6 w-full max-w-[520px] lg:h-[min(680px,calc(100dvh-364px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD = "w-full max-w-[520px] max-lg:w-[min(100cqw,calc(100cqh*5/7))] lg:mb-6 lg:h-[min(680px,calc(100dvh-364px))] lg:w-auto lg:max-w-none"
 
 /** The same card under the "say it out loud" rule: a little shorter on a wide screen, so the microphone stays on screen. */
-export const GAME_CARD_VOICE = "mb-6 w-full max-w-[520px] lg:h-[min(640px,calc(100dvh-464px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD_VOICE = "w-full max-w-[520px] max-lg:w-[min(100cqw,calc(100cqh*5/7))] lg:mb-6 lg:h-[min(640px,calc(100dvh-464px))] lg:w-auto lg:max-w-none"
 
-/** On a phone, the commands under the card (throw, draw, verdicts, next) stay at the bottom of the screen, over the felt; on a wide screen they are a plain row. */
+/** On a phone, the line of who plays, with the tokens: one height in every phase, so the card under it never moves. */
+export const PHONE_STRIP = "max-lg:min-h-[4.5rem]"
+
+/** On a phone, the card's place: what the screen has left between the strip and the commands, measured as a container so the card can fill it. Nothing on a wide screen. */
+export const CARD_SLOT = "flex w-full justify-center lg:contents max-lg:min-h-0 max-lg:flex-1 max-lg:items-center max-lg:pb-5 max-lg:[container-type:size]"
+
+/**
+ * On a phone, a turn with a card: one screen, less the line above it (the
+ * round, the sound, the flag), which routes/game.tsx scrolls to the top of
+ * the screen as the card comes. Exactly that tall, for the card's place to
+ * have a height to measure: what comes after the commands (reporting a card)
+ * is outside it, below the screen.
+ */
+export const PHONE_TURN = "max-lg:h-[calc(100svh-4rem)]"
+
+/** On a phone, the commands under the card (throw, draw, verdicts, next), from edge to edge at the bottom of the turn, one height in every phase (so the card above keeps its place), with room under them so they never sit on the screen's edge; on a wide screen they are a plain row. */
 export const PHONE_BAR =
-  "flex w-full flex-col items-center gap-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-6 max-lg:w-[calc(100%+48px)] max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))]"
+  "flex w-full flex-col items-center gap-3 max-lg:-mx-6 max-lg:min-h-[9.5rem] max-lg:w-[calc(100%+48px)] max-lg:content-center max-lg:justify-center max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]"
 
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
@@ -134,13 +154,13 @@ function Countdown({ seconds, running }: { readonly seconds: number; readonly ru
  * The same strip, at the same height, sits above the face-down card and above
  * the question, so the card does not move when it is turned over.
  */
-export function TurnStrip({ state, children }: { readonly state: GameState; readonly children?: React.ReactNode }) {
+export function TurnStrip({ state, className, children }: { readonly state: GameState; readonly className?: string | undefined; readonly children?: React.ReactNode }) {
   const { t } = useI18n()
   const labels = useLabels()
   const turn = state.turn
   const stealing = state.phase === "stealAnswer"
   return (
-    <div className="flex min-h-8 w-full max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+    <div className={cn("flex min-h-8 w-full max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]", PHONE_STRIP, className)}>
       <span>
         <b>{labels.player(state.players, spotlightId(state))}</b>
       </span>
@@ -202,12 +222,17 @@ export function QuestionPanel({ state, card, act, index, flip = false }: { reado
   const discipline = turn.discipline ?? card.category
   const difficulty = turn.difficulty ?? card.difficulty
 
+
   return (
-    <section className="flex w-full flex-col items-center gap-4" aria-label={t("game.question")}>
+    <>
+    <section className={cn("flex w-full flex-col items-center gap-4", PHONE_TURN)} aria-label={t("game.question")}>
       <TurnStrip state={state}>
         {state.rules.timerSeconds > 0 && <Countdown key={`${card.id}|${who}|${turn.escapesUsed}`} seconds={state.rules.timerSeconds} running={!turn.answerShown && attempts.length === 0} />}
+        {/* A phone has no side tray: the Monkey and the Escape sit on this line. */}
+        <DiceTray compact state={state} act={act} className="lg:hidden" />
       </TurnStrip>
 
+      <div className={CARD_SLOT}>
       <PlayingCard discipline={discipline} difficulty={difficulty} className={cn(state.rules.voiceAnswers ? GAME_CARD_VOICE : GAME_CARD, flip && "card-flip")}>
         {flip && <CardBack className="card-flip-back pointer-events-none absolute inset-0 z-10 hidden aspect-auto rotate-0 shadow-none motion-safe:grid" />}
         <div ref={box} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
@@ -219,6 +244,7 @@ export function QuestionPanel({ state, card, act, index, flip = false }: { reado
           {turn.answerShown && <AnswerBlock card={card} />}
         </div>
       </PlayingCard>
+      </div>
 
       {last && (
         <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
@@ -261,11 +287,10 @@ export function QuestionPanel({ state, card, act, index, flip = false }: { reado
         )}
       </div>
       {turn.helperId && !stealing && <p className="text-sm text-muted-foreground">{t("game.monkeyOn", { helper: labels.player(state.players, turn.helperId) })}</p>}
-      {/* A phone has no side tray: the Monkey and the Escape travel in the bar. */}
-      <DiceTray compact state={state} act={act} className="lg:hidden" />
       </div>
-      {turn.answerShown && <CardActions card={card} />}
     </section>
+    {turn.answerShown && <CardActions card={card} />}
+    </>
   )
 }
 

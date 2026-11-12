@@ -28,7 +28,7 @@ import { DiceFlight } from "./dice-flight"
  * lie there, as do dice thrown where motion is to be reduced.
  */
 
-export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the dice are thrown in the middle of the table (phone-table.tsx). */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
+export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the dice are thrown in the middle of the table (phone-table.tsx) and the tokens sit on the line of who plays. */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
   const { t } = useI18n()
   const labels = useLabels()
   const { dice } = state.turn
@@ -93,7 +93,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   )
 
   const tokens = holder && (
-    <div className="flex justify-center gap-3">
+    <div className={cn("flex justify-center", compact ? "gap-2.5" : "gap-3")}>
       <Token small={compact} icon="monkey" label={t("game.token.monkey")} count={holder.monkeys} name={t("game.monkey", { n: holder.monkeys })} enabled={canMonkey} onUse={() => act({ type: "callMonkey" })} />
       <Token small={compact} icon="parachute" label={t("game.token.escape")} count={holder.escapes} name={t("game.escape", { n: holder.escapes })} enabled={canEscape} onUse={() => act({ type: "escape" })} />
     </div>
@@ -120,15 +120,17 @@ function Token({ icon, label, count, name, enabled, onUse, small }: { readonly i
       disabled={!enabled}
       onClick={onUse}
       className={cn(
-        "relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-dashed border-brass bg-ivory font-bold text-ink shadow-[0_6px_0_var(--felt-night)] transition-[transform,box-shadow,opacity] duration-150 ease-ui active:translate-y-1 active:shadow-[0_2px_0_var(--felt-night)] disabled:cursor-default disabled:active:translate-y-0 [.light_&]:bg-white [.light_&]:shadow-[0_5px_0_#d6cdb2]",
-        small ? "size-20 border-4 text-[10px]" : "size-[104px] border-[5px] text-[13px]",
+        "relative flex shrink-0 cursor-pointer flex-col items-center justify-center rounded-full border-dashed border-brass bg-ivory font-bold text-ink transition-[transform,box-shadow,opacity] duration-150 ease-ui disabled:cursor-default disabled:active:translate-y-0 [.light_&]:bg-white",
+        small
+          ? "size-16 gap-0.5 border-[3px] text-[8.5px] tracking-[-0.01em] shadow-[0_4px_0_var(--felt-night)] active:translate-y-0.5 active:shadow-[0_2px_0_var(--felt-night)] [.light_&]:shadow-[0_4px_0_#d6cdb2]"
+          : "size-[104px] gap-1 border-[5px] text-[13px] shadow-[0_6px_0_var(--felt-night)] active:translate-y-1 active:shadow-[0_2px_0_var(--felt-night)] [.light_&]:shadow-[0_5px_0_#d6cdb2]",
         count === 0 && "opacity-45",
         count > 0 && !enabled && "opacity-80",
       )}
     >
-      <GameIcon name={icon} className={small ? "size-7" : "size-10"} />
+      <GameIcon name={icon} className={small ? "size-6" : "size-10"} />
       <span>{label}</span>
-      <b className={cn("absolute -top-1.5 -right-0.5 grid size-8 place-items-center rounded-full font-display text-base font-normal text-white", count === 0 ? "bg-felt-night" : "bg-card-red")}>{count}</b>
+      <b className={cn("absolute grid place-items-center rounded-full font-display font-normal text-white", small ? "-top-1.5 -right-1 size-6 text-[13px]" : "-top-1.5 -right-0.5 size-8 text-base", count === 0 ? "bg-felt-night" : "bg-card-red")}>{count}</b>
     </button>
   )
 }

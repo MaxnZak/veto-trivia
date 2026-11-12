@@ -18,7 +18,7 @@ import { useFreshGame } from "../store"
 import { useKeys } from "../use-keys"
 import { localeOf } from "../view"
 import { DiceTray } from "./dice-tray"
-import { AnswerBlock, CardActions, GAME_CARD, OptionList, PHONE_BAR, QuestionPanel, TurnStrip } from "./question"
+import { AnswerBlock, CARD_SLOT, CardActions, GAME_CARD, OptionList, PHONE_BAR, PHONE_STRIP, PHONE_TURN, QuestionPanel, TurnStrip } from "./question"
 import { VoiceRecap } from "./voice-answer"
 
 interface Props {
@@ -206,31 +206,33 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
   const go = () => act(opening ? { type: "roll" } : { type: "draw" })
   useKeys({ primary: go })
   const { discipline, difficulty } = state.turn
+  // A phone has no side tray: the Monkey and the Escape sit on the line of who plays.
+  const tokens = <DiceTray compact state={state} act={act} className="ml-auto lg:hidden" />
+  const fell = `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`
   return (
-    <section className="flex w-full flex-col items-center gap-4" aria-label={opening ? t("game.roundTurn", { n: state.round }) : t("game.dice")}>
+    <section className={cn("flex w-full flex-col items-center gap-4", PHONE_TURN)} aria-label={opening ? t("game.roundTurn", { n: state.round }) : t("game.dice")}>
       {opening ? (
         // As tall as the strip above a card in play, so the card is already in its place.
-        <div className="flex min-h-8 w-full max-w-[560px] flex-wrap items-baseline gap-x-3 text-[15px]">
-          <h2 className="text-[1.75rem] leading-8">{state.players.find((p) => p.id === state.turn.holderId)?.name}</h2>
-          <span className="text-muted-foreground">{t("game.roundTurn", { n: state.round })}</span>
+        <div className={cn("flex min-h-8 w-full max-w-[560px] items-center gap-x-3 text-[15px]", PHONE_STRIP)}>
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <h2 className="text-[1.75rem] leading-8">{state.players.find((p) => p.id === state.turn.holderId)?.name}</h2>
+            <span className="text-muted-foreground">{t("game.roundTurn", { n: state.round })}</span>
+          </div>
+          {tokens}
         </div>
       ) : (
-        <TurnStrip state={state} />
+        <TurnStrip state={state}>{tokens}</TurnStrip>
       )}
-      <Deck shuffle={shuffle} variant={variant} className={GAME_CARD} />
-      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-4")}>
+      <div className={CARD_SLOT}>
+        <Deck shuffle={shuffle} variant={variant} className={GAME_CARD} />
+      </div>
+      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-4 max-lg:gap-3")}>
         {/* Before the throw the hint repeats the button: a phone keeps the room for the card. */}
-        <span className={cn("text-muted-foreground", opening && "max-sm:hidden")}>
-          {opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`}
-        </span>
+        <span className={cn("text-muted-foreground", opening && "max-lg:hidden", !opening && "max-lg:basis-full max-lg:text-center max-lg:text-sm")}>{opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : fell}</span>
         <Button size="lg" onClick={go}>
           {opening && <Dices />}
           {opening ? (state.soloDiscipline ? t("game.throwDie") : t("game.throwDice")) : t("game.draw")}
         </Button>
-        {/* A phone has no side tray: the Monkey and the Escape travel in the bar. */}
-        <div className="flex basis-full justify-center lg:hidden">
-          <DiceTray compact state={state} act={act} />
-        </div>
       </div>
     </section>
   )
@@ -344,8 +346,12 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
   const view = card ? localeOf(card, locale) : null
   const picked = (stolen ? turn.steal?.attempts : turn.attempts)?.at(-1)
   return (
-    <section className="flex w-full flex-col items-center gap-4" aria-label={headline}>
+    <>
+    <section className={cn("flex w-full flex-col items-center gap-4", PHONE_TURN)} aria-label={headline}>
+      {/* On a phone the line of who played stays, so the card stays where it was. */}
+      <TurnStrip state={state} className="lg:hidden" />
       {card && view && turn.discipline && turn.difficulty && (
+        <div className={CARD_SLOT}>
         <PlayingCard discipline={turn.discipline} difficulty={turn.difficulty} className={GAME_CARD}>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
             <p className="text-[15px] text-muted-foreground">
@@ -357,21 +363,23 @@ function TurnEnd({ state, card, act }: { readonly state: GameState; readonly car
             <AnswerBlock card={card} missed={!won && !stolen} />
           </div>
         </PlayingCard>
+        </div>
       )}
       <VoiceRecap state={state} />
       {turn.substitutedFrom && <p className="text-sm text-muted-foreground">{t("game.substituted", { requested: labels.difficulty(turn.substitutedFrom) })}</p>}
-      {/* On a phone the outcome and "Next" stay at the bottom of the screen, under a card shown at full width. */}
-      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-6")}>
+      {/* On a phone the outcome and "Next" are at the bottom of the screen, under the card. */}
+      <div className={cn(PHONE_BAR, "flex-row flex-wrap justify-center gap-6 max-lg:gap-x-4 max-lg:gap-y-3")}>
         <span className="flex items-center gap-3">
-          <span className="font-display text-[2.5rem] leading-none text-heading">{headline}</span>
+          <span className="font-display text-[2.5rem] leading-none text-heading max-lg:text-[1.75rem]">{headline}</span>
           {(won || stolen) && turn.difficulty && <Chip difficulty={turn.difficulty} size={52} />}
         </span>
         <Button size="lg" onClick={next}>
           {t("game.next", { p: nextName(state) })}
         </Button>
       </div>
-      {card && <CardActions card={card} />}
     </section>
+    {card && <CardActions card={card} />}
+    </>
   )
 }
 

@@ -170,7 +170,7 @@ function Setup() {
         <h2 id="setup-game" className="text-[1.75rem]">
           {t("setup.game")}
         </h2>
-        <div className="flex flex-wrap items-end gap-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-8">
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-muted-foreground">{t("setup.mode")}</span>
             <Segmented label={t("setup.mode")} value={mode} onChange={setMode} options={[{ value: "spread", label: t("setup.mode.spread") }, { value: "solo", label: t("setup.mode.solo") }]} />

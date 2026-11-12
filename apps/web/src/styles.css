@@ -475,7 +475,8 @@
      *              into its corner of it (--to-x, --to-y), 420 ms, the second
      *              70 ms after the first, and stays there
      *   cleared   the same rules as clearing, so nothing plays again
-     * The names under the dice go as the dice start to leave.
+     * The names under the dice, and the outline of the card under them, go
+     * as the dice start to leave.
      */
     .phone-dice > .motion-clock {
       animation: dice-beat var(--beat) linear;
@@ -491,7 +492,9 @@
       animation: dice-clear var(--clear) linear;
     }
     [data-dice="clearing"] .phone-dice figcaption,
-    [data-dice="cleared"] .phone-dice figcaption {
+    [data-dice="cleared"] .phone-dice figcaption,
+    [data-dice="clearing"] .phone-dice-place,
+    [data-dice="cleared"] .phone-dice-place {
       animation: dice-leave 140ms linear forwards;
     }
     [data-dice="clearing"][data-clear="swept"] .phone-dice .die {
