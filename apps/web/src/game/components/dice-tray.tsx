@@ -1,5 +1,5 @@
 import type { GameState } from "@vet-rounds/domain"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { Die, restFace, sideFace } from "@/components/game/die"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { useI18n } from "@/i18n"
@@ -9,6 +9,7 @@ import { useDiceFaces } from "../dice-faces"
 import { layDice, throwStyle, type ThrowStyle } from "../dice-loader"
 import { flatMs, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
 import { useLabels } from "../labels"
+import { useCompact } from "../use-compact"
 import { DiceFlight } from "./dice-flight"
 
 /*
@@ -31,25 +32,9 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   const { t } = useI18n()
   const labels = useLabels()
   const { dice } = state.turn
-  // three.js is fetched when a tray that shows its dice is on screen (a phone hides it), and given back when it is not.
-  const tray = useRef<HTMLElement>(null)
-  useEffect(() => {
-    let leave: (() => void) | null = null
-    const sync = () => {
-      const seen = !!tray.current && getComputedStyle(tray.current).display !== "none"
-      if (seen && !leave) leave = layDice()
-      else if (!seen && leave) {
-        leave()
-        leave = null
-      }
-    }
-    sync()
-    window.addEventListener("resize", sync)
-    return () => {
-      window.removeEventListener("resize", sync)
-      leave?.()
-    }
-  }, [])
+  // three.js is built for a tray that shows its dice: a phone has none (below `lg` it is hidden), its table asks for itself.
+  const wide = !useCompact()
+  useEffect(() => (!compact && wide ? layDice() : undefined), [compact, wide])
   // Count the throws seen from here: every throw puts dice on a table that had none (an Escape picks them up first).
   const down = dice !== null
   const [seen, setSeen] = useState<{ readonly down: boolean; readonly throws: number; readonly plan: Throw | null; readonly style: ThrowStyle }>({ down, throws: 0, plan: null, style: "still" })
@@ -115,7 +100,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   )
   if (compact) return <div className={className}>{tokens}</div>
   return (
-    <aside ref={tray} className={cn("flex flex-col items-center justify-between gap-8 py-3", className)} aria-label={t("game.dice")}>
+    <aside className={cn("flex flex-col items-center justify-between gap-8 py-3", className)} aria-label={t("game.dice")}>
       <div className="flex flex-col items-center gap-8">
         {disciplineDie}
         {difficultyDie}
