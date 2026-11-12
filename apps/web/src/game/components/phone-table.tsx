@@ -8,7 +8,6 @@ import { CLEAR_MS, GAME_CLEAR, readMs, useAfter, usePhoneDice, type Clear, type 
 import { flatMs, REST_TILT, ROW, type DieName } from "../throw"
 import { useCompact } from "../use-compact"
 import { DiceFlight } from "./dice-flight"
-import { TurnStrip } from "./question"
 
 /*
  * The middle of the table, which on a phone is the whole table (SPEC TRV-12,
@@ -19,7 +18,7 @@ import { TurnStrip } from "./question"
  *
  * The dice are laid over the table, never in the way of a press. While a
  * "choose" face waits for its choice they have a row of their own above the
- * choices, under the name of who plays; once the turn is ready to draw they
+ * choices, under the line of who plays (routes/game.tsx); once the turn is ready to draw they
  * are thrown in the card's own place (measured from the card, `.deck`), over
  * the outline of the card to come, so that nothing around them moves when
  * they come nor when the card takes their place. The card is kept away until
@@ -111,12 +110,6 @@ export function PhoneTable({ state, clear = GAME_CLEAR, shown, onStage, classNam
           <span ref={clock} className="motion-clock" />
           {/* The outline of the card to come, under the dice: it goes as they leave. */}
           {over && <span aria-hidden="true" className="phone-dice-place pointer-events-none absolute inset-0 hidden rounded-3xl border-2 border-dashed border-brass/45 group-data-[placed]:block" />}
-          {/* The name of who plays, above the choices; over the card's place, the strip above it already says it. */}
-          {!over && (
-            <div className="flex w-full justify-center">
-              <TurnStrip state={state} />
-            </div>
-          )}
           <div className="flex justify-center">
             {thrown.map(({ die, flight }, i) => (
               // As far apart as the throw was planned for.

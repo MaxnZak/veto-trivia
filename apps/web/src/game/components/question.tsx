@@ -55,9 +55,9 @@ export const CARD_SLOT = "flex w-full justify-center lg:contents max-lg:min-h-0 
  */
 export const PHONE_TURN = "max-lg:h-[calc(100svh-4rem)]"
 
-/** On a phone, the commands under the card (throw, draw, verdicts, next), from edge to edge at the bottom of the turn, one height in every phase (so the card above keeps its place), with room under them so they never sit on the screen's edge; on a wide screen they are a plain row. */
+/** On a phone, the commands under the card (throw, draw, verdicts, next), from edge to edge at the bottom of the turn, one height in every phase (so the card above keeps its place), set at its bottom with a little room under them so they never sit on the screen's edge; on a wide screen they are a plain row. */
 export const PHONE_BAR =
-  "flex w-full flex-col items-center gap-3 max-lg:-mx-6 max-lg:min-h-[10.5rem] max-lg:w-[calc(100%+48px)] max-lg:content-center max-lg:justify-center max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(44px,calc(env(safe-area-inset-bottom)+28px))]"
+  "flex w-full flex-col items-center gap-3 max-lg:-mx-6 max-lg:min-h-[10.5rem] max-lg:w-[calc(100%+48px)] max-lg:content-end max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))]"
 
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
@@ -262,7 +262,7 @@ export function QuestionPanel({ state, card, act, index, flip = false }: { reado
         </div>
       )}
       {state.rules.voiceAnswers && <VoiceAnswer state={state} card={card} act={act} index={index} />}
-      <div className={PHONE_BAR}>
+      <div className={cn(PHONE_BAR, "max-lg:justify-end")}>
       <div className="flex flex-wrap items-center justify-center gap-3">
         {/* The table's verdict; after a tap it is the overrule (SPEC REP-26). */}
         {(!closed || last || turn.answerShown) &&

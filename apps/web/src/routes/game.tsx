@@ -15,6 +15,7 @@ import { Board } from "@/game/components/board"
 import { Confetti } from "@/game/components/confetti"
 import { DiceTray } from "@/game/components/dice-tray"
 import { PhoneTable } from "@/game/components/phone-table"
+import { TurnStrip } from "@/game/components/question"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
 import { fetchDice, throwStyle } from "@/game/dice-loader"
@@ -223,7 +224,12 @@ function Game() {
             <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
           )}
           {/* With a card on the table the tokens sit on the line of who plays (board.tsx, question.tsx); otherwise at the top of the table; at the turn's end they are no use. */}
-          {!over && !["turnStart", "ready", "question", "stealAnswer", "turnEnd"].includes(state.phase) && <DiceTray compact state={state} act={act} className="lg:hidden max-lg:order-first max-lg:self-end" />}
+          {!over && !["turnStart", "ready", "question", "stealAnswer", "turnEnd"].includes(state.phase) && (
+            // On a phone, the line of who plays with the tokens, where it is when a card is on the table.
+            <TurnStrip state={state} className="lg:hidden max-lg:order-first">
+              <DiceTray compact state={state} act={act} className="ml-auto" />
+            </TurnStrip>
+          )}
         </PhoneTable>
         <aside className="flex flex-col gap-4">
           <h2 className="text-[1.375rem]">{t("game.players")}</h2>
