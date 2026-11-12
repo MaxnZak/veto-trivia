@@ -3,7 +3,7 @@ import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/
 import { describe, expect, it } from "vitest"
 import { cuesFor } from "@/game/cues"
 import { FRAME_MS, tumble } from "@/game/dice-physics"
-import { endMs, planThrow, REST_TILT, throwOf, type Flight } from "@/game/throw"
+import { endMs, flatMs, planThrow, REST_TILT, throwOf, type Flight } from "@/game/throw"
 import { makeCards } from "./fixtures"
 
 /* The thrown dice (SPEC TRV-12): real physics, dressed in the result the engine chose. */
@@ -83,11 +83,16 @@ describe("a planned throw", () => {
       }
       // The discipline die settles first (hardly ever no pair of throws suits, and it may not).
       if (plan.difficulty.restMs - plan.discipline.restMs < 100) late++
-      // The eye above the dice and the flat dice in their place: the whole of it.
-      expect(endMs(plan)).toBeLessThan(1800)
+      // Nothing follows the throw (it is seen from above all along): the flat dice are down within a tenth of a
+      // second of the last die stopping, and the dice drawn have melted into them a moment later. The whole of it.
+      expect(flatMs(plan) - Math.max(plan.discipline.restMs, plan.difficulty.restMs)).toBeLessThan(100)
+      expect(endMs(plan) - flatMs(plan)).toBeLessThanOrEqual(120)
+      expect(endMs(plan)).toBeLessThan(1700)
+      for (const flight of [plan.discipline, plan.difficulty]) expect(flight.downMs).toBeGreaterThanOrEqual(flight.restMs)
     }
     expect(late).toBeLessThan(8)
-  })
+    // 150 throws planned: a few dozen tosses each, which takes a while when every test file runs at once.
+  }, 30_000)
 
   it("TRV-12 is the same throw for whoever asks, and another one after an Escape", () => {
     const rolled = play([{ type: "roll" }])

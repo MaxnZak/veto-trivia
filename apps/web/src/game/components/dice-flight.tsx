@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { DieSide } from "@/components/game/die"
 import { diceScene } from "../dice-loader"
-import { aboveMs, endMs, HANDOVER_MS, type Flight, type Throw } from "../throw"
+import { endMs, flatMs, HANDOVER_MS, type Flight, type Throw } from "../throw"
 
 /*
  * The canvas the thrown dice are drawn on (SPEC TRV-12, see dice-scene.ts),
@@ -10,13 +10,13 @@ import { aboveMs, endMs, HANDOVER_MS, type Flight, type Throw } from "../throw"
  * every click through. Give it a new `key` for each throw.
  *
  * Its clock is a CSS animation of its own (`dice-clock` in styles.css): the
- * flat dice it hands over to appear by CSS animations too, so both keep time
+ * flat dice it melts into appear by a CSS animation too, so both keep time
  * together, and the lab slows, holds and steps the throw like everything else.
  */
 export function DiceFlight({ plan, sides, size }: { readonly plan: Throw; /** The six faces of each die thrown, the landed one first. */ readonly sides: { readonly discipline: ReadonlyArray<DieSide>; readonly difficulty: ReadonlyArray<DieSide> }; readonly size: number }) {
   const host = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState(false)
-  const above = aboveMs(plan)
+  const flat = flatMs(plan)
   const end = endMs(plan)
 
   useEffect(() => {
@@ -37,11 +37,11 @@ export function DiceFlight({ plan, sides, size }: { readonly plan: Throw; /** Th
       dice: flights.map(([flight, six], i) => ({ flight, sides: six, x: at[i]?.x ?? 0, y: at[i]?.y ?? 0 })),
       // An animation that is no more (the tray was hidden, say) has no time: the throw is over.
       clock: () => (clock ? Number(clock.currentTime ?? Infinity) : performance.now() - began),
-      aboveMs: above,
+      flatMs: flat,
       endMs: end,
       onEnd: () => setOver(true),
     })
-  }, [plan, sides, size, above, end])
+  }, [plan, sides, size, flat, end])
 
   if (over) return null
   return <div ref={host} aria-hidden="true" className="dice-flight" style={{ "--end": `${end}ms`, "--fade": `${HANDOVER_MS}ms` } as React.CSSProperties} />

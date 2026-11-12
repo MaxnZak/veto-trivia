@@ -22,9 +22,10 @@ export interface Flight {
   /** Seven numbers per frame (dice-physics.ts), FRAME_MS apart. */
   readonly frames: Float32Array
   readonly count: number
-  /** When it first hits the felt (its landing is heard), and when it lies still. */
+  /** When it first hits the felt (its landing is heard), when it reads as stopped, and when it lies exactly as the flat die does. */
   readonly landMs: number
   readonly restMs: number
+  readonly downMs: number
 }
 
 export interface Throw {
@@ -33,17 +34,18 @@ export interface Throw {
   readonly difficulty: Flight
 }
 
-export const lastRestMs = (plan: Throw): number => Math.max(plan.discipline?.restMs ?? 0, plan.difficulty.restMs)
 /**
- * The end of a throw drawn in the air (dice-scene.ts). The dice are watched
- * from the side of the table; once the last one lies still the eye takes
- * ABOVE_MS more to be straight above them, where they are the flat dice of
- * the tray, which then take over in HANDOVER_MS.
+ * The end of a throw drawn in the air (dice-scene.ts). It is seen from
+ * straight above all along, so nothing moves at the end, and nothing waits:
+ * the moment the last die lies exactly as the flat die of the tray does
+ * (`flatMs`), the flat dice are put down under the ones drawn, which melt
+ * into them in HANDOVER_MS. Place, size, angle, face and shadow are the same;
+ * only the light on the rounded edges differs a little between the two
+ * pictures, which is why it is not done in one frame.
  */
-export const ABOVE_MS = 140
-export const HANDOVER_MS = 160
-export const aboveMs = (plan: Throw): number => lastRestMs(plan) + ABOVE_MS
-export const endMs = (plan: Throw): number => aboveMs(plan) + HANDOVER_MS
+export const HANDOVER_MS = 120
+export const flatMs = (plan: Throw): number => Math.max(plan.discipline?.downMs ?? 0, plan.difficulty.downMs)
+export const endMs = (plan: Throw): number => flatMs(plan) + HANDOVER_MS
 
 /** The angle a die rests at in the tray, in degrees clockwise. */
 export const REST_TILT: Readonly<Record<DieName, number>> = { discipline: -7, difficulty: 5 }
@@ -52,6 +54,11 @@ const SLOT_GAP = 1.8
 /** The hand that throws is over the table, right of the tray: the dice come from that side, and from about that far (in dice). */
 const HAND_ANGLE = 0
 const REACH: readonly [number, number] = [2.2, 4.8]
+/** How far past its place a die may go before it comes back to it, in dice: the tray may be near the edge of the screen, and a die that leaves and returns is not thrown, it is lost and found. */
+const OVERSHOOT = 0.5
+/** A throw bounces at least this many times after it lands, each time this high (its centre, in dice; lying down it is at 0.5): seen from above, a bounce is a die that grows and leaves its shadow. */
+const BOUNCES = 2
+const BOUNCE_HIGH = 0.8
 /** Dice closer than this (centre to centre) would be seen going through each other. */
 const CLEARANCE = 1.5
 /** When each die may come to rest, and how long after the first the second does. */
@@ -100,9 +107,10 @@ const toss = (random: () => number) => {
   const b = random() * 2 * Math.PI
   const speed = 8 + random() * 4
   return tumble({
-    height: 1.6 + random() * 0.6,
-    // Tossed forwards and up, so it is seen to rise, fall and bounce; rolling the way it goes, with some spin of its own.
-    velocity: [-speed, (random() - 0.5) * 2, 4 + random() * 5],
+    height: 2.1 + random() * 0.7,
+    // Tossed forwards and well up: seen from above, height is what makes a die grow, leave its shadow and bounce.
+    // Rolling the way it goes, with some spin of its own.
+    velocity: [-speed, (random() - 0.5) * 2, 6 + random() * 5],
     spin: [(random() - 0.5) * 10, -(5 + random() * 7), (random() - 0.5) * 10],
     orientation: [Math.sqrt(1 - u) * Math.sin(a), Math.sqrt(1 - u) * Math.cos(a), Math.sqrt(u) * Math.sin(b), Math.sqrt(u) * Math.cos(b)],
   })
@@ -131,12 +139,19 @@ const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
   }
   const reach = Math.hypot((f[0] as number) - (f[last] as number), (f[1] as number) - (f[last + 1] as number))
   if (!anyway && (best.off > 0.45 || reach < REACH[0] || reach > REACH[1])) return null
+  let bounces = 0
+  for (let i = rec.landFrame + 1; i < rec.count - 1; i++) {
+    const z = f[i * 7 + 2] as number
+    if (z >= BOUNCE_HIGH && z > (f[i * 7 - 5] as number) && z >= (f[i * 7 + 9] as number)) bounces++
+  }
+  if (!anyway && bounces < BOUNCES) return null
 
   // Turn and move the recording, and dress the cube; the last frames ease onto the exact resting pose.
   const world: Quat = [0, 0, Math.sin(best.yaw / 2), Math.cos(best.yaw / 2)]
   const rest: Quat = [0, 0, Math.sin((upright - Math.PI / 2) / 2), Math.cos((upright - Math.PI / 2) / 2)]
   const out = new Float32Array(rec.count * 7)
   const settle = 14
+  let past = 0
   for (let i = 0; i < rec.count; i++) {
     const at = i * 7
     const [x, y] = turn(world, [(f[at] as number) - (f[last] as number), (f[at + 1] as number) - (f[last + 1] as number), 0])
@@ -151,9 +166,11 @@ const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
       z += k * (0.5 - (f[last + 2] as number))
     }
     out.set([x, y, z, ...q], at)
+    past = Math.max(past, -x)
   }
+  if (!anyway && past > OVERSHOOT) return null
   // The last frames only prove it is still: it reads as at rest a little before the recording ends.
-  return { frames: out, count: rec.count, landMs: rec.landFrame * FRAME_MS, restMs: (rec.restFrame - 8) * FRAME_MS }
+  return { frames: out, count: rec.count, landMs: rec.landFrame * FRAME_MS, restMs: (rec.restFrame - 8) * FRAME_MS, downMs: (rec.count - 1) * FRAME_MS }
 }
 
 /** Do the two dice keep clear of each other all the way? (`b` lies SLOT_GAP below `a`.) */
@@ -170,7 +187,7 @@ const within = (flight: Flight, die: DieName): boolean => flight.restMs >= REST_
 
 /**
  * Plans a throw: dice are thrown until one suits, or two that suit each other
- * (a dozen throws or so, a third of a millisecond each). The discipline die
+ * (a few dozen throws as a rule, a third of a millisecond each). The discipline die
  * comes to rest first, so the eye reads one result, then the other.
  */
 export const planThrow = (seed: number, both: boolean): Throw => {
@@ -179,7 +196,7 @@ export const planThrow = (seed: number, both: boolean): Throw => {
   const firsts: Array<Flight> = []
   const seconds: Array<Flight> = []
   let spare: Tumble | null = null
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 200; i++) {
     const rec = toss(random)
     if (!rec) continue
     spare ??= rec

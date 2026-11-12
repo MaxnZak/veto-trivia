@@ -42,9 +42,9 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
 
 - The thrown dice are real: a small rigid-body simulation (`src/game/dice-physics.ts`), planned so each die
   ends in its place on the face the engine chose (`src/game/throw.ts`), drawn by three.js
-  (`src/game/dice-scene.ts`). While they fly they are seen from the side of the table, in perspective (sides,
-  height, bounces); the eye rises to straight above them at the end, where they are exactly the flat dice of the
-  tray. **three.js is only imported there**, and that file only through `src/game/dice-loader.ts`: the game and
+  (`src/game/dice-scene.ts`). The whole throw is seen from straight above, as the table is, by a near eye that
+  never moves: height shows as size, as sides and as a shadow left behind on the felt, and the dice at rest are
+  exactly the flat dice of the tray, put down under them as the last one stops; the canvas melts into them (no camera move). **three.js is only imported there**, and that file only through `src/game/dice-loader.ts`: the game and
   the lab start fetching it as they open (`fetchDice`), no other screen pays for it. A throw made before it has
   arrived is the CSS die's, as it is without WebGL; with reduced motion, nothing is thrown. The service worker
   precaches the chunk, so it works offline.

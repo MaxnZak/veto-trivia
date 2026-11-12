@@ -52,11 +52,10 @@ const SIDES = ["rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-
  */
 const CORE = ["", "rotateY(90deg)", "rotateX(90deg)"].flatMap((turn) => [-0.4, -0.28, 0.28, 0.4].map((at) => `${turn} translateZ(calc(var(--s) * ${at})) scale(${Math.abs(at) > 0.3 ? 0.86 : 0.97})`))
 
-/** When its name may appear (the die drawn by three.js lies still, and is seen from nearly above), and when that die has handed over to this one. */
+/** When its name appears (the die drawn by three.js has stopped), and when this die is put down under that one, which then melts into it. */
 export interface DieFlown {
   readonly restMs: number
-  readonly endMs: number
-  readonly fadeMs: number
+  readonly flatMs: number
 }
 
 export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, roll, flown, className }: { readonly face: React.ReactNode; readonly size?: number | undefined; readonly tilt?: number | undefined; readonly scale?: number | undefined; readonly lift?: number | undefined; readonly label?: string | undefined; readonly roll?: DieRoll | undefined; readonly flown?: DieFlown | undefined; readonly className?: string | undefined }) {
@@ -69,7 +68,7 @@ export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, ro
   return (
     <figure
       className={cn("inline-flex flex-col items-center gap-5 p-2", roll && "die-thrown", flown && "die-flown", className)}
-      style={(roll ? { "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg`, "--rx": `${from.rx}deg`, "--ry": `${from.ry}deg` } : flown ? { "--rest": `${flown.restMs}ms`, "--end": `${flown.endMs}ms`, "--fade": `${flown.fadeMs}ms` } : undefined) as React.CSSProperties | undefined}
+      style={(roll ? { "--roll": `${roll.ms}ms`, "--x": from.x, "--y": from.y, "--spin": `${from.spin}deg`, "--rx": `${from.rx}deg`, "--ry": `${from.ry}deg` } : flown ? { "--rest": `${flown.restMs}ms`, "--flat": `${flown.flatMs}ms` } : undefined) as React.CSSProperties | undefined}
     >
       <div className="die" style={{ "--s": `${size}px`, "--a": `${tilt}deg`, "--k": scale, "--l": lift } as React.CSSProperties}>
         <div className="die-shadow" />
