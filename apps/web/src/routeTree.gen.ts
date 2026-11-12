@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DevLoginRouteImport } from './routes/dev-login'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LabRouteImport } from './routes/lab'
@@ -42,6 +43,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevLoginRoute = DevLoginRouteImport.update({
+  id: '/dev-login',
+  path: '/dev-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/dev-login': typeof DevLoginRoute
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/lab': typeof LabRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/dev-login': typeof DevLoginRoute
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/lab': typeof LabRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/dev-login': typeof DevLoginRoute
   '/game': typeof GameRoute
   '/home': typeof HomeRoute
   '/lab': typeof LabRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/dev-login'
     | '/game'
     | '/home'
     | '/lab'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/dev-login'
     | '/game'
     | '/home'
     | '/lab'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/dev-login'
     | '/game'
     | '/home'
     | '/lab'
@@ -257,6 +269,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
+  DevLoginRoute: typeof DevLoginRoute
   GameRoute: typeof GameRoute
   HomeRoute: typeof HomeRoute
   LabRoute: typeof LabRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev-login': {
+      id: '/dev-login'
+      path: '/dev-login'
+      fullPath: '/dev-login'
+      preLoaderRoute: typeof DevLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game': {
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
+  DevLoginRoute: DevLoginRoute,
   GameRoute: GameRoute,
   HomeRoute: HomeRoute,
   LabRoute: LabRoute,

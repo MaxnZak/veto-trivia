@@ -1,6 +1,8 @@
 # The Vet Rounds
 
-Read [`AGENTS.md`](AGENTS.md) first: layout, commands and conventions. `pnpm check` must pass before you call a change done.
+Read [`AGENTS.md`](AGENTS.md) first: who you work for (Max, not a developer), how to set the app up and run it locally, layout, commands and conventions. `pnpm check` must pass before you call a change done.
+
+When asked to run, try or test the app, follow **Local setup** in `AGENTS.md` from the top: `pnpm install`, `pnpm setup:local`, then `pnpm server` and `pnpm web`; `pnpm dev:login` signs in without Google.
 
 ## Browser verification
 

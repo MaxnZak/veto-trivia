@@ -18,8 +18,8 @@ TanStack Query, Tailwind v4 and shadcn/ui.
 - No data access through Supabase (`supabase.from`, `rpc`, `storage`…): go through the API.
 - No `effect` import outside `src/api/`.
 - No raw colours or hard-coded text in components: semantic Tailwind tokens (`bg-primary`,
-  `text-muted-foreground`…) and `t("key")`. The theme in `src/styles.css` will be replaced by
-  the design direction Max picks; components must not need to change when it is.
+  `text-muted-foreground`…) and `t("key")`. The design direction is "Tapis" (felt green, ivory,
+  brass), defined in `src/styles.css`; Max dislikes coloured side stripes on boxes (use a full outline).
 - Game rules come from `@vet-rounds/engine`, scoring from `@vet-rounds/judge`, records from `@vet-rounds/cpd`.
   Never re-implement a rule in a component.
 
@@ -61,14 +61,15 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
   both in its phone frame). It never holds the game: any action that moves the turn on ends it. With reduced motion
   there is none of it.
 - The shuffles are in `src/shuffles.css`, in perspective too: the pack leans back for the time of a shuffle,
-  cards have a height (`--h`) and a shadow, and it ends flat. The game plays `GAME_SHUFFLE`
-  (`src/components/game/deck.tsx`).
+  cards have a height (`--h`) and a shadow, and it ends flat. The game draws one of `GAME_SHUFFLES`
+  (riffle or wash) at random for each game (`src/components/game/deck.tsx`).
 - Screenshots of the dice from a headless browser come out empty unless a screencast is running (the canvas is
   only presented to a compositor that is asked for frames): record with `Page.startScreencast`.
-- `/lab` (not linked from the app) replays the dice, the shuffles and the card flip in slow motion, with the
+- `/lab` (development only, not linked from the app; a production build sends it home) replays the dice, the shuffles and the card flip in slow motion, with the
   game's own components. "Même lancer en CSS / three.js" shows the last throw again with the other renderer.
 
 ## Run
 
-`cp .env.example .env.local` (publishable key from `pnpm exec supabase status`), then
-`pnpm db:start`, `pnpm server` and `pnpm web` → http://localhost:5173.
+Follow **Local setup** in the root `AGENTS.md`: `pnpm setup:local` writes `.env.local`, then
+`pnpm server` and `pnpm web` → http://localhost:5173. `pnpm dev:login` signs in locally without
+Google (it lands on `/dev-login`, which exists in development only).

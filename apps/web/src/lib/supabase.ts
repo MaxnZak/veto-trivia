@@ -24,3 +24,14 @@ export const signInWithGoogle = (redirectTo = `${window.location.origin}/`) =>
 
 /** Ends the app session only; the Google session stays (SPEC CPT-09). */
 export const signOut = () => supabase.auth.signOut()
+
+/**
+ * Development only (`pnpm dev:login`, see AGENTS.md): stores a session minted for a local test
+ * account, as supabase-js would after a Google sign-in, so the signed-in screens can be tried
+ * without a Google client. The local API accepts it because the local stack's key signed it.
+ */
+export const storeDevSession = (session: unknown): void => {
+  if (!import.meta.env.DEV) return
+  const storageKey = (supabase.auth as unknown as { readonly storageKey: string }).storageKey
+  localStorage.setItem(storageKey, JSON.stringify(session))
+}

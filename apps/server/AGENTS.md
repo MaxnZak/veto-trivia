@@ -6,7 +6,8 @@ only erasable syntax is allowed (no enums, no parameter properties).
 ## Layout
 
 - `src/main.ts`: wiring and start-up. `src/http.ts`: thin handlers, one per endpoint.
-- `src/features/*.ts`: one service per area (Profiles, Bank, Sync). SQL lives here.
+- `src/features/*.ts`: one service per area (Profiles, Practice, Bank, Sync, Admin, Reports, Stats, Images). SQL lives here.
+- `src/retention.ts`: the daily purge of expired data (docs/spec/RGPD.md).
 - `src/db.ts`: `Db.asUser(userId, effect)` is the only way to query tenant data.
 - `src/auth.ts`: verifies the Supabase access token (JWKS, ES256).
 - `src/seed.ts`, `src/scripts/`: operator tasks (bank import).
@@ -24,9 +25,10 @@ only erasable syntax is allowed (no enums, no parameter properties).
 ## Run
 
 - Tests: `pnpm test -- --project server` (needs Docker; starts `vet-rounds-test-db`).
-- Locally against Supabase: `pnpm db:keys` once, `pnpm db:start`, copy `.env.example`
-  to `.env`, `pnpm --filter @vet-rounds/server seed:bank`, then `pnpm server`.
+- Locally: follow **Local setup** in the root `AGENTS.md` (`pnpm setup:local`, then `pnpm server`).
+  `seed:bank` re-imports `docs/spec/data` (cards and pictures) over the bank; `--if-empty` leaves a
+  bank that has cards alone.
 - Administrators of the card bank (SPEC CPT-13) are granted by the operator, never
   through the API: `pnpm --filter @vet-rounds/server admin:grant <email>` (the person
-  signs in with Google once first; `--revoke` removes the right).
+  signs in once first, with Google or `pnpm dev:login`; `--revoke` removes the right).
 - Effect reference for this version: `node_modules/effect/ai-docs/`.
