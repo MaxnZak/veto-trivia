@@ -13,21 +13,11 @@ import { throwOf } from "./throw"
 
 /*
  * A die is heard when it first hits the felt (a knock, then the softer
- * bounce), and when that is belongs to whatever shows the throw (dice-loader.ts):
- *   three  the physics says: the first impact of each die's flight (throw.ts)
- *   css    the keyframes say: LAND_AT of each die's ROLL_MS, below
- *   still  nothing is thrown: the dice are set down, one after the other
+ * bounce). The throw is planned before it is shown (throw.ts), so the physics
+ * says when that is, whatever draws it (dice-loader.ts): three.js or the CSS
+ * die. Where nothing is thrown (`still`), the dice are set down, one after
+ * the other.
  */
-
-/** The CSS die: how long each die takes to come to rest; the tray animates the throw for as long (see dice-tray.tsx). */
-export const ROLL_MS = { discipline: 700, difficulty: 900 } as const
-
-/**
- * The CSS die: when it first hits the felt, as a fraction of its roll. The
- * `die-*` keyframes in styles.css put that impact at 45 %; a test holds the
- * two together.
- */
-export const LAND_AT = 0.45
 
 export interface Cues {
   readonly sounds: ReadonlyArray<{ readonly cue: SoundCue; readonly delayMs: number }>
@@ -43,11 +33,11 @@ export const cuesFor = (before: GameState, after: GameState, action: Action, sho
 
   if (action.type === "roll") {
     // One landing per die thrown; a one-discipline game throws only the difficulty die.
-    const both = after.turn.dice?.discipline != null
-    const plan = shown === "three" ? throwOf(after) : null
-    const landings = plan ? [...(plan.discipline ? [plan.discipline.landMs] : []), plan.difficulty.landMs] : [...(both ? [ROLL_MS.discipline] : []), ROLL_MS.difficulty].map((ms) => ms * LAND_AT)
+    if (shown === "still") return { sounds: [...(after.turn.dice?.discipline != null ? ["land" as const] : []), "land" as const].map((cue, i) => ({ cue, delayMs: i * 140 })), confetti: null }
+    const plan = throwOf(after)
+    const landings = [...(plan.discipline ? [plan.discipline.landMs] : []), plan.difficulty.landMs]
     return {
-      sounds: shown === "still" ? landings.map((_, i) => ({ cue: "land", delayMs: i * 140 })) : [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs: Math.round(delayMs) }))],
+      sounds: [{ cue: "throw", delayMs: 0 }, ...landings.map((delayMs) => ({ cue: "land" as const, delayMs: Math.round(delayMs) }))],
       confetti: null,
     }
   }

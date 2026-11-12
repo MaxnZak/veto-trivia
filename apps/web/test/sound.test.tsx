@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
 import { DEFAULT_RULES, toCardRef, type GameState } from "@vet-rounds/domain"
 import { act as engineAct, makeBank, startGame, type Action } from "@vet-rounds/engine"
 import { act, cleanup, render, screen } from "@testing-library/react"
@@ -7,7 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Confetti } from "@/game/components/confetti"
 import { SoundToggle } from "@/game/components/sound-toggle"
-import { cuesFor, LAND_AT, ROLL_MS } from "@/game/cues"
+import { cuesFor } from "@/game/cues"
 import type { ThrowStyle } from "@/game/dice-loader"
 import { playSound, soundSettings } from "@/game/sound"
 import { I18nProvider } from "@/i18n"
@@ -70,18 +68,11 @@ describe("the sound switch", () => {
 describe("what an action sounds like", () => {
   const sounds = (actions: Array<Action>, shown: ThrowStyle = "css") => cuesAfter(actions, shown).sounds.map((s) => s.cue)
 
-  it("TRV-11 TRV-12 the dice are thrown, then each is heard when it hits the felt (the CSS die)", () => {
-    expect(cuesAfter([{ type: "roll" }]).sounds).toEqual([
-      { cue: "throw", delayMs: 0 },
-      { cue: "land", delayMs: Math.round(ROLL_MS.discipline * LAND_AT) },
-      { cue: "land", delayMs: Math.round(ROLL_MS.difficulty * LAND_AT) },
-    ])
-    // The picture agrees: every track of the throw has its first impact at that fraction of the roll.
-    const css = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8")
-    for (const track of ["die-fly", "die-spin", "die-tumble-x", "die-tumble-y", "die-height", "die-shadow-height"]) {
-      const frames = css.slice(css.indexOf(`@keyframes ${track} {`)).split("@keyframes")[1] ?? ""
-      expect(frames, track).toContain(`\n  ${LAND_AT * 100}% {`)
-    }
+  it("TRV-11 TRV-12 the dice are thrown, then each is heard when it hits the felt, or just set down", () => {
+    // The CSS die is the planned throw too (throw.test.ts): a throw, then one landing per die, in time order.
+    const thrown = cuesAfter([{ type: "roll" }]).sounds
+    expect(thrown.map((s) => s.cue)).toEqual(["throw", "land", "land"])
+    expect(thrown.every((s) => s.delayMs >= 0 && s.delayMs < 1500)).toBe(true)
     // Without the tumble there is no throw to hear: the dice are set down.
     expect(sounds([{ type: "roll" }], "still")).toEqual(["land", "land"])
   })

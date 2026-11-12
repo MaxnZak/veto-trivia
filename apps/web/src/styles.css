@@ -298,114 +298,81 @@
  */
 @layer components {
   /*
-   * A thrown die is a cube (SPEC TRV-12, see components/game/die.tsx).
-   *   .die-lift    holds the resting tilt and the eye: a perspective from
-   *                straight above the die, so a die lying flat hides its sides
-   *   .die-cube-x  the cube, pushed back half a die so the face towards the
-   *   .die-cube-y  eye lies in the plane of the screen, at its exact size
-   *   .die-top     the face it landed on; .die-side the five others, each a
-   *                little darker than the last so the cube reads in the air
-   *   .die-core    plain ivory inside, seen through the rounded corners
-   * Everything but the top face only shows while the throw plays: a die that
-   * is not moving (at rest, reduced motion) is the flat die, nothing else.
+   * A thrown die drawn with CSS is a cube (SPEC TRV-12): its parts are named
+   * in components/game/die-cube.tsx, and game/dice-css.ts moves and lights
+   * them. Here is only what they are made of, which is what the flat die is
+   * made of: at rest the cube is that die. Unseen until it is played.
    */
-  .die-lift {
+  .die3d {
     position: absolute;
-    inset: 0;
-    transform: rotate(var(--a)) scale(var(--k));
-    perspective: calc(var(--s) * 4.5);
+    width: 0;
+    height: 0;
+    visibility: hidden;
   }
-  .die-cube {
+  .die3d-shadow,
+  .die3d-cube {
     position: absolute;
-    inset: 0;
+    left: calc(var(--s) * -0.5);
+    top: calc(var(--s) * -0.5);
+    width: var(--s);
+    height: var(--s);
+  }
+  .die3d-shadow {
+    border-radius: 22%;
+    background: #000;
+    filter: blur(calc(var(--s) * 0.07));
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .die3d-cube {
     transform-style: preserve-3d;
+    will-change: transform;
   }
-  .die-cube-x {
-    translate: 0 0 calc(var(--s) * -0.5);
-  }
-  .die-cube .die-body {
-    transform: translateZ(calc(var(--s) * 0.5));
-    backface-visibility: hidden;
-  }
-  .die-side::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: #1a1712;
-    opacity: var(--shade);
-  }
-  .die-core {
+  .die3d-body,
+  .die3d-core {
     position: absolute;
     inset: 0;
     border-radius: 22%;
-    background: #d9cfb2;
   }
-  .die-side,
-  .die-core {
-    opacity: 0;
+  /* The body under a bevel that has faded (a side turned to the light) is the middle of the bevel's own colours. */
+  .die3d-body {
+    overflow: hidden;
+    background: #ece4cc;
+  }
+  .die3d-core {
+    background: #ddd3b6;
+  }
+  .die3d-body,
+  .die3d-face {
+    backface-visibility: hidden;
+  }
+  /*
+   * The flat die's bevel, light to dark, on a square big enough to be turned
+   * any way inside the body: its side is the body's diagonal, so the light
+   * runs the same length as it does from corner to corner of the flat die.
+   */
+  .die3d-bevel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 141.5%;
+    height: 141.5%;
+    margin: -70.75% 0 0 -70.75%;
+    background: linear-gradient(180deg, #fffdf6 0%, #f3ecd9 38%, #ddd3b6 72%, #bfb390 100%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     /*
-     * The throw, --roll long (700 ms for the discipline die, 900 ms for the
-     * difficulty die; ROLL_MS in game/cues.ts). Seen from above, height is
-     * size: the die comes in big and pale from --x --y (in die sizes), falls
-     * to the felt at 45 % of the roll (LAND_AT in game/cues.ts, when the knock
-     * is heard), bounces twice, each time lower and shorter (to 72 %, then
-     * 90 %), and slides the last few pixels to rest at 100 %.
-     *   .die         the path over the table: straight between two impacts,
-     *                half as fast after each one
-     *   .die-lift    the spin flat on the table (--spin, ending a few degrees
-     *                past the resting angle) and the height (scale)
-     *   .die-cube-x  the tumble, head over heels on the two other axes (--rx,
-     *   .die-cube-y  --ry). Each turns at a steady speed in the air and loses
-     *                most of it at each impact; the die tips onto its face
-     *                during the last hop and is flat from 90 %
-     *   .die-shadow  the spin again, on the table: far, wide and faint under
-     *                a high die, tight and dark as it lands
-     * The sides and the inside of the cube fade out once it lies flat; its
-     * name fades in as it comes to rest. `rotate`, `scale` and `translate`
-     * add to the resting transform, so the die ends exactly where it lies.
-     */
-    .die-thrown .die {
-      z-index: 30; /* it flies over the card, and over a pack still being shuffled, on its way to the tray */
-      animation: die-fly var(--roll) linear;
-    }
-    .die-thrown .die-lift {
-      animation:
-        die-spin var(--roll) linear,
-        die-height var(--roll);
-    }
-    .die-thrown .die-cube-x {
-      animation: die-tumble-x var(--roll) linear;
-    }
-    .die-thrown .die-cube-y {
-      animation: die-tumble-y var(--roll) linear;
-    }
-    .die-thrown .die-shadow {
-      animation:
-        die-spin var(--roll) linear,
-        die-shadow-height var(--roll);
-    }
-    .die-thrown .die-side,
-    .die-thrown .die-core {
-      animation: die-cube-out var(--roll) linear;
-    }
-    .die-thrown > figcaption {
-      animation: die-name 180ms var(--ease) calc(var(--roll) - 180ms) backwards;
-    }
-
-    /*
-     * The throw drawn by three.js (game/components/dice-flight.tsx): really
-     * thrown dice on a canvas over the table, seen from straight above all
-     * along. At rest they are the flat dice, which stay out of sight until
-     * the last one is down (--flat). They are then put down at once, under
-     * the canvas, which melts away over them (--fade, to --end): the edges of
-     * a die drawn are not lit quite as the flat die's are. Two pictures
+     * The throw (game/components/dice-flight.tsx): really thrown dice drawn
+     * over the table, by three.js on a canvas or as cubes of CSS, seen from
+     * straight above all along. At rest they are the flat dice, which stay
+     * out of sight until the last one is down (--flat). They are then put
+     * down at once, under the dice drawn, which melt away over them (--fade,
+     * to --end): the edges of a die drawn are not lit quite as the flat
+     * die's are. Two pictures
      * crossing over would both be half there halfway, and the die would go
      * grey for an instant. A die's name appears as it stops (--rest).
-     * `dice-clock` moves nothing: it is the time the canvas draws by.
+     * `dice-clock` moves nothing: it is the time the throw is drawn by.
      */
     .die-flown .die {
       animation: die-arrive var(--flat) step-end;
@@ -463,7 +430,7 @@
   display: none !important;
 }
 
-/* The canvas of the thrown dice: over the table, in the window, in nobody's way. */
+/* Where the thrown dice are drawn: over the table, in the window, in nobody's way. */
 .dice-flight {
   position: fixed;
   z-index: 30;
@@ -517,159 +484,6 @@
   }
 }
 
-/*
- * The six tracks of a throw share their beats: impacts at 45 %, 72 % and
- * 90 %, the tops of the two bounces at 58.5 % and 81 %. Falling speeds up and
- * rising slows down (the two halves of a parabola).
- */
-@keyframes die-fly {
-  0% {
-    translate: calc(var(--s) * var(--x)) calc(var(--s) * var(--y));
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  45% {
-    translate: calc(var(--s) * var(--x) * 0.3) calc(var(--s) * var(--y) * 0.3);
-  }
-  72% {
-    translate: calc(var(--s) * var(--x) * 0.09) calc(var(--s) * var(--y) * 0.09);
-  }
-  90% {
-    translate: calc(var(--s) * var(--x) * 0.02) calc(var(--s) * var(--y) * 0.02);
-    animation-timing-function: ease-out;
-  }
-  100% {
-    translate: 0 0;
-  }
-}
-@keyframes die-spin {
-  0% {
-    rotate: var(--spin);
-  }
-  45% {
-    rotate: calc(var(--spin) * 0.36);
-  }
-  72% {
-    rotate: calc(var(--spin) * 0.12);
-  }
-  90% {
-    rotate: calc(var(--spin) * -0.012);
-    animation-timing-function: ease-out;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-@keyframes die-height {
-  0% {
-    scale: 1.7;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
-  }
-  45% {
-    scale: 1;
-    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
-  }
-  58.5% {
-    scale: 1.2;
-    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
-  }
-  72% {
-    scale: 1;
-    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
-  }
-  81% {
-    scale: 1.08;
-    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
-  }
-  90%,
-  100% {
-    scale: 1;
-  }
-}
-@keyframes die-shadow-height {
-  0% {
-    translate: calc(var(--s) * 0.26) calc(var(--s) * 0.44);
-    scale: 1.45;
-    opacity: 0.1;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
-  }
-  45% {
-    translate: 0 0;
-    scale: 1;
-    opacity: var(--o);
-    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
-  }
-  58.5% {
-    translate: calc(var(--s) * 0.08) calc(var(--s) * 0.13);
-    scale: 1.14;
-    opacity: 0.24;
-    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
-  }
-  72% {
-    translate: 0 0;
-    scale: 1;
-    opacity: var(--o);
-    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
-  }
-  81% {
-    translate: calc(var(--s) * 0.03) calc(var(--s) * 0.05);
-    scale: 1.06;
-    opacity: 0.33;
-    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
-  }
-  90%,
-  100% {
-    translate: 0 0;
-    scale: 1;
-    opacity: var(--o);
-  }
-}
-/*
- * The tumble. Both turns unwind to zero, where the landed face is towards the
- * eye. The x turn is nearly spent by the second impact, so the last hop tips
- * the die over one edge, the way it was rolling.
- */
-@keyframes die-tumble-x {
-  0% {
-    rotate: x var(--rx);
-  }
-  45% {
-    rotate: x calc(var(--rx) * 0.3);
-  }
-  72% {
-    rotate: x calc(var(--rx) * 0.04);
-  }
-  90%,
-  100% {
-    rotate: x 0deg;
-  }
-}
-@keyframes die-tumble-y {
-  0% {
-    rotate: y var(--ry);
-  }
-  45% {
-    rotate: y calc(var(--ry) * 0.4);
-  }
-  72% {
-    rotate: y calc(var(--ry) * 0.13);
-  }
-  90%,
-  100% {
-    rotate: y 0deg;
-  }
-}
-@keyframes die-cube-out {
-  0%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 @keyframes die-arrive {
   from {
     opacity: 0;

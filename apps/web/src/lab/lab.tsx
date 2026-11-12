@@ -51,7 +51,8 @@ const TEXT = {
   dice: "Dés",
   diceShown: "Rendu des dés",
   three: "three.js",
-  css: "CSS (actuel)",
+  css: "CSS (secours)",
+  sameThrow: { three: "Même lancer en three.js", css: "Même lancer en CSS" },
   both: "Deux dés",
   one: "Un dé",
   discipline: "Discipline",
@@ -143,33 +144,39 @@ function LabTable() {
   const loading = useSyncExternalStore(watchDice, diceStatus, diceStatus)
   const [played, setPlayed] = useState<ThrowStyle | null>(null)
   const [waiting, setWaiting] = useState(false)
+  // The last throw, to be shown again by the other renderer: the same table gives the same planned throw (throw.ts).
+  const last = useRef<{ readonly before: GameState; readonly after: GameState } | null>(null)
   const rate = Number(speed)
   const still = reduced || systemStill()
   // How this throw is shown: as the game would on this device, unless the CSS die is asked for.
-  const shown = () => (still ? "still" : throwStyle(renderer))
+  const shown = (by = renderer) => (still ? "still" : throwStyle(by))
   usePlayback(stage, rate, paused)
 
   /** Sounds keep step with the picture: later when it is slowed down, none while it is held on a frame. */
   const sound = (cue: Parameters<typeof playSound>[0], delayMs = 0) => {
     if (!paused) playSound(cue, delayMs / rate)
   }
-  const throwNow = () => {
+  /** `again`: the last throw once more, drawn `by` the other renderer, to compare the two. */
+  const throwNow = (again?: "three" | "css") => {
     // The dice are picked up, then thrown: the tray animates dice that land on an empty table.
-    const before = labTable(dice)
-    const after = thrown(before, want)
+    const before = (again && last.current?.before) || labTable(dice)
+    const after = (again && last.current?.after) || thrown(before, want)
+    last.current = { before, after }
+    const by = shown(again ?? renderer)
     flushSync(() => {
+      if (again) setRenderer(again)
       setTable(before)
-      setPlayed(shown())
+      setPlayed(by)
       setWaiting(false)
     })
     setTable(after)
-    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, shown()).sounds) sound(cue, delayMs)
+    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, by).sounds) sound(cue, delayMs)
   }
   const throwDice = () => {
     // The game would throw the CSS die meanwhile. Here three.js was asked for: the throw waits for it.
     if (renderer === "three" && !still && diceStatus() === "loading") {
       setWaiting(true)
-      void diceSettled().then(throwNow)
+      void diceSettled().then(() => throwNow())
     } else throwNow()
   }
   const turnOver = () => {
@@ -265,6 +272,9 @@ function LabTable() {
         </Field>
         <Field label={TEXT.diceShown}>
           <Segmented size="sm" label={TEXT.diceShown} value={renderer} onChange={setRenderer} options={[{ value: "three", label: TEXT.three }, { value: "css", label: TEXT.css }]} />
+          <Button size="sm" variant="secondary" disabled={!played || waiting} onClick={() => throwNow(renderer === "three" ? "css" : "three")}>
+            {TEXT.sameThrow[renderer === "three" ? "css" : "three"]}
+          </Button>
           <p role="status" className="w-full text-sm text-muted-foreground">
             {waiting ? TEXT.waiting : TEXT.loading[loading]}
             {loading === "unavailable" && ` ${whyUnavailable(diceUnavailableReason())}`}

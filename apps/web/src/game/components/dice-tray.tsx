@@ -1,15 +1,13 @@
 import type { GameState } from "@vet-rounds/domain"
 import { DIFFICULTY_DIE, DISCIPLINE_DIE } from "@vet-rounds/engine"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Die, restFace, sideFace, type DieSide } from "@/components/game/die"
+import { Die, restFace, sideFace } from "@/components/game/die"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
-import { ROLL_MS } from "../cues"
 import { layDice, throwStyle, type ThrowStyle } from "../dice-loader"
 import { flatMs, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
-import { throwPath } from "../throw-paths"
 import { useLabels } from "../labels"
 import { DiceFlight } from "./dice-flight"
 
@@ -20,12 +18,13 @@ import { DiceFlight } from "./dice-flight"
  *
  * Dice thrown while the tray is on screen are really thrown (SPEC TRV-12):
  * rigid bodies tossed on the felt from the middle of the table (throw.ts),
- * drawn by three.js (`DiceFlight`) from straight above, as the table is, so
- * that at rest they are the flat dice here, which take their place. The
- * discipline die comes to rest first, so the eye reads one result, then the
- * other. Where WebGL is not to be had, the CSS cube of `Die` is
- * thrown instead (dice-loader.ts says which). Dice already down when the tray
- * appears, after a reload for instance, just lie there.
+ * drawn over it (`DiceFlight`) from straight above, as the table is, so that
+ * at rest they are the flat dice here, which take their place. The discipline
+ * die comes to rest first, so the eye reads one result, then the other.
+ * three.js draws them; where WebGL is not to be had, or three.js not there
+ * yet, cubes of CSS show the very same throw (dice-loader.ts says which).
+ * Dice already down when the tray appears, after a reload for instance, just
+ * lie there, as do dice thrown where motion is to be reduced.
  */
 
 /**
@@ -34,12 +33,12 @@ import { DiceFlight } from "./dice-flight"
  * doubles ("choose" is on a die more than once). A die with more than five
  * different ones left shows another hand at each throw.
  */
-const otherFaces = <T,>(die: ReadonlyArray<T>, landed: T, throws: number): Array<T> => {
+const otherFaces = <T,>(die: ReadonlyArray<T>, landed: T, hand: number): Array<T> => {
   const rest = die.filter((_, i) => i !== die.indexOf(landed))
   const distinct = [...new Set(rest)]
   const doubles = rest.filter((f, i) => rest.indexOf(f) !== i)
   if (distinct.length < 5) return [...distinct, ...doubles].slice(0, 5)
-  return [0, 1, 2, 3, 4].map((i) => distinct[(throws + i) % distinct.length] as T)
+  return [0, 1, 2, 3, 4].map((i) => distinct[(hand + i) % distinct.length] as T)
 }
 
 export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the card's corners already say the discipline and the points. */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
@@ -67,23 +66,27 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   }, [])
   // Count the throws seen from here: every throw puts dice on a table that had none (an Escape picks them up first).
   const down = dice !== null
-  const [seen, setSeen] = useState<{ readonly down: boolean; readonly throws: number; readonly plan: Throw | null }>({ down, throws: 0, plan: null })
-  // A throw: really thrown if three.js is there to draw it, and then planned here, once, for the dice just fallen.
-  if (seen.down !== down) setSeen({ down, throws: down ? seen.throws + 1 : seen.throws, plan: down && !compact && (shown ?? throwStyle()) === "three" ? throwOf(state) : null })
+  const [seen, setSeen] = useState<{ readonly down: boolean; readonly throws: number; readonly plan: Throw | null; readonly style: ThrowStyle }>({ down, throws: 0, plan: null, style: "still" })
+  // A throw is planned here, once, for the dice just fallen, and shown by whatever can draw it at that moment.
+  if (seen.down !== down) {
+    const style = shown ?? throwStyle()
+    setSeen({ down, throws: down ? seen.throws + 1 : seen.throws, plan: down && !compact && style !== "still" ? throwOf(state) : null, style })
+  }
   const throws = seen.down === down ? seen.throws : 0
   const plan = seen.down === down ? seen.plan : null
   const flat = plan ? flatMs(plan) : 0
-  const thrown = (die: DieName, others: ReadonlyArray<DieSide>) => {
+  // Its name appears as the die stops, each die's in its turn.
+  const thrown = (die: DieName) => {
     const flight = plan?.[die]
-    // Its name appears as the die stops, each die's in its turn.
-    if (flight) return { flown: { restMs: flight.restMs, flatMs: flat } }
-    return throws > 0 ? { roll: { ms: ROLL_MS[die], faces: others.map((side) => sideFace(side, size)), from: throwPath(die, throws) } } : {}
+    return flight ? { flown: { restMs: flight.restMs, flatMs: flat } } : {}
   }
   const landed = { discipline: dice?.discipline ?? "choose", difficulty: dice?.difficulty ?? "choose" } as const
-  // The six faces of each die thrown, the landed one first.
+  // The six faces of each die thrown, the landed one first. Which others it shows goes by the throw itself (how long
+  // it lasts is as good a number as any): the same throw shown again, by the lab, is the same dice.
+  const hand = plan?.difficulty.count ?? 0
   const sides = useMemo(
-    () => ({ discipline: [landed.discipline, ...otherFaces(DISCIPLINE_DIE, landed.discipline, throws)], difficulty: [landed.difficulty, ...otherFaces(DIFFICULTY_DIE, landed.difficulty, throws)] }),
-    [landed.discipline, landed.difficulty, throws],
+    () => ({ discipline: [landed.discipline, ...otherFaces(DISCIPLINE_DIE, landed.discipline, hand)], difficulty: [landed.difficulty, ...otherFaces(DIFFICULTY_DIE, landed.difficulty, hand)] }),
+    [landed.discipline, landed.difficulty, hand],
   )
   const holder = state.players.find((p) => p.id === state.turn.holderId)
   const untouched = !state.turn.answerShown && state.turn.attempts.length === 0
@@ -103,7 +106,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
     // A one-discipline game never gets here with a null face; it reads as "choose" if it did.
     <Die
       key={`discipline-${throws}`}
-      {...thrown("discipline", sides.discipline.slice(1))}
+      {...thrown("discipline")}
       face={sideFace(landed.discipline, size)}
       size={size}
       tilt={REST_TILT.discipline}
@@ -116,7 +119,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
   ) : (
     <Die
       key={`difficulty-${throws}`}
-      {...thrown("difficulty", sides.difficulty.slice(1))}
+      {...thrown("difficulty")}
       face={sideFace(landed.difficulty, size)}
       size={size}
       tilt={REST_TILT.difficulty}
@@ -136,7 +139,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
       <div className="flex flex-col items-center gap-8">
         {disciplineDie}
         {difficultyDie}
-        {plan && <DiceFlight key={throws} plan={plan} sides={sides} size={size} />}
+        {plan && seen.style !== "still" && <DiceFlight key={throws} plan={plan} sides={sides} size={size} shown={seen.style} />}
       </div>
       {tokens}
     </aside>

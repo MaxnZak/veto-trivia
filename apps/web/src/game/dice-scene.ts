@@ -2,9 +2,9 @@ import { CanvasTexture, DirectionalLight, HemisphereLight, Matrix4, Mesh, MeshBa
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
 import { DIFFICULTIES, DISCIPLINES } from "@vet-rounds/domain"
 import type { DieSide } from "@/components/game/die"
+import { EYE, LIGHT, RADIUS, SHADOW, TRUE_Z, type Stage } from "./dice-look"
 import { FRAME_MS } from "./dice-physics"
 import { paintSide } from "./die-paint"
-import type { Flight } from "./throw"
 
 /*
  * The thrown dice, drawn by three.js (SPEC TRV-12). This file is the only one
@@ -34,36 +34,15 @@ import type { Flight } from "./throw"
  * when the table is left.
  */
 
-/** The die seen from above has corners of 22 % (styles.css). */
-const RADIUS = 0.22
 /** The side of a face's picture, and the width of the die in it: RoundedBoxGeometry spreads a picture over the flat of a face and half of each rounded edge. */
 const PICTURE = 320
-/**
- * How far above a die at rest the eye is, in dice. Near, so that height shows
- * as size (a die thrown three dice high is half as big again) and a die on
- * its way in shows its sides; any nearer and the sides of a die would bulge.
- */
-const EYE = 9
-/**
- * The height at which things are drawn at their true size: where a die at
- * rest is widest, just under its rounded top edges. Its outline is then the
- * flat die's. Its top face is nearer the eye by the radius of those edges,
- * and so drawn a little bigger: its picture is painted that much smaller.
- */
-const TRUE_Z = 1 - RADIUS
+/** The top face of a die at rest is nearer the eye than the height drawn at its true size, by the radius of its edges, and so drawn a little bigger: its picture is painted that much smaller. */
 const DIE_IN_PICTURE = (PICTURE / ((Math.PI * RADIUS) / 2 + 1 - 2 * RADIUS)) * ((EYE - RADIUS) / EYE)
 /** The felt is further from the eye than that, and drawn smaller: a shadow on it is made that much bigger, to be the flat die's. */
 const FELT_Z = 0.01
 const ON_FELT = (EYE + TRUE_Z - FELT_Z) / EYE
 /** How flat the faces read: 1 is the true rounded shape, more is flatter faces and a narrower bevel. */
 const BEVEL = 2.5
-/**
- * The shadow of a die, as the flat die has it (`.die-shadow` in styles.css):
- * the die's own shape in black, blurred by 7 % of its width, set 3.5 % to the
- * right and 6 % down, at 43 %. Up in the air it is further off, wider and
- * fainter, by these much per die of height.
- */
-const SHADOW = { blur: 0.07, x: 0.035, y: 0.06, opacity: 0.43, drift: 0.2, grow: 0.1, fade: 0.55 }
 /** The side of the shadow's picture, in dice and in pixels: room for the blur around the die. */
 const SHADOW_SPAN = 1.6
 const SHADOW_PICTURE = 128
@@ -71,29 +50,6 @@ const SHADOW_PICTURE = 128
 const MARGIN = 1.1
 /** No more pixels than this on the canvas, however sharp the screen. */
 const MOST_PIXELS = 2e6
-
-export interface FlyingDie {
-  readonly flight: Flight
-  /** Its six faces; the first is the one it lands on. */
-  readonly sides: ReadonlyArray<DieSide>
-  /** Where it comes to rest: its centre, in pixels from the top left of the window. */
-  readonly x: number
-  readonly y: number
-}
-
-export interface Stage {
-  /** The element the canvas goes in. It is fixed to the window; its place and size are set here, around the throw. */
-  readonly host: HTMLElement
-  /** The width of a die, in pixels. */
-  readonly size: number
-  readonly dice: ReadonlyArray<FlyingDie>
-  /** The time of the throw, in milliseconds since it left the hand. */
-  readonly clock: () => number
-  /** When the flat dice are put down under the dice drawn, which lie exactly there (throw.ts), and when the canvas has melted into them. */
-  readonly flatMs: number
-  readonly endMs: number
-  readonly onEnd: () => void
-}
 
 interface Studio {
   readonly renderer: WebGLRenderer
@@ -133,15 +89,11 @@ const build = (): Studio => {
   Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" })
 
   const scene = new Scene()
-  // Soft light from above (the sides of a die get the duller light of the table) and one key light from the top
-  // left, a touch warm. Their strengths were measured, not guessed: together they show a face lying flat at its
-  // own colours, those of the flat die. The soft light is the stronger and the key light well to the side, so the
-  // rounded edges of a die at rest are lit as the flat die's bevel is: light to the top left, dull (not dark) to
-  // the bottom right.
-  const sky = new HemisphereLight(0xffffff, 0xc4b99a, 1.9)
+  // The light is the one of dice-look.ts, which the CSS die is shaded by too.
+  const sky = new HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.soft)
   sky.position.set(0, 0, 1)
-  const light = new DirectionalLight(0xfffdf8, 1.45)
-  light.position.set(-7.9, 7.9, 24)
+  const light = new DirectionalLight(LIGHT.key, LIGHT.strength)
+  light.position.set(...LIGHT.from)
   scene.add(sky, light)
 
   const faces = new Map<DieSide, CanvasTexture>()

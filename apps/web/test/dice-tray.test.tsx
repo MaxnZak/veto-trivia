@@ -68,7 +68,7 @@ describe("the dice tray", () => {
     expect((screen.getByRole("button", { name: /^Monkey \(\d\)$/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it("rolls the dice thrown in front of the table, the discipline die settling first, and not dice found already down", () => {
+  it("TRV-12 throws the dice as cubes of CSS where three.js cannot draw them: the same planned throw, and not dice found already down", () => {
     const start = begin(["Yann", "Camille"])
     const rolled = step(start, { type: "roll" })
     const tray = (state: GameState) => (
@@ -77,32 +77,51 @@ describe("the dice tray", () => {
       </I18nProvider>
     )
     const { container, rerender } = render(tray(start))
-    expect(container.querySelector(".die-thrown")).toBeNull()
+    expect(container.querySelector(".die-flown, .dice-flight")).toBeNull()
 
     rerender(tray(rolled))
-    const thrown = [...container.querySelectorAll<HTMLElement>(".die-thrown")]
-    expect(thrown.map((die) => die.style.getPropertyValue("--roll"))).toEqual(["700ms", "900ms"])
-    // Each is a cube: five other faces, hidden from assistive technology, and the one it landed on, named underneath.
-    for (const die of thrown) {
-      expect(die.querySelectorAll(".die-side[aria-hidden='true']")).toHaveLength(5)
-      expect(die.querySelectorAll(".die-top")).toHaveLength(1)
+    // The flat dice wait for the planned flights, as they do for three.js.
+    const plan = throwOf(rolled)
+    const flown = [...container.querySelectorAll<HTMLElement>(".die-flown")]
+    expect(flown.map((die) => die.style.getPropertyValue("--rest"))).toEqual([`${plan.discipline?.restMs ?? 0}ms`, `${plan.difficulty.restMs}ms`])
+    expect(container.querySelector<HTMLElement>(".dice-flight[aria-hidden='true']")?.style.getPropertyValue("--end")).toBe(`${endMs(plan)}ms`)
+    // Each die in the air is a cube of its six faces, each on its body, with a shadow of its own.
+    const cubes = [...container.querySelectorAll<HTMLElement>(".dice-flight .die3d")]
+    expect(cubes).toHaveLength(2)
+    for (const cube of cubes) {
+      expect(cube.querySelectorAll(".die3d-face")).toHaveLength(6)
+      expect(cube.querySelectorAll(".die3d-body > .die3d-bevel")).toHaveLength(6)
+      expect(cube.querySelectorAll(".die3d-shadow")).toHaveLength(1)
     }
     expect(screen.getByText("Cardiology")).toBeTruthy()
 
-    // Another action leaves them alone; an Escape then a new throw rolls them again.
-    const first = thrown[0]
+    // Another action leaves them alone; an Escape then a new throw throws them again.
+    const first = flown[0]
     rerender(tray(step(rolled, { type: "draw" })))
-    expect(container.querySelector(".die-thrown")).toBe(first)
+    expect(container.querySelector(".die-flown")).toBe(first)
     rerender(tray(step(rolled, { type: "escape" })))
-    expect(container.querySelector(".die-thrown")).toBeNull()
+    expect(container.querySelector(".die-flown")).toBeNull()
     rerender(tray(step(step(rolled, { type: "escape" }), { type: "roll" })))
-    expect(container.querySelectorAll(".die-thrown")).toHaveLength(2)
-    expect(container.querySelector(".die-thrown")).not.toBe(first)
+    expect(container.querySelectorAll(".die-flown")).toHaveLength(2)
+    expect(container.querySelector(".die-flown")).not.toBe(first)
     cleanup()
 
     // A reload: the dice are already down.
     const reloaded = render(tray(rolled))
-    expect(reloaded.container.querySelector(".die-thrown")).toBeNull()
+    expect(reloaded.container.querySelector(".die-flown, .dice-flight")).toBeNull()
+    expect(screen.getByText("Cardiology")).toBeTruthy()
+  })
+
+  it("TRV-12 with reduced motion nothing is thrown: the dice are set down", () => {
+    const start = begin(["Yann", "Camille"])
+    const tray = (state: GameState) => (
+      <I18nProvider>
+        <DiceTray state={state} act={vi.fn()} shown="still" />
+      </I18nProvider>
+    )
+    const { container, rerender } = render(tray(start))
+    rerender(tray(step(start, { type: "roll" })))
+    expect(container.querySelector(".die-flown, .dice-flight")).toBeNull()
     expect(screen.getByText("Cardiology")).toBeTruthy()
   })
 
@@ -117,7 +136,7 @@ describe("the dice tray", () => {
     const { container, rerender } = render(tray(start))
     rerender(tray(rolled))
     // No CSS cube: the flat dice, timed on the planned flights, and the canvas's place over the table.
-    expect(container.querySelector(".die-thrown")).toBeNull()
+    expect(container.querySelector(".die3d")).toBeNull()
     const plan = throwOf(rolled)
     const end = `${endMs(plan)}ms`
     // A die is named as it stops, each in its turn; the flat dice are put down when the last one is, and the canvas melts into them.
@@ -147,7 +166,7 @@ describe("the dice tray", () => {
         <DiceTray state={step(started.state, { type: "roll" })} act={vi.fn()} />
       </I18nProvider>,
     )
-    const thrown = [...container.querySelectorAll<HTMLElement>(".die-thrown")]
-    expect(thrown.map((die) => die.style.getPropertyValue("--roll"))).toEqual(["900ms"])
+    expect(container.querySelectorAll(".die-flown")).toHaveLength(1)
+    expect(container.querySelectorAll(".dice-flight .die3d")).toHaveLength(1)
   })
 })

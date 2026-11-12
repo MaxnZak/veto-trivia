@@ -109,11 +109,14 @@ describe("a planned throw", () => {
     const before = play([])
     const after = play([{ type: "roll" }])
     const plan = throwOf(after)
-    expect(cuesFor(before, after, { type: "roll" }, "three").sounds).toEqual([
-      { cue: "throw", delayMs: 0 },
-      { cue: "land", delayMs: Math.round(plan.discipline?.landMs ?? -1) },
-      { cue: "land", delayMs: Math.round(plan.difficulty.landMs) },
-    ])
+    // Whatever draws the throw: three.js and the CSS die show the same one.
+    for (const shown of ["three", "css"] as const) {
+      expect(cuesFor(before, after, { type: "roll" }, shown).sounds).toEqual([
+        { cue: "throw", delayMs: 0 },
+        { cue: "land", delayMs: Math.round(plan.discipline?.landMs ?? -1) },
+        { cue: "land", delayMs: Math.round(plan.difficulty.landMs) },
+      ])
+    }
     // A landing is a frame of the flight: the first one where the die is down on the table.
     const landed = frame(plan.difficulty, Math.round(plan.difficulty.landMs / FRAME_MS))
     expect(landed[2]).toBeLessThan(0.9)

@@ -24,19 +24,19 @@ describe("the animation lab", () => {
   it("TRV-12 throws the dice on the faces asked for, as often as wanted, through the engine", async () => {
     const user = userEvent.setup()
     const { container } = show()
-    expect(container.querySelector(".die-thrown")).toBeNull()
+    expect(container.querySelector(".die-flown")).toBeNull()
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Discipline" }), "neuro")
     await user.selectOptions(screen.getByRole("combobox", { name: "Difficulté" }), "choose")
     await user.click(screen.getByRole("button", { name: "Lancer" }))
-    expect(container.querySelectorAll(".die-thrown")).toHaveLength(2)
-    expect(container.querySelector(".die-thrown figcaption")?.textContent).toBe("Neurologie")
-    const first = container.querySelector(".die-thrown")
+    expect(container.querySelectorAll(".die-flown")).toHaveLength(2)
+    expect(container.querySelector(".die-flown figcaption")?.textContent).toBe("Neurologie")
+    const first = container.querySelector(".die-flown")
 
     // Again: new dice are thrown, not the same ones left lying.
     await user.click(screen.getByRole("button", { name: "Lancer" }))
-    expect(container.querySelectorAll(".die-thrown")).toHaveLength(2)
-    expect(container.querySelector(".die-thrown")).not.toBe(first)
+    expect(container.querySelectorAll(".die-flown")).toHaveLength(2)
+    expect(container.querySelector(".die-flown")).not.toBe(first)
   })
 
   it("TRV-12 a one-discipline game throws the difficulty die alone", async () => {
@@ -45,7 +45,7 @@ describe("the animation lab", () => {
     await user.click(screen.getByRole("radio", { name: "Un dé" }))
     expect(screen.queryByRole("combobox", { name: "Discipline" })).toBeNull()
     await user.click(screen.getByRole("button", { name: "Lancer" }))
-    expect(container.querySelectorAll(".die-thrown")).toHaveLength(1)
+    expect(container.querySelectorAll(".die-flown")).toHaveLength(1)
   })
 
   it("TRV-12 shuffles the pack again, turns the card over and puts it back", async () => {
@@ -75,7 +75,21 @@ describe("the animation lab", () => {
   it("TRV-12 offers the dice drawn by three.js next to the CSS die", () => {
     show()
     expect(screen.getByRole("radio", { name: "three.js" })).toBeTruthy()
-    expect(screen.getByRole("radio", { name: "CSS (actuel)" })).toBeTruthy()
+    expect(screen.getByRole("radio", { name: "CSS (secours)" })).toBeTruthy()
+  })
+
+  it("TRV-12 shows the last throw again, drawn the other way, to compare the two", async () => {
+    const user = userEvent.setup()
+    const { container } = show()
+    expect((screen.getByRole("button", { name: "Même lancer en CSS" }) as HTMLButtonElement).disabled).toBe(true)
+    await user.click(screen.getByRole("button", { name: "Lancer" }))
+    const timed = () => [...container.querySelectorAll<HTMLElement>(".die-flown, .dice-flight")].map((el) => el.getAttribute("style"))
+    const first = timed()
+    // The same dice fall the same way: same faces, same flights, same instants.
+    await user.click(screen.getByRole("button", { name: "Même lancer en CSS" }))
+    expect((screen.getByRole("radio", { name: "CSS (secours)" }) as HTMLInputElement).checked || screen.getByRole("radio", { name: "CSS (secours)" }).getAttribute("aria-checked") === "true").toBe(true)
+    expect(timed()).toEqual(first)
+    expect(screen.getByRole("button", { name: "Même lancer en three.js" })).toBeTruthy()
   })
 
   it("TRV-12 says what each throw was really shown with: here, without WebGL, the CSS die", async () => {

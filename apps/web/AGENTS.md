@@ -46,15 +46,21 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
   never moves: height shows as size, as sides and as a shadow left behind on the felt, and the dice at rest are
   exactly the flat dice of the tray, put down under them as the last one stops; the canvas melts into them (no camera move). **three.js is only imported there**, and that file only through `src/game/dice-loader.ts`: the game and
   the lab start fetching it as they open (`fetchDice`), no other screen pays for it. A throw made before it has
-  arrived is the CSS die's, as it is without WebGL; with reduced motion, nothing is thrown. The service worker
+  arrived is drawn with CSS, as it is without WebGL; with reduced motion, nothing is thrown. The service worker
   precaches the chunk, so it works offline.
+- The CSS die is the same throw, not another one: `src/game/dice-css.ts` replays the same planned flight frame by
+  frame on a cube of DOM plates (`src/components/game/die-cube.tsx`), under a CSS `perspective` that is three.js's
+  eye, shaded by three.js's lights, over the same shadow, and ends on the flat dice at the same instant. Eye, light
+  and shadow are written once, in `src/game/dice-look.ts`: change them there, never in one renderer. Sounds and
+  name labels follow the plan whoever draws it (`src/game/cues.ts`). It only writes transforms, opacities and
+  filters. Its edges are steps (a face plate over a body plate), where three.js's are round.
 - The shuffles are in `src/shuffles.css`, in perspective too: the pack leans back for the time of a shuffle,
   cards have a height (`--h`) and a shadow, and it ends flat. The game plays `GAME_SHUFFLE`
   (`src/components/game/deck.tsx`).
 - Screenshots of the dice from a headless browser come out empty unless a screencast is running (the canvas is
   only presented to a compositor that is asked for frames): record with `Page.startScreencast`.
 - `/lab` (not linked from the app) replays the dice, the shuffles and the card flip in slow motion, with the
-  game's own components.
+  game's own components. "Même lancer en CSS / three.js" shows the last throw again with the other renderer.
 
 ## Run
 
