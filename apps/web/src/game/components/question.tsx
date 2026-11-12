@@ -57,7 +57,7 @@ export const PHONE_TURN = "max-lg:h-[calc(100svh-4rem)]"
 
 /** On a phone, the commands under the card (throw, draw, verdicts, next), from edge to edge at the bottom of the turn, one height in every phase (so the card above keeps its place), with room under them so they never sit on the screen's edge; on a wide screen they are a plain row. */
 export const PHONE_BAR =
-  "flex w-full flex-col items-center gap-3 max-lg:-mx-6 max-lg:min-h-[9.5rem] max-lg:w-[calc(100%+48px)] max-lg:content-center max-lg:justify-center max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]"
+  "flex w-full flex-col items-center gap-3 max-lg:-mx-6 max-lg:min-h-[10.5rem] max-lg:w-[calc(100%+48px)] max-lg:content-center max-lg:justify-center max-lg:border-t max-lg:bg-background max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(44px,calc(env(safe-area-inset-bottom)+28px))]"
 
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
@@ -161,9 +161,8 @@ export function TurnStrip({ state, className, children }: { readonly state: Game
   const stealing = state.phase === "stealAnswer"
   return (
     <div className={cn("flex min-h-8 w-full max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]", PHONE_STRIP, className)}>
-      <span>
-        <b>{labels.player(state.players, spotlightId(state))}</b>
-      </span>
+      {/* The same name, the same size, at every step of a turn (the throw's strip in board.tsx included). */}
+      <span className="font-display text-[1.75rem] leading-8">{labels.player(state.players, spotlightId(state))}</span>
       {turn.isBonus && <Tag>{t("game.bonus")}</Tag>}
       {!turn.isBonus && turn.streak > 1 && !stealing && <Tag>{t("game.streak", { n: turn.streak, limit: state.rules.streakLimit })}</Tag>}
       {stealing && <Tag>{t("game.steal")}</Tag>}
