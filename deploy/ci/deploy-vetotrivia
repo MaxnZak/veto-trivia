@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Root side of continuous deployment, installed as /usr/local/sbin/deploy-vetotrivia and started by
+# vetotrivia-deploy.path when the runner leaves a request. It only ever:
+#   - takes the commit archive the runner left, after checking it,
+#   - runs the INSTALLED release script (/opt/vetotrivia/deploy/vps/release.sh), never one from the archive.
+# Changes to the host side (deploy/quadlet, caddy, systemd, vps, db, ci, healthcheck.mjs) are refused
+# here: an operator applies them with deploy/deploy.sh (deploy/README.md).
+set -uo pipefail
+req=/home/vetotrivia-ci/deploy-requests
+out=/var/lib/vetotrivia-deploy
+install -d -m 0755 "$out"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+[[ -f $req/vetotrivia.trigger && ! -L $req/vetotrivia.trigger ]] || exit 0
+sha=$(head -c 41 "$req/vetotrivia.trigger" | tr -d '\n')
+rm -f "$req/vetotrivia.trigger"
+if [[ ! $sha =~ ^[0-9a-f]{40}$ ]]; then echo "invalid request" >&2; exit 1; fi
+log=$out/$sha.log
+finish() { echo "$1" >"$out/$sha.result"; chmod 0644 "$log" "$out/$sha.result"; exit 0; }
+exec >"$log" 2>&1
+
+tar_in=$req/vetotrivia.tar
+if [[ ! -f $tar_in || -L $tar_in || $(stat -c %U "$tar_in") != vetotrivia-ci || $(stat -c %s "$tar_in") -gt 104857600 ]]; then
+  echo "refused: missing or invalid archive"; finish failed
+fi
+cp --no-dereference "$tar_in" "$work/src.tar"; rm -f "$tar_in"
+[[ -f $work/src.tar && ! -L $work/src.tar ]] || { echo "refused: invalid archive"; finish failed; }
+mkdir "$work/src" && tar -xf "$work/src.tar" -C "$work/src" --no-same-owner --no-same-permissions deploy || { echo "refused: unreadable archive"; finish failed; }
+
+drift=0
+for path in quadlet caddy systemd vps db ci healthcheck.mjs; do
+  diff -rq "$work/src/deploy/$path" "/opt/vetotrivia/deploy/$path" >/dev/null 2>&1 || { echo "host-side change in deploy/$path"; drift=1; }
+done
+if ((drift)); then
+  echo "This commit changes the host side: an operator must run deploy/deploy.sh (deploy/README.md). Nothing deployed."
+  finish failed
+fi
+
+rev=${sha:0:12}
+if /opt/vetotrivia/deploy/vps/release.sh "$rev" "$work/src.tar"; then
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:32241/api/health)
+  [[ $code == 204 ]] && finish ok
+  echo "API health after release: $code"
+fi
+finish failed

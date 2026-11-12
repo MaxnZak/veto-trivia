@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for The Vet Rounds deployment requests from its CI runner
+
+[Path]
+PathExists=/home/vetotrivia-ci/deploy-requests/vetotrivia.trigger
+Unit=vetotrivia-deploy.service
+
+[Install]
+WantedBy=multi-user.target

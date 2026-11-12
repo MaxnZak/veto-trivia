@@ -40,4 +40,11 @@ if ! cmp -s /opt/vetotrivia/deploy/caddy/vetotrivia.lol.Caddyfile "$caddy_site";
   fi
 fi
 systemctl enable --now vetotrivia-backup.timer >/dev/null
+
+# Continuous deployment: the root side of the CI runner's requests (deploy/ci, setup-runner.sh).
+install -m 0755 -o root -g root /opt/vetotrivia/deploy/ci/deploy-vetotrivia /usr/local/sbin/deploy-vetotrivia
+install -m 0644 /opt/vetotrivia/deploy/ci/vetotrivia-deploy.{path,service} /opt/vetotrivia/deploy/ci/vetotrivia-runner.service /etc/systemd/system/
+install -d -m 0755 /var/lib/vetotrivia-deploy
+systemctl daemon-reload
+if id vetotrivia-ci >/dev/null 2>&1; then systemctl enable --now vetotrivia-deploy.path >/dev/null; fi
 echo "host side installed"

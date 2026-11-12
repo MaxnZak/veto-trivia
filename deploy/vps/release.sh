@@ -23,9 +23,9 @@ chmod -R a+rX "$dir"
 
 set -a; . /etc/vetotrivia/web.env; set +a
 args=(--build-arg "VITE_SUPABASE_URL=$VITE_SUPABASE_URL" --build-arg "VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY")
-# Builds use the host network: Podman bridges have no general egress on this host.
-podman build --network=host --pull=never -f "$dir/deploy/Containerfile" --target build -t "localhost/vetotrivia-build:$rev" "${args[@]}" "$dir"
-podman build --network=host --pull=never -f "$dir/deploy/Containerfile" --target runtime -t "localhost/vetotrivia:$rev" "${args[@]}" "$dir"
+# Builds run on the project's own network: HTTPS out (npm registry), no private ranges, no host loopback.
+podman build --network=vetotrivia --pull=never -f "$dir/deploy/Containerfile" --target build -t "localhost/vetotrivia-build:$rev" "${args[@]}" "$dir"
+podman build --network=vetotrivia --pull=never -f "$dir/deploy/Containerfile" --target runtime -t "localhost/vetotrivia:$rev" "${args[@]}" "$dir"
 
 # The built web app, out of the build image.
 cid=$(podman create "localhost/vetotrivia-build:$rev")

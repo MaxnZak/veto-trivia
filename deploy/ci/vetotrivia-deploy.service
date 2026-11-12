@@ -1,0 +1,11 @@
+[Unit]
+Description=Constrained deployment of The Vet Rounds (request from CI)
+ConditionPathExists=/home/vetotrivia-ci/deploy-requests/vetotrivia.trigger
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/deploy-vetotrivia
+TimeoutStartSec=20min
+Nice=10
+CPUQuota=400%
+UMask=0022

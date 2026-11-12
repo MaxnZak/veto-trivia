@@ -3,12 +3,26 @@
 #   runtime: the API only, production dependencies, TypeScript run directly by Node
 ARG NODE_IMAGE=docker.io/library/node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
 
+# Dependencies are installed from the manifests alone, so this layer is reused by every release
+# that does not change a package.json or the lockfile (most of them): a deploy then takes seconds.
+FROM ${NODE_IMAGE} AS manifests
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/api/package.json packages/api/
+COPY packages/cpd/package.json packages/cpd/
+COPY packages/domain/package.json packages/domain/
+COPY packages/engine/package.json packages/engine/
+COPY packages/judge/package.json packages/judge/
+
 FROM ${NODE_IMAGE} AS build
 ENV CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable && corepack prepare pnpm@12.18.0 --activate
 WORKDIR /app
+COPY --from=manifests /app ./
+RUN --mount=type=cache,id=vetotrivia-pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm install --frozen-lockfile
 # Public values only: the auth origin and its publishable (anon) key end up in the browser anyway.
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
@@ -21,13 +35,12 @@ FROM ${NODE_IMAGE} AS runtime
 ENV CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_ENV=production
 RUN corepack enable && corepack prepare pnpm@12.18.0 --activate
 WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --from=manifests /app ./
+RUN --mount=type=cache,id=vetotrivia-pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --prod --filter "@vet-rounds/server..."
 COPY packages packages
 COPY apps/server apps/server
-COPY apps/web/package.json apps/web/package.json
 COPY docs/spec/data docs/spec/data
-RUN pnpm install --frozen-lockfile --prod --filter "@vet-rounds/server..." \
- && rm -rf /root/.cache /root/.local/share/pnpm/store
 USER node
 WORKDIR /app/apps/server
 EXPOSE 4000
