@@ -9,7 +9,7 @@ TanStack Query, Tailwind v4 and shadcn/ui.
   router plugin when Vite runs (`pnpm web` or `pnpm --filter @vet-rounds/web build`): commit it.
 - `src/api/client.ts`: the typed client derived from `@vet-rounds/api`. **The only place Effect is used.**
 - `src/api/queries.ts`: every server read and write, as TanStack Query hooks. Components use these.
-- `src/lib/supabase.ts`: sign-in only. The only file allowed to import supabase-js.
+- `src/lib/supabase.ts`: sign-in only. The only file allowed to import a @supabase package (auth-js).
 - `src/i18n/`: interface texts in English (source), French and Spanish. A missing translation does not compile.
 - `src/components/ui/`: shadcn components, added with `npx shadcn add <name>`, then owned by us.
 

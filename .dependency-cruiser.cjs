@@ -46,10 +46,10 @@ module.exports = {
     })),
     {
       name: "supabase-only-for-sign-in",
-      comment: "Only apps/web/src/lib/supabase.ts may import supabase-js: Supabase is for signing in (TECH-SPEC §5.4).",
+      comment: "Only apps/web/src/lib/supabase.ts may import a @supabase package: Supabase is for signing in (TECH-SPEC §5.4).",
       severity: "error",
       from: { pathNot: "^apps/web/src/lib/supabase\\.ts$" },
-      to: { path: "@supabase/supabase-js" },
+      to: { path: "@supabase/" },
     },
     {
       name: "pure-packages-no-node",

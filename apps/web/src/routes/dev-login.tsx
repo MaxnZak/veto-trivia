@@ -16,7 +16,7 @@ function DevLogin() {
       const encoded = new URLSearchParams(window.location.hash.slice(1)).get("session")
       if (!encoded) return true
       storeDevSession(JSON.parse(atob(encoded.replace(/-/g, "+").replace(/_/g, "/"))))
-      // A full reload, so supabase-js reads the stored session from the start.
+      // A full reload, so the auth client reads the stored session from the start.
       window.location.replace("/home")
       return false
     } catch {

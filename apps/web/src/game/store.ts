@@ -1,6 +1,7 @@
 import { decodeGameState, type GameState } from "@vet-rounds/domain"
 import { act, type Action, type Bank, type GameSetup } from "@vet-rounds/engine"
 import { useSyncExternalStore } from "react"
+import { deferredWrite } from "@/lib/persist"
 import type { BankSource } from "./cards"
 
 /*
@@ -33,15 +34,29 @@ let current: SavedGame | null = typeof localStorage === "undefined" ? null : rea
 /** The state of a game started on this screen, until its first action. Never saved: a reload forgets it. */
 let fresh: GameState | null = null
 
-const write = (next: SavedGame | null) => {
-  current = next
+const persist = () => {
   try {
-    if (next) localStorage.setItem(KEY, JSON.stringify(next))
+    if (current) localStorage.setItem(KEY, JSON.stringify(current))
     else localStorage.removeItem(KEY)
   } catch {
     // storage full or unavailable: the game goes on, it just will not survive a reload
   }
+}
+const saving = deferredWrite(persist)
+
+/**
+ * The screen is told first; the save waits for an idle moment (one write for
+ * several quick actions) and is flushed when the page is hidden or closed.
+ * Clearing is written at once: a game removed on sign-out must not linger.
+ */
+const write = (next: SavedGame | null) => {
+  current = next
   for (const l of listeners) l()
+  if (next) saving.request()
+  else {
+    saving.cancel()
+    persist()
+  }
 }
 
 export const gameStore = {

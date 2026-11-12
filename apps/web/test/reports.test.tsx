@@ -15,11 +15,9 @@ const google = vi.hoisted(() => ({
   session: { access_token: "t", user: { id: "u-petra", user_metadata: {} } } as null | { access_token: string; user: { id: string; user_metadata: Record<string, unknown> } },
 }))
 vi.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: google.session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
-    },
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: google.session } }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
   },
   accessToken: () => Promise.resolve(google.session?.access_token ?? null),
   signInWithGoogle: vi.fn(),

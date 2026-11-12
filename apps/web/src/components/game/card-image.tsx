@@ -24,7 +24,12 @@ export function CardImage({ path, className }: { readonly path: string | null | 
   return (
     <>
       <button type="button" onClick={() => setZoomed(true)} aria-label={t("game.imageZoom")} className={cn("group relative shrink-0 cursor-zoom-in overflow-hidden rounded-xl border-2 border-[#d6cdb2] bg-white", className)}>
-        <img src={src} alt={t("game.cardImage")} onError={() => setFailed(true)} className="mx-auto max-h-48 w-full object-contain" />
+        {/*
+          Width and height give the box a shape (a 4:3 guess) before the picture arrives, so the card jumps less
+          when it loads; once loaded, the picture's own shape takes over (height: auto). Every card picture
+          is on screen when drawn, so it loads at once, and is decoded off the main thread.
+        */}
+        <img src={src} alt={t("game.cardImage")} width={4} height={3} decoding="async" onError={() => setFailed(true)} className="mx-auto h-auto max-h-48 w-full object-contain" />
         <span aria-hidden="true" className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-felt text-ivory opacity-80 transition-opacity duration-150 ease-ui group-hover:opacity-100">
           <Maximize2 className="size-4" />
         </span>
@@ -47,7 +52,7 @@ function Zoom({ src, alt, onClose }: { readonly src: string; readonly alt: strin
   }, [])
   return (
     <div role="dialog" aria-modal="true" aria-label={alt} className="fixed inset-0 z-50 grid place-items-center bg-felt-night/90 p-4 backdrop-blur-[2px]" onClick={onClose}>
-      <img src={src} alt={alt} className="max-h-full max-w-full rounded-xl bg-white object-contain shadow-[0_8px_0_var(--felt-night)]" />
+      <img src={src} alt={alt} decoding="async" className="max-h-full max-w-full rounded-xl bg-white object-contain shadow-[0_8px_0_var(--felt-night)]" />
       <button ref={close} type="button" aria-label={t("common.dismiss")} onClick={onClose} className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-full bg-ivory text-ink shadow-[0_4px_0_#c7bea3]">
         <X className="size-6" />
       </button>

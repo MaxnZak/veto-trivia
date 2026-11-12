@@ -2,6 +2,7 @@ import type { CardCount } from "@vet-rounds/api"
 import { addTally, emptyTally, type CardTally } from "@vet-rounds/domain"
 import type { TallyTick } from "@vet-rounds/engine"
 import { api } from "@/api/client"
+import { deferredWrite } from "@/lib/persist"
 import { accessToken } from "@/lib/supabase"
 
 /*
@@ -39,14 +40,20 @@ const read = (): StatsOutbox => {
 
 let current: StatsOutbox = typeof localStorage === "undefined" ? EMPTY : read()
 
-const write = (next: StatsOutbox) => {
-  current = next
+const persist = () => {
   try {
-    if (next.pending || Object.keys(next.counts).length) localStorage.setItem(KEY, JSON.stringify(next))
+    if (current.pending || Object.keys(current.counts).length) localStorage.setItem(KEY, JSON.stringify(current))
     else localStorage.removeItem(KEY)
   } catch {
     // storage unavailable: counters live in memory until sent
   }
+}
+const saving = deferredWrite(persist)
+
+/** Saved off the tap path, in the same idle write as the game (flushed when the page is hidden or closed). */
+const write = (next: StatsOutbox) => {
+  current = next
+  saving.request()
 }
 
 export const statsOutbox = {

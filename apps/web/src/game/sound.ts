@@ -8,7 +8,9 @@ import { RECIPES, type SoundCue } from "./sound-recipes"
  * The AudioContext is created on the first sound, which always follows a tap
  * or a key press: browsers refuse audio before a gesture. Where Web Audio is
  * missing or refuses (old browsers, the test environment), every call is a
- * silent no-op: sound is never worth an error.
+ * silent no-op: sound is never worth an error. After a few quiet seconds the
+ * context is suspended, so the audio device sleeps between sounds; the next
+ * sound wakes it.
  */
 
 const KEY = "vet-rounds.sound"
@@ -26,6 +28,23 @@ const read = (): boolean => {
 
 let on = read()
 let audio: { readonly ctx: AudioContext; readonly master: GainNode } | null = null
+
+/** Quiet time after the last scheduled sound before the context is suspended. Every sound is far shorter. */
+const IDLE_MS = 5000
+let idle: ReturnType<typeof setTimeout> | undefined
+let quietAt = 0
+const sleepLater = (delayMs: number) => {
+  quietAt = Math.max(quietAt, Date.now() + delayMs + IDLE_MS)
+  clearTimeout(idle)
+  idle = setTimeout(() => {
+    idle = undefined
+    try {
+      if (audio && audio.ctx.state === "running") void audio.ctx.suspend().catch(() => undefined)
+    } catch {
+      // nothing to put to sleep
+    }
+  }, quietAt - Date.now())
+}
 
 const context = () => {
   if (audio) return audio
@@ -47,6 +66,7 @@ export const playSound = (cue: SoundCue, delayMs = 0): void => {
     if (!a) return
     if (a.ctx.state === "suspended") void a.ctx.resume().catch(() => undefined)
     RECIPES[cue](a.ctx, a.master, a.ctx.currentTime + delayMs / 1000)
+    sleepLater(delayMs)
   } catch {
     // no sound this time
   }
