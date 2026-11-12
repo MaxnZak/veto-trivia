@@ -13,6 +13,9 @@ export const SPEECH_LANG: Readonly<Record<Locale, string>> = { en: "en-GB", fr: 
 /** A pause this long after the last word ends the listening (SPEC REP-21). */
 const SILENCE_MS = 3500
 
+/** The microphone never stays open longer than this, words or not: a forgotten recognition must not keep listening. */
+const MAX_LISTEN_MS = 20_000
+
 /**
  * Where the microphone stands. Every state other than idle and listening is a
  * cause shown to the table, with typing and the table's verdict still open
@@ -69,6 +72,7 @@ export function useSpeech(locale: Locale, onDone: (heard: string) => void) {
   const [heard, setHeard] = useState("")
   const recognition = useRef<Recognition | null>(null)
   const silence = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const limit = useRef<ReturnType<typeof setTimeout> | null>(null)
   const transcript = useRef("")
 
   // The latest scorer, read when the listening ends (a recognition event, not a render).
@@ -85,16 +89,33 @@ export function useSpeech(locale: Locale, onDone: (heard: string) => void) {
     if (silence.current) clearTimeout(silence.current)
     silence.current = null
   }
+  const clearTimers = () => {
+    clearSilence()
+    if (limit.current) clearTimeout(limit.current)
+    limit.current = null
+  }
+
+  /** Abort the current recognition without letting its late events touch the next one. */
+  const drop = () => {
+    const r = recognition.current
+    recognition.current = null
+    clearTimers()
+    if (!r) return
+    r.onresult = null
+    r.onerror = null
+    r.onend = null
+    r.abort()
+  }
 
   const stop = () => {
-    clearSilence()
+    clearTimers()
     recognition.current?.stop()
   }
 
   const start = () => {
     const Class = recognitionClass()
     if (!Class) return setState("unsupported")
-    recognition.current?.abort()
+    drop()
     const r = new Class()
     r.lang = SPEECH_LANG[locale]
     r.continuous = true
@@ -102,6 +123,7 @@ export function useSpeech(locale: Locale, onDone: (heard: string) => void) {
     transcript.current = ""
     setHeard("")
     r.onresult = (e) => {
+      if (recognition.current !== r) return
       let text = ""
       for (let i = 0; i < e.results.length; i++) text += e.results[i]?.[0]?.transcript ?? ""
       transcript.current = text
@@ -110,12 +132,15 @@ export function useSpeech(locale: Locale, onDone: (heard: string) => void) {
       silence.current = setTimeout(() => r.stop(), SILENCE_MS)
     }
     r.onerror = (e) => {
+      if (recognition.current !== r) return
       // "no-speech" and "aborted" are a silence or our own stop, not a fault.
       if (e.error === "no-speech" || e.error === "aborted") return
       setState(CAUSE[e.error] ?? "failed")
     }
     r.onend = () => {
-      clearSilence()
+      // A recognition aborted for a newer one ends later: it must not clear the newer one.
+      if (recognition.current !== r) return
+      clearTimers()
       recognition.current = null
       setState((s) => (s === "listening" ? "idle" : s))
       finish()
@@ -124,23 +149,15 @@ export function useSpeech(locale: Locale, onDone: (heard: string) => void) {
     try {
       r.start()
       setState("listening")
+      limit.current = setTimeout(() => r.stop(), MAX_LISTEN_MS)
     } catch {
       setState("failed")
     }
   }
 
   // Leaving the card stops the microphone and forgets what it heard (SPEC REP-30).
-  useEffect(
-    () => () => {
-      clearSilence()
-      const r = recognition.current
-      if (r) {
-        r.onend = null
-        r.abort()
-      }
-    },
-    [],
-  )
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `drop` only reads refs
+  useEffect(() => () => drop(), [])
 
   return { state, heard, start, stop }
 }
