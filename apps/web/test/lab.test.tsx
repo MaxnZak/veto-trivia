@@ -1,15 +1,17 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { I18nProvider } from "@/i18n"
+import { I18nProvider, loadLocale } from "@/i18n"
 import { GAME_SHUFFLE, SHUFFLES } from "@/components/game/deck"
 import { Lab } from "@/lab/lab"
 
 /* The animation lab (/lab): the game's own dice, pack and card, replayed at will. */
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.setItem("vet-rounds.locale", "fr")
   localStorage.setItem("vet-rounds.sound", "off")
+  // French is fetched when chosen; once in, the table draws at once.
+  await loadLocale("fr")
 })
 afterEach(cleanup)
 
