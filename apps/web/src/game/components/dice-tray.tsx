@@ -1,11 +1,11 @@
 import type { GameState } from "@vet-rounds/domain"
-import { DIFFICULTY_DIE, DISCIPLINE_DIE } from "@vet-rounds/engine"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Die, restFace, sideFace } from "@/components/game/die"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { useI18n } from "@/i18n"
 import { cn } from "cn"
 import type { Act } from "../act"
+import { useDiceFaces } from "../dice-faces"
 import { layDice, throwStyle, type ThrowStyle } from "../dice-loader"
 import { flatMs, REST_TILT, throwOf, type DieName, type Throw } from "../throw"
 import { useLabels } from "../labels"
@@ -27,24 +27,10 @@ import { DiceFlight } from "./dice-flight"
  * lie there, as do dice thrown where motion is to be reduced.
  */
 
-/**
- * The five other faces of the cube, from the real faces of that die (SPEC
- * §4.2) once the landed one is taken out: each different face first, then the
- * doubles ("choose" is on a die more than once). A die with more than five
- * different ones left shows another hand at each throw.
- */
-const otherFaces = <T,>(die: ReadonlyArray<T>, landed: T, hand: number): Array<T> => {
-  const rest = die.filter((_, i) => i !== die.indexOf(landed))
-  const distinct = [...new Set(rest)]
-  const doubles = rest.filter((f, i) => rest.indexOf(f) !== i)
-  if (distinct.length < 5) return [...distinct, ...doubles].slice(0, 5)
-  return [0, 1, 2, 3, 4].map((i) => distinct[(hand + i) % distinct.length] as T)
-}
-
-export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the card's corners already say the discipline and the points. */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
+export function DiceTray({ state, act, size = 112, compact = false, shown, className }: { readonly state: GameState; readonly act: Act; readonly size?: number; /** Tokens only, smaller: on a phone the dice are thrown in the middle of the table (phone-table.tsx). */ readonly compact?: boolean; /** How throws are shown, for the lab; the game leaves it to the device. */ readonly shown?: ThrowStyle | undefined; readonly className?: string | undefined }) {
   const { t } = useI18n()
   const labels = useLabels()
-  const { dice, discipline, difficulty } = state.turn
+  const { dice } = state.turn
   // three.js is fetched when a tray that shows its dice is on screen (a phone hides it), and given back when it is not.
   const tray = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -80,14 +66,8 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
     const flight = plan?.[die]
     return flight ? { flown: { restMs: flight.restMs, flatMs: flat } } : {}
   }
-  const landed = { discipline: dice?.discipline ?? "choose", difficulty: dice?.difficulty ?? "choose" } as const
-  // The six faces of each die thrown, the landed one first. Which others it shows goes by the throw itself (how long
-  // it lasts is as good a number as any): the same throw shown again, by the lab, is the same dice.
-  const hand = plan?.difficulty.count ?? 0
-  const sides = useMemo(
-    () => ({ discipline: [landed.discipline, ...otherFaces(DISCIPLINE_DIE, landed.discipline, hand)], difficulty: [landed.difficulty, ...otherFaces(DIFFICULTY_DIE, landed.difficulty, hand)] }),
-    [landed.discipline, landed.difficulty, hand],
-  )
+  // Which other faces the cubes show goes by the throw itself (how long it lasts is as good a number as any).
+  const { landed, sides, names } = useDiceFaces(state, plan?.difficulty.count ?? 0)
   const holder = state.players.find((p) => p.id === state.turn.holderId)
   const untouched = !state.turn.answerShown && state.turn.attempts.length === 0
   const canMonkey = state.phase === "question" && untouched && !state.turn.monkeyUsed && state.players.length > 1 && (holder?.monkeys ?? 0) > 0
@@ -110,7 +90,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
       face={sideFace(landed.discipline, size)}
       size={size}
       tilt={REST_TILT.discipline}
-      label={dice.discipline === "choose" || dice.discipline === null ? (discipline ? `${t("game.choiceFace")} · ${labels.discipline(discipline)}` : t("game.choiceFace")) : labels.discipline(dice.discipline)}
+      label={names.discipline}
     />
   )
 
@@ -123,7 +103,7 @@ export function DiceTray({ state, act, size = 112, compact = false, shown, class
       face={sideFace(landed.difficulty, size)}
       size={size}
       tilt={REST_TILT.difficulty}
-      label={dice.difficulty === "choose" ? (difficulty ? `${t("game.choiceFace")} · ${labels.difficulty(difficulty)}` : t("game.choiceFace")) : labels.difficulty(dice.difficulty)}
+      label={names.difficulty}
     />
   )
 

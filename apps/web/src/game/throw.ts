@@ -49,10 +49,20 @@ export const endMs = (plan: Throw): number => flatMs(plan) + HANDOVER_MS
 
 /** The angle a die rests at in the tray, in degrees clockwise. */
 export const REST_TILT: Readonly<Record<DieName, number>> = { discipline: -7, difficulty: 5 }
-/** How far below the discipline die the difficulty die lies, in dice (the tray's layout, generously). */
-const SLOT_GAP = 1.8
-/** The hand that throws is over the table, right of the tray: the dice come from that side, and from about that far (in dice). */
-const HAND_ANGLE = 0
+/**
+ * How the dice lie on a table, which the throw is planned for: where the
+ * difficulty die rests from the discipline die (in dice, x to the right, y up
+ * the screen), and the side the hand throws from (an angle, 0 is the right).
+ */
+export interface Lay {
+  readonly slot: readonly [number, number]
+  readonly hand: number
+}
+/** The tray of a wide screen: one die under the other (generously), thrown by a hand over the table, to its right. */
+export const TRAY: Lay = { slot: [0, -1.8], hand: 0 }
+/** A phone (phone-dice.tsx): the dice side by side where the card will lie, thrown up the screen from where the thumb is. */
+export const ROW: Lay = { slot: [2, 0], hand: -Math.PI / 2 }
+/** The dice come from about that far (in dice). */
 const REACH: readonly [number, number] = [2.2, 4.8]
 /** How far past its place a die may go before it comes back to it, in dice: the tray may be near the edge of the screen, and a die that leaves and returns is not thrown, it is lost and found. */
 const OVERSHOOT = 0.5
@@ -121,7 +131,7 @@ const toss = (random: () => number) => {
  * degrees clockwise), result face up and upright. Null if, turned that way, it
  * does not come from the hand, unless `anyway`.
  */
-const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
+const dress = (rec: Tumble, tilt: number, hand: number, anyway = false): Flight | null => {
   const f = rec.frames
   const last = (rec.count - 1) * 7
   const end: Quat = [f[last + 3] as number, f[last + 4] as number, f[last + 5] as number, f[last + 6] as number]
@@ -134,7 +144,7 @@ const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
     if (side[0] * up[0] + side[1] * up[1] + side[2] * up[2] !== 0) continue
     const reads = turn(end, side)
     const yaw = upright - Math.atan2(reads[1], reads[0])
-    const off = Math.abs(Math.atan2(Math.sin(from + yaw - HAND_ANGLE), Math.cos(from + yaw - HAND_ANGLE)))
+    const off = Math.abs(Math.atan2(Math.sin(from + yaw - hand), Math.cos(from + yaw - hand)))
     if (off < best.off) best = { off, yaw, dress: basis(cross(side, up), side, up) }
   }
   const reach = Math.hypot((f[0] as number) - (f[last] as number), (f[1] as number) - (f[last + 1] as number))
@@ -151,6 +161,7 @@ const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
   const rest: Quat = [0, 0, Math.sin((upright - Math.PI / 2) / 2), Math.cos((upright - Math.PI / 2) / 2)]
   const out = new Float32Array(rec.count * 7)
   const settle = 14
+  // How far past its place it goes, along the way it was thrown.
   let past = 0
   for (let i = 0; i < rec.count; i++) {
     const at = i * 7
@@ -166,19 +177,19 @@ const dress = (rec: Tumble, tilt: number, anyway = false): Flight | null => {
       z += k * (0.5 - (f[last + 2] as number))
     }
     out.set([x, y, z, ...q], at)
-    past = Math.max(past, -x)
+    past = Math.max(past, -(x * Math.cos(hand) + y * Math.sin(hand)))
   }
   if (!anyway && past > OVERSHOOT) return null
   // The last frames only prove it is still: it reads as at rest a little before the recording ends.
   return { frames: out, count: rec.count, landMs: rec.landFrame * FRAME_MS, restMs: (rec.restFrame - 8) * FRAME_MS, downMs: (rec.count - 1) * FRAME_MS }
 }
 
-/** Do the two dice keep clear of each other all the way? (`b` lies SLOT_GAP below `a`.) */
-const clear = (a: Flight, b: Flight): boolean => {
+/** Do the two dice keep clear of each other all the way? (`b` rests `slot` away from `a`.) */
+const clear = (a: Flight, b: Flight, slot: Lay["slot"]): boolean => {
   for (let i = 0; i < Math.max(a.count, b.count); i++) {
     const p = Math.min(i, a.count - 1) * 7
     const q = Math.min(i, b.count - 1) * 7
-    if (Math.hypot((a.frames[p] as number) - (b.frames[q] as number), (a.frames[p + 1] as number) - (b.frames[q + 1] as number) + SLOT_GAP, (a.frames[p + 2] as number) - (b.frames[q + 2] as number)) < CLEARANCE) return false
+    if (Math.hypot((a.frames[p] as number) - (b.frames[q] as number) - slot[0], (a.frames[p + 1] as number) - (b.frames[q + 1] as number) - slot[1], (a.frames[p + 2] as number) - (b.frames[q + 2] as number)) < CLEARANCE) return false
   }
   return true
 }
@@ -190,7 +201,7 @@ const within = (flight: Flight, die: DieName): boolean => flight.restMs >= REST_
  * (a few dozen throws as a rule, a third of a millisecond each). The discipline die
  * comes to rest first, so the eye reads one result, then the other.
  */
-export const planThrow = (seed: number, both: boolean): Throw => {
+export const planThrow = (seed: number, both: boolean, lay: Lay = TRAY): Throw => {
   const random = randomFrom(seed)
   // Each throw that comes from the hand, dressed as either die.
   const firsts: Array<Flight> = []
@@ -200,23 +211,23 @@ export const planThrow = (seed: number, both: boolean): Throw => {
     const rec = toss(random)
     if (!rec) continue
     spare ??= rec
-    const difficulty = dress(rec, REST_TILT.difficulty)
-    const discipline = both ? dress(rec, REST_TILT.discipline) : null
+    const difficulty = dress(rec, REST_TILT.difficulty, lay.hand)
+    const discipline = both ? dress(rec, REST_TILT.discipline, lay.hand) : null
     if (difficulty && within(difficulty, "difficulty")) {
-      const before = both ? firsts.find((f) => difficulty.restMs - f.restMs >= REST_APART_MS && clear(f, difficulty)) : null
+      const before = both ? firsts.find((f) => difficulty.restMs - f.restMs >= REST_APART_MS && clear(f, difficulty, lay.slot)) : null
       if (before !== undefined) return { discipline: before, difficulty }
     }
     if (discipline && within(discipline, "discipline")) {
-      const after = seconds.find((f) => within(f, "difficulty") && f.restMs - discipline.restMs >= REST_APART_MS && clear(discipline, f))
+      const after = seconds.find((f) => within(f, "difficulty") && f.restMs - discipline.restMs >= REST_APART_MS && clear(discipline, f, lay.slot))
       if (after) return { discipline, difficulty: after }
       firsts.push(discipline)
     }
     if (difficulty) seconds.push(difficulty)
   }
   // Hardly ever: nothing suited in time. Dice that come from the hand at least, whenever they stop.
-  const difficulty = seconds.at(-1) ?? (spare && dress(spare, REST_TILT.difficulty, true))
+  const difficulty = seconds.at(-1) ?? (spare && dress(spare, REST_TILT.difficulty, lay.hand, true))
   if (!difficulty) throw new Error("throw: the dice never came to rest")
-  return { discipline: both ? (firsts.find((f) => clear(f, difficulty)) ?? dress(spare as Tumble, REST_TILT.discipline, true)) : null, difficulty }
+  return { discipline: both ? (firsts.find((f) => clear(f, difficulty, lay.slot)) ?? dress(spare as Tumble, REST_TILT.discipline, lay.hand, true)) : null, difficulty }
 }
 
 /** A number that names this throw of this game: the session, the turn, and the throws already made in it. */
@@ -227,15 +238,16 @@ const seedOf = (state: GameState): number => {
   return h >>> 0
 }
 
-let latest: { readonly seed: number; readonly both: boolean; readonly plan: Throw } | null = null
+let latest: { readonly seed: number; readonly both: boolean; readonly lay: Lay; readonly plan: Throw } | null = null
 
 /**
  * The throw that put these dice on the table: the same for everyone who asks
- * (the tray draws it, the sounds follow it), so there is one source of truth.
+ * (the table draws it, the sounds follow it), so there is one source of truth.
+ * `lay` is how the dice lie on the table that shows it.
  */
-export const throwOf = (state: GameState): Throw => {
+export const throwOf = (state: GameState, lay: Lay = TRAY): Throw => {
   const seed = seedOf(state)
   const both = state.turn.dice?.discipline != null
-  if (latest?.seed !== seed || latest.both !== both) latest = { seed, both, plan: planThrow(seed, both) }
+  if (latest?.seed !== seed || latest.both !== both || latest.lay !== lay) latest = { seed, both, lay, plan: planThrow(seed, both, lay) }
   return latest.plan
 }

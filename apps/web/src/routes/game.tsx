@@ -13,10 +13,13 @@ import { Card as Sheet } from "@/components/ui/card"
 import { Board } from "@/game/components/board"
 import { Confetti } from "@/game/components/confetti"
 import { DiceTray } from "@/game/components/dice-tray"
+import { PhoneTable } from "@/game/components/phone-table"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
 import { fetchDice, throwStyle } from "@/game/dice-loader"
 import { playSound } from "@/game/sound"
+import { ROW } from "@/game/throw"
+import { isCompact, useCompact } from "@/game/use-compact"
 import { useLabels } from "@/game/labels"
 import { ChallengeProgress, PlayersRail, TableTalk } from "@/game/components/sidebar"
 import { useCards } from "@/game/cards"
@@ -40,10 +43,9 @@ function Game() {
   const navigate = useNavigate()
   const confirm = useConfirm()
   // three.js is on its way while the cards load, so the first throw is already a real one (SPEC TRV-12).
-  // Only where the dice are shown: the tray below is `lg:` and up, a phone has the tokens alone.
-  useEffect(() => {
-    if (typeof matchMedia === "function" && matchMedia("(min-width: 64rem)").matches) void fetchDice()
-  }, [])
+  useEffect(() => void fetchDice(), [])
+  // A phone has no tray: its dice are thrown in the middle of the table (PhoneTable), and planned for it.
+  const compact = useCompact()
   const [step, setStep] = useState<"play" | "ending" | "attendance">("play")
   // The table chose to end without records: do not warn them again.
   const [declined, setDeclined] = useState(false)
@@ -67,7 +69,7 @@ function Game() {
       const after = gameStore.get()?.state
       if (before && after) {
         // Sounds and confetti come from what the engine booked, whoever pressed what (SPEC TRV-11, TRV-12).
-        const cues = cuesFor(before, after, action, throwStyle())
+        const cues = cuesFor(before, after, action, throwStyle(), isCompact() ? ROW : undefined)
         for (const { cue, delayMs } of cues.sounds) playSound(cue, delayMs)
         const size = cues.confetti
         if (size) setParty((p) => ({ id: (p?.id ?? 0) + 1, size }))
@@ -178,8 +180,8 @@ function Game() {
         )}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]">
-        <DiceTray state={state} act={act} className="hidden lg:flex" />
-        <div className="flex min-w-0 flex-col items-center gap-4">
+        {!compact && <DiceTray state={state} act={act} className="hidden lg:flex" />}
+        <PhoneTable state={state} className="flex min-w-0 flex-col items-center gap-4">
           {step === "ending" && !over ? (
             <Sheet className="w-full max-w-xl -rotate-[0.4deg]" role="dialog" aria-label={t("game.endTitle")}>
               <h2 className="text-[1.75rem]">{t("game.endTitle")}</h2>
@@ -212,7 +214,7 @@ function Game() {
             <Board state={state} byId={byId} act={act} onPlayAgain={playAgain} onChangeSetup={changeSetup} recordsSlot={over ? recordsSlot : null} />
           )}
           {!over && <DiceTray compact state={state} act={act} className="lg:hidden" />}
-        </div>
+        </PhoneTable>
         <aside className="flex flex-col gap-4">
           <h2 className="text-[1.375rem]">{t("game.players")}</h2>
           <PlayersRail state={state} />

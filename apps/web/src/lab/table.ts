@@ -63,5 +63,11 @@ export interface Wanted {
 export const thrown = (table: GameState, want: Wanted): GameState =>
   step(table, { type: "roll" }, [...(table.soloDiscipline ? [] : [numberFor(DISCIPLINE_DIE, want.discipline)]), numberFor(DIFFICULTY_DIE, want.difficulty)])
 
+/** The same table once every "choose" face has had its choice, as a player would make it: the turn is ready to draw. */
+export const chosen = (table: GameState): GameState => {
+  const picked = table.phase === "chooseDiscipline" ? step(table, { type: "chooseDiscipline", discipline: "cardio" }) : table
+  return picked.phase === "chooseDifficulty" ? step(picked, { type: "chooseDifficulty", difficulty: "yellow" }) : picked
+}
+
 /** A card just drawn, for the flip. */
 export const drawn = (): GameState => step(thrown(labTable("both"), { discipline: "cardio", difficulty: "yellow" }), { type: "draw" })

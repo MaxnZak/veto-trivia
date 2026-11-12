@@ -1,7 +1,7 @@
 import { DIFFICULTIES, DISCIPLINES, type DifficultyFace, type DisciplineFace, type GameState } from "@vet-rounds/domain"
 import { makeIndex } from "@vet-rounds/judge"
 import { Dices, Pause, Play, StepBack, StepForward } from "lucide-react"
-import { useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 import { Deck, GAME_SHUFFLE, SHUFFLES, type Shuffle } from "@/components/game/deck"
 import { Button } from "@/components/ui/button"
@@ -9,16 +9,20 @@ import { Select } from "@/components/ui/input"
 import { Panel } from "@/components/ui/panel"
 import { Segmented } from "@/components/ui/segmented"
 import { DiceTray } from "@/game/components/dice-tray"
+import { PhoneTable } from "@/game/components/phone-table"
 import { GAME_CARD, QuestionPanel, TurnStrip } from "@/game/components/question"
 import { SoundToggle } from "@/game/components/sound-toggle"
 import { cuesFor } from "@/game/cues"
 import { diceSettled, diceStatus, diceUnavailableReason, throwStyle, watchDice, type DiceStatus, type ThrowStyle } from "@/game/dice-loader"
 import { useLabels } from "@/game/labels"
+import { CLEARS, GAME_CLEAR, type Clear } from "@/game/phone-sequence"
 import { playSound } from "@/game/sound"
+import { ROW } from "@/game/throw"
+import { useCompact } from "@/game/use-compact"
 import { setTheme, useTheme } from "@/lib/theme"
 import { cn } from "cn"
 import { FRAME_MS, stepBy, usePlayback } from "./playback"
-import { drawn, LAB_CARDS, labTable, thrown, type Wanted } from "./table"
+import { chosen, drawn, LAB_CARDS, labTable, thrown, type Wanted } from "./table"
 
 /*
  * The animation lab (SPEC TRV-12), at /lab: the dice throw, the shuffle and
@@ -71,7 +75,10 @@ const TEXT = {
   lastThrow: "Dernier lancer :",
   played: { three: "three.js", css: "CSS", still: "aucun (mouvement réduit)" } satisfies Record<ThrowStyle, string>,
   cssUnasked: "(three.js indisponible)",
-  noDiceOnPhone: "Sur un téléphone, le jeu ne montre pas les dés, seulement les jetons.",
+  clear: "Débarras",
+  clears: { swept: "Balayés", corners: "Dans les coins" } satisfies Record<Clear, string>,
+  clearOnPhone: "Sur un téléphone seulement : les dés sont lancés à la place de la carte, puis lui laissent la place.",
+  choosing: "Le joueur choisit…",
 } as const
 
 const SPEEDS = ["1", "0.5", "0.25", "0.1"] as const
@@ -140,6 +147,11 @@ function LabTable() {
   const index = useMemo(() => makeIndex([]), [])
   const [renderer, setRenderer] = useState<"three" | "css">("three")
   const [shuffle, setShuffle] = useState<Shuffle>(GAME_SHUFFLE)
+  // A phone throws its dice where the card lies, then clears them away (PhoneTable): one of two ways.
+  const compact = useCompact()
+  const [clear, setClear] = useState<Clear>(GAME_CLEAR)
+  // The dice of a phone are cleared away by themselves, later: drawing the lab again then puts the new animations on its clock (usePlayback).
+  const [, setStage] = useState("none")
   // three.js takes a moment to arrive, and a throw made before it has is the CSS die's: the lab says where it is.
   const loading = useSyncExternalStore(watchDice, diceStatus, diceStatus)
   const [played, setPlayed] = useState<ThrowStyle | null>(null)
@@ -165,13 +177,22 @@ function LabTable() {
     const by = shown(again ?? renderer)
     flushSync(() => {
       if (again) setRenderer(again)
+      // On a phone the dice take the card's place: a pack still being shuffled there is squared first.
+      if (compact) setCard((c) => (c.shuffle ? { ...c, shuffle: false } : c))
       setTable(before)
       setPlayed(by)
       setWaiting(false)
     })
     setTable(after)
-    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, by).sounds) sound(cue, delayMs)
+    for (const { cue, delayMs } of cuesFor(before, after, { type: "roll" }, by, compact ? ROW : undefined).sounds) sound(cue, delayMs)
   }
+  // Nobody plays here: a "choose" face gets its choice by itself, a moment after the dice have stopped, as a player's would come.
+  const choosing = table.phase === "chooseDiscipline" || table.phase === "chooseDifficulty"
+  useEffect(() => {
+    if (!choosing || paused) return
+    const timer = setTimeout(() => setTable(chosen), 2400 / rate)
+    return () => clearTimeout(timer)
+  }, [choosing, paused, rate, table])
   const throwDice = () => {
     // The game would throw the CSS die meanwhile. Here three.js was asked for: the throw waits for it.
     if (renderer === "three" && !still && diceStatus() === "loading") {
@@ -188,9 +209,12 @@ function LabTable() {
   return (
     <div ref={stage} className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]", still && "motion-still")}>
       {/* The game's grid (routes/game.tsx): the tray, the card, and the controls where the players are. */}
-      <DiceTray state={table} act={() => undefined} shown={shown()} className="hidden lg:flex" />
-      <div className="flex min-w-0 flex-col items-center gap-4">
-        {card.face && sample ? (
+      {!compact && <DiceTray state={table} act={() => undefined} shown={shown()} className="hidden lg:flex" />}
+      <PhoneTable state={table} clear={clear} shown={shown()} onStage={setStage} className="flex min-w-0 flex-col items-center gap-4">
+        {compact && choosing ? (
+          // Where the game lays the choices out, under the dice.
+          <p className="text-muted-foreground">{TEXT.choosing}</p>
+        ) : card.face && sample ? (
           <QuestionPanel key={card.n} state={question} card={sample} act={() => undefined} index={index} flip />
         ) : (
           <section className="flex w-full flex-col items-center gap-4">
@@ -217,8 +241,7 @@ function LabTable() {
           )}
         </div>
         <DiceTray compact state={table} act={() => undefined} className="lg:hidden" />
-        <p className="text-sm text-muted-foreground lg:hidden">{TEXT.noDiceOnPhone}</p>
-      </div>
+      </PhoneTable>
       <Panel className="flex flex-col gap-4">
         <Field label={TEXT.speed}>
           <Segmented size="sm" label={TEXT.speed} value={speed} onChange={setSpeed} options={SPEEDS.map((s) => ({ value: s, label: `${s.replace(".", ",")}×` }))} />
@@ -269,6 +292,10 @@ function LabTable() {
               </option>
             ))}
           </Select>
+        </Field>
+        <Field label={TEXT.clear}>
+          <Segmented size="sm" label={TEXT.clear} value={clear} onChange={setClear} options={CLEARS.map((kind) => ({ value: kind, label: TEXT.clears[kind] }))} />
+          <p className="w-full text-sm text-muted-foreground">{TEXT.clearOnPhone}</p>
         </Field>
         <Field label={TEXT.diceShown}>
           <Segmented size="sm" label={TEXT.diceShown} value={renderer} onChange={setRenderer} options={[{ value: "three", label: TEXT.three }, { value: "css", label: TEXT.css }]} />

@@ -213,6 +213,23 @@
  * --l height of its shadow (1 = resting). Light and shadow never rotate with
  * it. The throw (further down) moves the die and its shadow on top of these.
  */
+/* The die's angle, size and height are numbers the browser can animate: a die swept off a phone's table turns and lifts by them. */
+@property --a {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer components {
   .chip {
     display: inline-grid;
@@ -388,6 +405,55 @@
     }
 
     /*
+     * The dice of a phone (game/components/phone-table.tsx), thrown where the
+     * card lies. `data-dice` on the table says where the sequence is
+     * (game/phone-sequence.ts); `dice-beat` and `dice-clear` move nothing,
+     * they are the time the dice lie there and the time they take to leave.
+     *   shown     the card is kept away; a pack that was there fades off
+     *   clearing  the dice leave and the card comes, one of two ways:
+     *     swept    both dice slide off to the right from 0 to 420 ms, turning
+     *              (--spin) and drifting (--drift) each its own way, a little
+     *              off the felt; the card is dealt in from the left, 160 to 520 ms
+     *     corners  the card grows in place, 0 to 300 ms; each die shrinks (--to-k)
+     *              into its corner of it (--to-x, --to-y), 420 ms, the second
+     *              70 ms after the first, and stays there
+     *   cleared   the same rules as clearing, so nothing plays again
+     * The names under the dice go as the dice start to leave.
+     */
+    .phone-dice {
+      animation: dice-beat var(--beat) linear;
+    }
+    [data-dice="shown"] .deck {
+      opacity: 0;
+    }
+    [data-dice="shown"][data-pack] .deck {
+      animation: deck-away 160ms linear;
+    }
+    [data-dice="clearing"] .phone-dice,
+    [data-dice="cleared"] .phone-dice {
+      animation: dice-clear var(--clear) linear;
+    }
+    [data-dice="clearing"] .phone-dice figcaption,
+    [data-dice="cleared"] .phone-dice figcaption {
+      animation: dice-leave 140ms linear forwards;
+    }
+    [data-dice="clearing"][data-clear="swept"] .phone-dice .die {
+      animation: dice-swept 420ms cubic-bezier(0.5, 0, 0.9, 0.55) forwards;
+    }
+    [data-dice="clearing"][data-clear="swept"] .deck,
+    [data-dice="cleared"][data-clear="swept"] .deck {
+      animation: card-dealt 360ms var(--ease) 160ms backwards;
+    }
+    [data-dice="clearing"][data-clear="corners"] .phone-dice .die,
+    [data-dice="cleared"][data-clear="corners"] .phone-dice .die {
+      animation: dice-corner 420ms cubic-bezier(0.5, 0, 0.2, 1) calc(60ms + var(--i) * 70ms) forwards;
+    }
+    [data-dice="clearing"][data-clear="corners"] .deck,
+    [data-dice="cleared"][data-clear="corners"] .deck {
+      animation: card-grown 300ms var(--ease) backwards;
+    }
+
+    /*
      * The flip, 360 ms: the card turns on its vertical axis at a steady speed
      * until it is edge-on (180 ms), swaps its back for its face there, and
      * slows down as the face comes round. The two halves join at the same
@@ -428,6 +494,16 @@
 .motion-still .deck-card,
 .motion-still .card-flip-back {
   display: none !important;
+}
+
+/* The dice lying on a phone's table are over what is pressed there, and let every press through. */
+.phone-dice {
+  pointer-events: none;
+}
+/* Dice swept off a phone's table pass the edge of the screen: they are cut off there, the page never scrolls sideways for them (as for the shuffles). */
+html:has([data-dice="clearing"]),
+html:has([data-dice="clearing"]) > body {
+  overflow-x: clip;
 }
 
 /* Where the thrown dice are drawn: over the table, in the window, in nobody's way. */
@@ -497,6 +573,54 @@
 @keyframes dice-clock {
   to {
     order: 1;
+  }
+}
+@keyframes dice-beat {
+  to {
+    --beat-over: 1;
+  }
+}
+@keyframes dice-clear {
+  to {
+    --clear-over: 1;
+  }
+}
+@keyframes deck-away {
+  from {
+    opacity: 1;
+  }
+}
+/* A die swept away is pushed: it leaves the felt a little (--l, --k), turns as it slides, and is gone past the edge. */
+@keyframes dice-swept {
+  30% {
+    --k: 1.06;
+    --l: 2.2;
+  }
+  100% {
+    translate: 100vw var(--drift);
+    --a: var(--spin);
+    --k: 1.03;
+    --l: 1.6;
+  }
+}
+@keyframes dice-corner {
+  to {
+    translate: var(--to-x) var(--to-y);
+    scale: var(--to-k);
+    --a: 0deg;
+  }
+}
+@keyframes card-dealt {
+  from {
+    opacity: 0;
+    translate: -44px 0;
+    rotate: -4deg;
+  }
+}
+@keyframes card-grown {
+  from {
+    opacity: 0;
+    scale: 0.94;
   }
 }
 @keyframes die-name {

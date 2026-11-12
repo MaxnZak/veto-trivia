@@ -21,6 +21,14 @@ const show = () =>
   )
 
 describe("the animation lab", () => {
+  it("TRV-12 offers both ways of clearing the dice off a phone's table, the game's one first", async () => {
+    const user = userEvent.setup()
+    show()
+    expect((screen.getByRole("radio", { name: "Balayés" }) as HTMLInputElement).checked || screen.getByRole("radio", { name: "Balayés" }).getAttribute("aria-checked") === "true").toBe(true)
+    await user.click(screen.getByRole("radio", { name: "Dans les coins" }))
+    expect((screen.getByRole("radio", { name: "Dans les coins" }) as HTMLInputElement).checked || screen.getByRole("radio", { name: "Dans les coins" }).getAttribute("aria-checked") === "true").toBe(true)
+  })
+
   it("TRV-12 throws the dice on the faces asked for, as often as wanted, through the engine", async () => {
     const user = userEvent.setup()
     const { container } = show()

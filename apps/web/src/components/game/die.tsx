@@ -29,7 +29,7 @@ export function Die({ face, size = 112, tilt = 0, scale = 1, lift = 1, label, fl
           <div className="die-face">{face}</div>
         </div>
       </div>
-      {label && <figcaption className="text-sm font-bold text-ivory [.light_&]:text-ink">{label}</figcaption>}
+      {label && <figcaption className="text-center text-sm font-bold text-ivory [.light_&]:text-ink">{label}</figcaption>}
     </figure>
   )
 }

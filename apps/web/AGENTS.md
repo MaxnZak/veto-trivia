@@ -54,6 +54,12 @@ The service worker only exists in a build: `pnpm --filter @vet-rounds/web build`
   and shadow are written once, in `src/game/dice-look.ts`: change them there, never in one renderer. Sounds and
   name labels follow the plan whoever draws it (`src/game/cues.ts`). It only writes transforms, opacities and
   filters. Its edges are steps (a face plate over a body plate), where three.js's are round.
+- A phone has no tray: its dice are thrown where the card lies (`src/game/components/phone-table.tsx`), the same
+  planned throw laid out for it (`ROW` in `throw.ts`: side by side, thrown up the screen), read for a beat, then
+  cleared away for the card. `src/game/phone-sequence.ts` is the order of it (shown, clearing, cleared), told to the
+  CSS by `data-dice` on the table; the game clears them the `GAME_CLEAR` way (`swept` or `corners`, the lab shows
+  both in its phone frame). It never holds the game: any action that moves the turn on ends it. With reduced motion
+  there is none of it.
 - The shuffles are in `src/shuffles.css`, in perspective too: the pack leans back for the time of a shuffle,
   cards have a height (`--h`) and a shadow, and it ends flat. The game plays `GAME_SHUFFLE`
   (`src/components/game/deck.tsx`).

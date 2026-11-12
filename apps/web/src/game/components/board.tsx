@@ -79,6 +79,9 @@ function Stage({ children, className, label }: { readonly children: ReactNode; r
   )
 }
 
+/** What a "choose" face asks. Smaller on a phone, where the dice lie above it (phone-table.tsx) and the choices must stay within reach (SPEC TRV-21). */
+const CHOICE_TITLE = "text-[1.75rem] sm:text-[2.5rem]"
+
 /** A choice set on the felt: an ivory tile. */
 const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivory p-4 text-[17px] font-bold text-ink shadow-[0_5px_0_var(--felt-night)] transition-[transform,box-shadow] duration-150 ease-ui active:translate-y-1 active:shadow-[0_1px_0_var(--felt-night)] [.light_&]:border [.light_&]:bg-white [.light_&]:shadow-[0_4px_0_#d6cdb2]"
 
@@ -111,7 +114,7 @@ function ChooseDiscipline({ state, act }: { readonly state: GameState; readonly 
   return (
     <Stage>
       <p className="text-muted-foreground">{t("game.yourChoice")}</p>
-      <h2 className="text-[2.5rem]">{state.turn.isBonus ? t("game.pickAnyDiscipline") : t("game.dieChoseDiscipline")}</h2>
+      <h2 className={CHOICE_TITLE}>{state.turn.isBonus ? t("game.pickAnyDiscipline") : t("game.dieChoseDiscipline")}</h2>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {DISCIPLINES.map((d) => (
           <button key={d} type="button" className={tile} onClick={() => act({ type: "chooseDiscipline", discipline: d })}>
@@ -136,7 +139,7 @@ function ChooseDifficulty({ state, act }: { readonly state: GameState; readonly 
   return (
     <Stage>
       <p className="text-muted-foreground">{t("game.yourChoice")}</p>
-      <h2 className="text-[2.5rem]">
+      <h2 className={CHOICE_TITLE}>
         {labels.discipline(discipline)} — {need > 0 ? t("game.needPoints", { n: need }) : t("game.alreadyBanked")}
       </h2>
       <div className="grid gap-4 sm:grid-cols-2">
