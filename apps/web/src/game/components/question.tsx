@@ -24,12 +24,14 @@ const AUTO_JUDGE_MS = { pass: 1500, fail: 2600 } as const
  * The playing card on the table: as tall as the screen allows on a computer,
  * the full width on a phone, always 5:7. Its content scrolls inside if a
  * question is very long. The bottom margin keeps what follows out of its
- * shadow, which falls about 40 px below the card.
+ * shadow, which falls about 40 px below the card. On a phone the card is as
+ * tall as the screen leaves room for, so the main button stays on screen
+ * (SPEC TRV-21); a long question scrolls inside it.
  */
-export const GAME_CARD = "mb-6 w-full max-w-[520px] lg:h-[min(680px,calc(100dvh-364px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD = "mb-6 w-full max-w-[520px] max-lg:h-[clamp(240px,calc(100svh-424px),calc((100vw-48px)*1.4))] max-lg:w-auto lg:h-[min(680px,calc(100dvh-364px))] lg:w-auto lg:max-w-none"
 
 /** The same card a little shorter under the "say it out loud" rule, so the microphone stays on screen. */
-export const GAME_CARD_VOICE = "mb-6 w-full max-w-[520px] lg:h-[min(640px,calc(100dvh-464px))] lg:w-auto lg:max-w-none"
+export const GAME_CARD_VOICE = "mb-6 w-full max-w-[520px] max-lg:h-[clamp(240px,calc(100svh-560px),calc((100vw-48px)*1.4))] max-lg:w-auto lg:h-[min(640px,calc(100dvh-464px))] lg:w-auto lg:max-w-none"
 
 /** The answer, with its explanation, printed on the card once revealed (SPEC JEU-07). */
 export function AnswerBlock({ card, missed }: { readonly card: Card; readonly missed?: boolean | undefined }) {

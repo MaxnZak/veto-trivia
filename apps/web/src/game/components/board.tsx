@@ -80,10 +80,11 @@ function Stage({ children, className, label }: { readonly children: ReactNode; r
 }
 
 /** What a "choose" face asks. Smaller on a phone, where the dice lie above it (phone-table.tsx) and the choices must stay within reach (SPEC TRV-21). */
-const CHOICE_TITLE = "text-[1.75rem] sm:text-[2.5rem]"
+/** The question a choice asks: short enough on a phone to leave the choices on screen (SPEC TRV-21). */
+const CHOICE_TITLE = "text-[1.375rem] leading-tight sm:text-[2.5rem]"
 
 /** A choice set on the felt: an ivory tile. */
-const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivory p-4 text-[17px] font-bold text-ink shadow-[0_5px_0_var(--felt-night)] transition-[transform,box-shadow] duration-150 ease-ui active:translate-y-1 active:shadow-[0_1px_0_var(--felt-night)] [.light_&]:border [.light_&]:bg-white [.light_&]:shadow-[0_4px_0_#d6cdb2]"
+const tile = "flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-ivory p-3 text-[15px] sm:p-4 sm:text-[17px] font-bold text-ink shadow-[0_5px_0_var(--felt-night)] transition-[transform,box-shadow] duration-150 ease-ui active:translate-y-1 active:shadow-[0_1px_0_var(--felt-night)] [.light_&]:border [.light_&]:bg-white [.light_&]:shadow-[0_4px_0_#d6cdb2]"
 
 function TurnStart({ state, act }: { readonly state: GameState; readonly act: Act }) {
   const { t } = useI18n()
@@ -113,13 +114,13 @@ function ChooseDiscipline({ state, act }: { readonly state: GameState; readonly 
   const labels = useLabels()
   return (
     <Stage>
-      <p className="text-muted-foreground">{t("game.yourChoice")}</p>
+      <p className="text-muted-foreground max-sm:hidden">{t("game.yourChoice")}</p>
       <h2 className={CHOICE_TITLE}>{state.turn.isBonus ? t("game.pickAnyDiscipline") : t("game.dieChoseDiscipline")}</h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {DISCIPLINES.map((d) => (
-          <button key={d} type="button" className={tile} onClick={() => act({ type: "chooseDiscipline", discipline: d })}>
-            <DisciplineIcon discipline={d} className="size-[52px]" />
-            <span>{labels.discipline(d)}</span>
+          <button key={d} type="button" className={cn(tile, "max-sm:text-[13px] max-sm:leading-tight")} onClick={() => act({ type: "chooseDiscipline", discipline: d })}>
+            <DisciplineIcon discipline={d} className="size-10 sm:size-[52px]" />
+            <span className="text-center break-words hyphens-auto">{labels.discipline(d)}</span>
           </button>
         ))}
       </div>
@@ -138,21 +139,26 @@ function ChooseDifficulty({ state, act }: { readonly state: GameState; readonly 
   const need = goal ? goal.need - goal.have : 0
   return (
     <Stage>
-      <p className="text-muted-foreground">{t("game.yourChoice")}</p>
+      <p className="text-muted-foreground max-sm:hidden">{t("game.yourChoice")}</p>
       <h2 className={CHOICE_TITLE}>
         {labels.discipline(discipline)} — {need > 0 ? t("game.needPoints", { n: need }) : t("game.alreadyBanked")}
       </h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
         {DIFFICULTIES.map((d) => {
           const left = state.deck[pileKey(discipline, d)]?.length ?? 0
           return (
-            <button key={d} type="button" className={cn(tile, "flex-row justify-start gap-4 text-left")} onClick={() => act({ type: "chooseDifficulty", difficulty: d })}>
-              <Chip difficulty={d} size={56} />
+            <button key={d} type="button" className={cn(tile, "flex-row justify-start gap-3 text-left sm:gap-4")} onClick={() => act({ type: "chooseDifficulty", difficulty: d })}>
+              <span className="sm:hidden">
+                <Chip difficulty={d} size={40} />
+              </span>
+              <span className="max-sm:hidden">
+                <Chip difficulty={d} size={56} />
+              </span>
               <span className="flex flex-col">
                 <span>
                   {labels.difficulty(d)} · +{POINTS[d]}
                 </span>
-                <span className="text-sm font-medium text-[#5f5a4c]">
+                <span className="text-xs font-medium text-[#5f5a4c] sm:text-sm">
                   {need > 0 && POINTS[d] >= need ? `${t("game.finishesIt")} · ` : ""}
                   {t("game.cardsLeft", { n: left })}
                 </span>
@@ -198,7 +204,8 @@ function FaceDown({ state, act }: { readonly state: GameState; readonly act: Act
       )}
       <Deck shuffle={shuffle} variant={variant} className={GAME_CARD} />
       <div className="flex flex-wrap items-center justify-center gap-4">
-        <span className="text-muted-foreground">
+        {/* Before the throw the hint repeats the button: a phone keeps the room for the card. */}
+        <span className={cn("text-muted-foreground", opening && "max-sm:hidden")}>
           {opening ? (state.soloDiscipline ? t("game.throwDieHint") : t("game.throwDiceHint")) : `${discipline ? labels.discipline(discipline) : ""} · ${difficulty ? `${labels.difficulty(difficulty)} (+${POINTS[difficulty]})` : ""}`}
         </span>
         <Button size="lg" onClick={go}>

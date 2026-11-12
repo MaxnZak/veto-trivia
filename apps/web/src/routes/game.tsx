@@ -7,7 +7,7 @@ import { cpdStore, useCpdCopy } from "@/cpd/store"
 import { requestSync } from "@/cpd/sync"
 import type { Act } from "@/game/act"
 import { Attendance, type Confirmations } from "@/game/components/attendance"
-import { Info } from "lucide-react"
+import { Flag, Info } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
 import { Card as Sheet } from "@/components/ui/card"
 import { Board } from "@/game/components/board"
@@ -166,16 +166,18 @@ function Game() {
   return (
     <div className="flex flex-col gap-4">
       {party && <Confetti key={party.id} size={party.size} />}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-[15px] text-muted-foreground">
+      {/* One line even on a phone: the round truncates, "End the game" becomes an icon there. */}
+      <div className="flex items-center gap-x-3">
+        <span className="min-w-0 truncate text-[15px] text-muted-foreground">
           {t("game.round", { n: state.round })} · {labels.challengeName(state.challenge)}
           {demo && ` · ${t("game.demoBadge")}`}
         </span>
         <span className="flex-1" />
         <SoundToggle />
         {!over && step === "play" && (
-          <Button size="sm" variant="ghost" onClick={() => void quit()}>
-            {t("game.quit")}
+          <Button size="sm" variant="ghost" className="shrink-0 max-sm:size-10 max-sm:px-0" aria-label={t("game.quit")} title={t("game.quit")} onClick={() => void quit()}>
+            <Flag className="sm:hidden" />
+            <span className="max-sm:hidden">{t("game.quit")}</span>
           </Button>
         )}
       </div>
