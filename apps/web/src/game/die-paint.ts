@@ -20,11 +20,30 @@ const DISPLAY = '"Alfa Slab One"'
 /** Loads the face of the numbers before they are painted. */
 export const loadDieFont = (): Promise<unknown> => (typeof document !== "undefined" && document.fonts ? document.fonts.load(`40px ${DISPLAY}`) : Promise.resolve())
 
-/** The value of a colour of the theme (`var(--name)`), or the colour itself. */
-const colour = (value: string): string => (value.startsWith("var(") ? getComputedStyle(document.documentElement).getPropertyValue(value.slice(4, -1)).trim() : value)
+/** What gives the value of a colour of the theme (`var(--name)`), or the colour itself. */
+export type Colours = (value: string) => string
+/**
+ * The colours of the theme as they are now, each one asked of the page once:
+ * for whoever paints several faces in a row (the page's styles are read once,
+ * not at every colour of every face).
+ */
+export const themeColours = (): Colours => {
+  let style: CSSStyleDeclaration | null = null
+  const known = new Map<string, string>()
+  return (value) => {
+    if (!value.startsWith("var(")) return value
+    let found = known.get(value)
+    if (found === undefined) {
+      style ??= getComputedStyle(document.documentElement)
+      found = style.getPropertyValue(value.slice(4, -1)).trim()
+      known.set(value, found)
+    }
+    return found
+  }
+}
 
-/** `px`: the side of the picture. `die`: the width of the die in it (three.js spreads a picture a little past a face's edges). */
-export const paintSide = (side: DieSide, px: number, die: number): HTMLCanvasElement => {
+/** `px`: the side of the picture. `die`: the width of the die in it (three.js spreads a picture a little past a face's edges). `colour`: the theme's colours, for whoever paints more than one face. */
+export const paintSide = (side: DieSide, px: number, die: number, colour: Colours = themeColours()): HTMLCanvasElement => {
   const canvas = document.createElement("canvas")
   canvas.width = px
   canvas.height = px
