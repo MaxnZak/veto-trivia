@@ -3,7 +3,7 @@ import { useMe } from "@/api/queries"
 import { SignOutButton } from "@/components/sign-out"
 import { TriangleAlert } from "lucide-react"
 import { Banner } from "@/components/ui/banner"
-import { Button } from "@/components/ui/button"
+import { Button, FULL_ON_PHONE } from "@/components/ui/button"
 import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Panel } from "@/components/ui/panel"
 import { SyncState } from "@/cpd/components/sync-state"
@@ -39,27 +39,29 @@ function Home() {
       <Card className="-rotate-[0.6deg]">
         <CardHeader>
           <p className="text-sm font-semibold text-muted-foreground">{t("home.practice")}</p>
-          <CardTitle className="text-[2.875rem]">{membership.practiceName}</CardTitle>
+          <CardTitle className="text-[2.875rem] max-sm:text-[2.25rem] max-sm:leading-[1.05]">{membership.practiceName}</CardTitle>
           <p>
             {membership.displayName} · {t(membership.role === "owner" ? "home.role.owner" : "home.role.member")}
           </p>
           <p className="text-muted-foreground">{bank.data ? t("home.bank", { n: bank.data.cards.length }) : t("common.loading")}</p>
         </CardHeader>
-        <CardFooter>
-          <Button size="lg" asChild>
+        {/* On a phone the actions go full width, one under the other, in the order they are used. */}
+        <CardFooter className="max-sm:flex-col max-sm:items-stretch">
+          <Button size="lg" className={FULL_ON_PHONE} asChild>
             <Link to="/setup">{t("home.play")}</Link>
           </Button>
         </CardFooter>
-        <CardFooter>
-          <Button variant="secondary" asChild>
+        <CardFooter className="max-sm:flex-col max-sm:items-stretch">
+          <Button variant="secondary" className={FULL_ON_PHONE} asChild>
             <Link to="/records">{t("nav.records")}</Link>
           </Button>
           {membership.role === "owner" && (
-            <Button variant="outline" asChild>
+            <Button variant="outline" className={FULL_ON_PHONE} asChild>
               <Link to="/practice">{t("nav.practice")}</Link>
             </Button>
           )}
-          <SignOutButton />
+          {/* Signing out is rare here (it is also under Account): a quiet link. */}
+          <SignOutButton quiet className="max-sm:min-h-11 max-sm:self-center" />
         </CardFooter>
       </Card>
       <div className="flex flex-col gap-4">

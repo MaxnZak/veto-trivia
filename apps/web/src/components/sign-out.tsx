@@ -10,7 +10,7 @@ import { useI18n } from "@/i18n"
  * Sign out, after a confirmation, without losing a record (SPEC CPT-34).
  * `compact`: the round icon button of the header, beside the theme switch.
  */
-export function SignOutButton({ compact = false, className }: { readonly compact?: boolean; readonly className?: string | undefined }) {
+export function SignOutButton({ compact = false, quiet = false, className }: { readonly compact?: boolean; /** A link rather than a button, where signing out is not what the screen is for. */ readonly quiet?: boolean; readonly className?: string | undefined }) {
   const { t } = useI18n()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -27,7 +27,7 @@ export function SignOutButton({ compact = false, className }: { readonly compact
       </Button>
     )
   return (
-    <Button variant="outline" className={className} onClick={() => void signOut()}>
+    <Button variant={quiet ? "ghost" : "outline"} className={className} onClick={() => void signOut()}>
       <LogOut />
       {t("home.signOut")}
     </Button>

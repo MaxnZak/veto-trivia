@@ -68,4 +68,7 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+/** On a phone, a button as wide as its column, whose label may go onto two lines instead of past the screen's edge. */
+const FULL_ON_PHONE = "max-sm:h-auto max-sm:min-h-12 max-sm:w-full max-sm:shrink max-sm:py-2.5 max-sm:leading-tight max-sm:whitespace-normal"
+
+export { Button, buttonVariants, FULL_ON_PHONE }

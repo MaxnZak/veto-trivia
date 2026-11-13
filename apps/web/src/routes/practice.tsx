@@ -70,7 +70,7 @@ function Invitations() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl">{t("practice.invitations")}</h2>
-        <p className="text-sm text-muted-foreground">{t("practice.invitationsLead")}</p>
+        <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("practice.invitationsLead")}</p>
       </div>
       <div>
         <Button onClick={make} disabled={invite.isPending}>
@@ -121,7 +121,7 @@ function Invitations() {
           </ul>
         </Panel>
       ) : (
-        invitations.data && <p className="text-sm text-muted-foreground">{t("practice.noLinks")}</p>
+        invitations.data && <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("practice.noLinks")}</p>
       )}
     </section>
   )
@@ -140,7 +140,7 @@ function Members() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl">{t("practice.members")}</h2>
-        <p className="text-sm text-muted-foreground">{t("practice.membersLead")}</p>
+        <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("practice.membersLead")}</p>
       </div>
       {remove.isError && (
         <Banner tone="error" role="alert">
@@ -188,11 +188,13 @@ function Closing({ practice, closingAt }: { readonly practice: string; readonly 
     if (await confirm({ title: t("practice.close"), body: t("practice.closeConfirm", { practice, date }), confirmLabel: t("practice.close"), destructive: true })) close.mutate(true)
   }
   return (
-    <section className="flex flex-col gap-4">
+    // The one thing on this page that cannot be undone quietly: a panel of its own, said to be sensitive.
+    <Panel className="flex flex-col items-start gap-3">
+      <p className="text-sm font-semibold text-muted-foreground">{t("common.dangerZone")}</p>
       <h2 className="text-2xl">{t("practice.close")}</h2>
       {closingAt === null ? (
         <>
-          <p className="text-sm text-muted-foreground">{t("practice.closeLead")}</p>
+          <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("practice.closeLead")}</p>
           <div>
             <Button variant="destructive" disabled={close.isPending} onClick={() => void ask()}>
               {t("practice.close")}
@@ -200,15 +202,15 @@ function Closing({ practice, closingAt }: { readonly practice: string; readonly 
           </div>
         </>
       ) : (
-        <Banner tone="error" icon={<TriangleAlert />} actions={<Button size="sm" variant="secondary" disabled={close.isPending} onClick={() => close.mutate(false)}>{t("practice.reopen")}</Button>}>
+        <Banner tone="error" className="w-full" icon={<TriangleAlert />} actions={<Button size="sm" variant="secondary" disabled={close.isPending} onClick={() => close.mutate(false)}>{t("practice.reopen")}</Button>}>
           {t("practice.closing", { practice, date: f.date(closingAt) })}
         </Banner>
       )}
       {close.isError && (
-        <Banner tone="error" role="alert">
+        <Banner tone="error" role="alert" className="w-full">
           {t("error.generic")}
         </Banner>
       )}
-    </section>
+    </Panel>
   )
 }

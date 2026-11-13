@@ -18,10 +18,10 @@ import {
 import { pileKey, startGame, type ChallengeChoice, type SetupError } from "@vet-rounds/engine"
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
-import { Check, History, Plus, TriangleAlert, WifiOff, X } from "lucide-react"
+import { Check, ChevronDown, History, Plus, TriangleAlert, WifiOff, X } from "lucide-react"
 import { DisciplineIcon, GameIcon } from "@/components/game/game-icon"
 import { Banner } from "@/components/ui/banner"
-import { Button } from "@/components/ui/button"
+import { Button, FULL_ON_PHONE } from "@/components/ui/button"
 import { FieldError, Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Panel } from "@/components/ui/panel"
@@ -66,6 +66,8 @@ function Setup() {
   const [soloTargetId, setSoloTargetId] = useState("solo-short")
   const [rules, setRules] = useState<HouseRules>(DEFAULT_RULES)
   const [startError, setStartError] = useState<SetupError | null>(null)
+  // On a phone the house rules fold behind their preset, summed up on one line.
+  const [rulesOpen, setRulesOpen] = useState(false)
   const atTable = new Set(players.map(personKey))
   const suggestions = useKnownNames(!demo && !!session).filter((n) => !atTable.has(personKey(n)))
 
@@ -273,7 +275,23 @@ function Setup() {
             options={[...(Object.keys(PRESETS) as Array<keyof typeof PRESETS>).map((p) => ({ value: p, label: t(`setup.preset.${p}` as MessageKey) })), ...(preset === "custom" ? [{ value: "custom" as const, label: t("setup.preset.custom") }] : [])]}
           />
         </div>
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Panel className="sm:hidden">
+          <button type="button" className="flex w-full cursor-pointer items-center justify-between gap-3 text-left" aria-expanded={rulesOpen} aria-controls="house-rules" onClick={() => setRulesOpen((o) => !o)}>
+            <span className="flex min-w-0 flex-col gap-1">
+              <b>{t("setup.adjustRules")}</b>
+              <span className="text-sm text-muted-foreground">
+                {[
+                  t("setup.rulesCounts", { monkeys: rules.monkeys, escapes: rules.escapes, streak: rules.streakLimit }),
+                  rules.stealOnMiss ? t("setup.rulesSteal") : t("setup.rulesNoSteal"),
+                  rules.timerSeconds > 0 ? t("setup.rulesTimer", { s: rules.timerSeconds }) : t("setup.rulesNoTimer"),
+                  ...(rules.voiceAnswers ? [t("setup.rulesVoice")] : []),
+                ].join(" · ")}
+              </span>
+            </span>
+            <ChevronDown className={cn("size-5 shrink-0 transition-transform duration-150 ease-ui", rulesOpen && "rotate-180")} />
+          </button>
+        </Panel>
+        <div id="house-rules" className={cn("grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3", !rulesOpen && "max-sm:hidden")}>
           {(["monkeys", "escapes", "streakLimit"] as const).map((key) => (
             <div key={key} className="flex flex-col gap-2">
               <span className="text-sm font-semibold text-muted-foreground">{t(`setup.rule.${key}` as MessageKey)}</span>
@@ -310,7 +328,7 @@ function Setup() {
           )}
         </div>
         {rules.voiceAnswers && (
-          <p className="max-w-2xl text-sm text-muted-foreground">
+          <p className={cn("max-w-2xl text-sm text-muted-foreground", !rulesOpen && "max-sm:hidden")}>
             {t("setup.rule.voiceHint")} {t("voice.privacy")}
           </p>
         )}
@@ -326,12 +344,14 @@ function Setup() {
           {t("error.generic")}
         </Banner>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 pt-6">
-        <p className="text-muted-foreground">
+      {/* On a phone the summary and the start stay at the bottom of the screen, within the thumb's reach. */}
+      <div className="h-24 sm:hidden" />
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 pt-6 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:border-t max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))]">
+        <p className="text-muted-foreground max-sm:text-center max-sm:text-sm">
           {chosen ? `${labels.challengeName(chosen)} · ${t("setup.estimate", { q: chosen.estimatedQuestions, min: estimatedMinutes(chosen.estimatedQuestions) })}` : ""}
           {players.length > 0 ? ` · ${t("setup.summaryPlayers", { n: players.length })}` : ""}
         </p>
-        <Button size="lg" disabled={!canStart} onClick={start}>
+        <Button size="lg" className={FULL_ON_PHONE} disabled={!canStart} onClick={start}>
           {cards.isPending ? t("common.loading") : t("setup.start")}
         </Button>
       </div>

@@ -2,7 +2,8 @@ import type { GameState } from "@vet-rounds/domain"
 import { hoursOf } from "@vet-rounds/cpd"
 import { useState } from "react"
 import { Check } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button, FULL_ON_PHONE } from "@/components/ui/button"
+import { useCompact } from "../use-compact"
 import { Card } from "@/components/ui/card"
 import { useCpdFormat } from "@/cpd/format"
 import { useI18n } from "@/i18n"
@@ -29,9 +30,20 @@ export function Attendance({ state, onCreate, onSkip }: { readonly state: GameSt
   const end = state.session.endedAt ?? state.session.startedAt
   const minutes = Math.round(Math.max(0, end - state.session.startedAt) / 60_000)
 
+  const compact = useCompact()
+  const actions = (
+    <>
+      <Button size="lg" className={FULL_ON_PHONE} onClick={() => onCreate(confirmations)}>
+        {t("attendance.create", { n: confirmed, all: state.players.length })}
+      </Button>
+      <Button variant="ghost" className="max-sm:min-h-11" onClick={onSkip}>
+        {t("attendance.skip")}
+      </Button>
+    </>
+  )
   return (
     <div className="flex justify-center">
-      <Card className="w-full max-w-[860px] -rotate-[0.3deg] gap-4">
+      <Card className="w-full max-w-[860px] -rotate-[0.3deg] gap-4 max-sm:-mx-2 max-sm:w-[calc(100%+16px)] max-sm:p-6">
         <p className="text-sm font-semibold text-muted-foreground">{t("attendance.kicker")}</p>
         <h2 className="text-[2.5rem]">{t("attendance.title")}</h2>
         <p>
@@ -45,6 +57,7 @@ export function Attendance({ state, onCreate, onSkip }: { readonly state: GameSt
           {state.players.map((p) => {
             const at = confirmations[p.id]
             const on = at !== undefined
+            const status = on ? `${t("attendance.tookPart")} · ${f.time(at)}` : t("attendance.tapToConfirm")
             return (
               <li key={p.id}>
                 <button
@@ -60,11 +73,16 @@ export function Attendance({ state, onCreate, onSkip }: { readonly state: GameSt
                   <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-full font-display text-xl text-ivory", on ? "bg-success" : "bg-felt")}>
                     {on ? <Check className="size-6" /> : p.name.slice(0, 1)}
                   </span>
-                  <span className="flex flex-1 flex-col">
-                    <span className="text-[22px] leading-tight font-bold">{p.name}</span>
-                    <span className="text-sm text-muted-foreground">{t("attendance.questions", { n: p.history.length })}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[22px] leading-tight font-bold max-sm:text-xl">{p.name}</span>
+                    <span className="text-sm text-muted-foreground">{p.history.length === 1 ? t("attendance.questionsOne") : t("attendance.questions", { n: p.history.length })}</span>
+                    {/* On a phone what to do goes under the name, which keeps its line. */}
+                    <span className="text-sm font-bold text-heading sm:hidden">{status}</span>
                   </span>
-                  <span className="text-sm font-bold">{on ? `${t("attendance.tookPart")} · ${f.time(at)}` : t("attendance.tapToConfirm")}</span>
+                  <span className="text-sm font-bold max-sm:hidden">{status}</span>
+                  <span aria-hidden="true" className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2 sm:hidden", on ? "border-success bg-success text-white" : "border-current opacity-55")}>
+                    {on && <Check className="size-4" />}
+                  </span>
                 </button>
               </li>
             )
@@ -72,15 +90,10 @@ export function Attendance({ state, onCreate, onSkip }: { readonly state: GameSt
         </ul>
 
         <p className="text-sm text-muted-foreground">{t("attendance.unconfirmedNote")}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="lg" onClick={() => onCreate(confirmations)}>
-            {t("attendance.create", { n: confirmed, all: state.players.length })}
-          </Button>
-          <Button variant="ghost" onClick={onSkip}>
-            {t("attendance.skip")}
-          </Button>
-        </div>
+        {/* On a phone the button stays at the bottom of the screen, under the list of names; the room it takes is kept here. */}
+        {compact ? <div className="h-28" /> : <div className="flex flex-wrap items-center gap-3">{actions}</div>}
       </Card>
+      {compact && <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col items-stretch gap-2 border-t bg-background px-4 pt-3 pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))]">{actions}</div>}
     </div>
   )
 }

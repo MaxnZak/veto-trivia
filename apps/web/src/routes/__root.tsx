@@ -26,6 +26,8 @@ function Root() {
   useCpdAccount()
   // The game, its animation lab and the admin space lay things side by side: they get a wider table.
   const wide = useLocation({ select: (l) => l.pathname.startsWith("/game") || l.pathname.startsWith("/admin") || l.pathname === "/lab" })
+  // Preparing a game and playing it are the table alone: no legal footer under them.
+  const playing = useLocation({ select: (l) => l.pathname === "/setup" || l.pathname.startsWith("/game") })
   // The animation lab inside its phone frame is the table alone (see routes/lab.tsx).
   const bare = useLocation({ select: (l) => l.pathname === "/lab" && (l.search as { frame?: string }).frame === "phone" })
   if (bare)
@@ -97,10 +99,12 @@ function Root() {
         <main className={cn("mx-auto w-full px-6 py-8 print:max-w-none print:p-0", wide ? "max-w-[1440px]" : "max-w-5xl")}>
           <Outlet />
         </main>
+        {!playing && (
         <footer className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-6 pb-8 text-xs text-muted-foreground print:hidden">
-          <nav className="flex flex-wrap gap-4" aria-label={t("legal.notice")}>
+          {/* Each link has a finger's room around it (44 px), as small as it looks. */}
+          <nav className="flex flex-wrap gap-x-4 max-sm:-my-3 max-sm:gap-x-2" aria-label={t("legal.notice")}>
             {(["privacy", "terms", "notice"] as const).map((d) => (
-              <Link key={d} to="/legal/$doc" params={{ doc: d }} className="underline-offset-2 hover:underline">
+              <Link key={d} to="/legal/$doc" params={{ doc: d }} className="underline-offset-2 hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 max-sm:first:pl-0">
                 {t(`legal.${d}`)}
               </Link>
             ))}
@@ -113,6 +117,7 @@ function Root() {
           (CC BY 3.0)
           </p>
         </footer>
+        )}
       </div>
     </ConfirmProvider>
   )

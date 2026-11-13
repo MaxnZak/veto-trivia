@@ -51,7 +51,7 @@ export function PhoneMenu({ links, signedIn }: { readonly links: ReadonlyArray<M
 
   return (
     <div ref={panel} className="relative sm:hidden">
-      <Button variant="outline" size="icon-sm" aria-expanded={open} aria-controls="phone-menu" aria-label={open ? t("nav.closeMenu") : t("nav.menu")} onClick={() => setOpen((o) => !o)}>
+      <Button variant="outline" size="icon" aria-expanded={open} aria-controls="phone-menu" aria-label={open ? t("nav.closeMenu") : t("nav.menu")} onClick={() => setOpen((o) => !o)}>
         {open ? <X /> : <Menu />}
       </Button>
       {open && (

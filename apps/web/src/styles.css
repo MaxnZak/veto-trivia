@@ -182,6 +182,10 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  /* A tap is a tap at once: no wait for a double tap to zoom (pinching still zooms). */
+  html {
+    touch-action: manipulation;
+  }
   /* Alfa Slab One has a single weight: never ask it for bold. */
   h1,
   h2,

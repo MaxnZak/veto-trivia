@@ -3,7 +3,7 @@ import type { GameState } from "@vet-rounds/domain"
 import { startGame, tallies } from "@vet-rounds/engine"
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { Button, FULL_ON_PHONE } from "@/components/ui/button"
 import { cpdStore, useCpdCopy } from "@/cpd/store"
 import { requestSync } from "@/cpd/sync"
 import type { Act } from "@/game/act"
@@ -191,17 +191,19 @@ function Game() {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)_328px]">
         {!compact && <DiceTray state={state} act={act} className="hidden lg:flex" />}
-        <PhoneTable state={state} className="flex min-w-0 flex-col items-center gap-4 max-lg:min-h-[calc(100svh-4rem)]">
+        <PhoneTable state={state} className="flex min-w-0 flex-col items-center gap-4">
           {step === "ending" && !over ? (
-            <Sheet className="w-full max-w-xl -rotate-[0.4deg]" role="dialog" aria-label={t("game.endTitle")}>
+            <Sheet className="w-full max-w-xl -rotate-[0.4deg] max-sm:p-6" role="dialog" aria-label={t("game.endTitle")}>
               <h2 className="text-[1.75rem]">{t("game.endTitle")}</h2>
               <p>{t("game.endLead")}</p>
-              <div className="flex flex-wrap justify-end gap-3">
-                <Button variant="ghost" onClick={() => setStep("play")}>
+              {/* On a phone, one under the other, the main one first. */}
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+                <Button variant="ghost" className={FULL_ON_PHONE} onClick={() => setStep("play")}>
                   {t("game.keepPlaying")}
                 </Button>
                 <Button
                   variant="outline"
+                  className={FULL_ON_PHONE}
                   onClick={() => {
                     setDeclined(true)
                     act({ type: "endGame" })
@@ -211,6 +213,7 @@ function Game() {
                   {t("game.endWithoutRecords")}
                 </Button>
                 <Button
+                  className={FULL_ON_PHONE}
                   onClick={() => {
                     act({ type: "endGame" })
                     setStep("attendance")

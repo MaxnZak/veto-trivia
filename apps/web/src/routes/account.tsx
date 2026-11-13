@@ -88,7 +88,7 @@ function Account() {
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("account.noRecords")}</p>
+          <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("account.noRecords")}</p>
         )}
         <Link to="/legal/$doc" params={{ doc: "privacy" }} className="self-start text-sm font-semibold underline underline-offset-4">
           {t("account.privacy")}
@@ -96,8 +96,9 @@ function Account() {
       </Card>
 
       <Panel className="flex flex-col items-start gap-3">
+        <p className="text-sm font-semibold text-muted-foreground">{t("common.dangerZone")}</p>
         <h2 className="text-2xl">{t("account.delete")}</h2>
-        <p className="text-sm text-muted-foreground">{t("account.deleteLead")}</p>
+        <p className="text-sm text-muted-foreground max-sm:text-[15px]">{t("account.deleteLead")}</p>
         {problem && (
           <Banner tone="error" role="alert" icon={<TriangleAlert />} className="w-full">
             {problem === "closeFirst" ? t("account.closeFirst") : t("error.generic")}
